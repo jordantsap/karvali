@@ -10,6 +10,11 @@ use Auth;
 
 class CommentController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth')->only(['store', 'update', 'destroy']);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -39,17 +44,15 @@ class CommentController extends Controller
     public function store(Request $request)
     {
      $this->validate($request, array(
-
-        'user_id' => 'auth()->user() ? auth()->user()->id : null',
-        'comment' => 'min:5|max:500',
-        'commentable_id' => '',
-        'commentable_type' => '',
+        'comment' => 'required|min:5|max:500',
+        'commentable_id' => 'required|integer',
+        'commentable_type' => 'required|in:App\\Models\\Post,App\\Models\\Company,App\\Models\\Accommodation,App\\Models\\Product,App\\Models\\Event,App\\Models\\Group',
       ));
       //dd($request->all());
 
         $comment = new Comment;
 
-        $comment->user_id = $request->user_id;
+        $comment->user_id = auth()->id();
         $comment->comment = $request->input('comment');
         $comment->commentable_id = $request->commentable_id;
         $comment->commentable_type = $request->commentable_type;

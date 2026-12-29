@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Astrotomic\Translatable\Contracts\Translatable as TranslatableContract;
 use Astrotomic\Translatable\Translatable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GroupType extends Model implements TranslatableContract
   {
@@ -24,7 +25,7 @@ class GroupType extends Model implements TranslatableContract
 //        return 'slug';
 //    }
 
-    public function groups()
+    public function groups(): HasMany
     {
         return $this->hasMany('App\Models\Group', 'group_type');
     }

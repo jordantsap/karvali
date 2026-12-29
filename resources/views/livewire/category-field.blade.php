@@ -40,8 +40,8 @@
                 </div>
                 @foreach($inputs as $key =>$value)
                     <div class="col-xs-4 form-group">
-                        <label for="telephone">{{$attributes->where('id', $attribute_arr[$key])->first()->title}}</label>
-                        <input type="text" placeholder="{{$attributes->where('id', $attribute_arr[$key])->first()->title}}"
+                        <label for="telephone">{{$attributes->where('id', $attribute_arr[$key])->first()?->title}}</label>
+                        <input type="text" placeholder="{{$attributes->where('id', $attribute_arr[$key])->first()?->title}}"
                                name="telephone" class="form-control"
                                wire:model="attribute_values.{{$value}}">
                     </div>

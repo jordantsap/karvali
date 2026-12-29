@@ -15,23 +15,25 @@ class RoomController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
-     */
+     * @return
+     * */
+
     public function index()
     {
         $rooms = Room::all();
         $accommodations = Accommodation::all();
         $roomTypes = RoomType::all();
+
         return view('rooms.index',compact('rooms','accommodations','roomTypes'));
     }
 
-    public function show($slug)
+    public function show($id)
     {
         $room = Room::with('roomType')
         ->whereTranslation('slug', $slug)->first();
-        $bookings = Booking::where('room_id', $room)->get();
+        // $bookings = Booking::where('room_id', $room)->get();
 
-        return view('rooms.show', compact('room', 'bookings'));
+        return view('rooms.show', compact('room'));
     }
 
     /**

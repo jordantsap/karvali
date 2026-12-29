@@ -53,7 +53,8 @@ class CartController extends Controller
 //        );
 //          return redirect()->back()->with($notification);
 //      }
-        Cart::instance('default')->add($request->id, $request->title, 1, $request->price)
+        $product = Product::where('active', 1)->findOrFail($request->id);
+        Cart::instance('default')->add($product->id, $product->title ?? 'Product', 1, $product->price)
         ->associate('App\Models\Product');
         $notification = array(
           'message' => __('alerts.productadded'),

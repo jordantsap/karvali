@@ -14,7 +14,7 @@ class Company extends Model implements TranslatableContract
   {
     use Translatable, HasFactory;
 
-    protected $translatedAttributes = [
+    protected array $translatedAttributes = [
       'title',
       'slug',
       'meta_description',
@@ -51,13 +51,13 @@ class Company extends Model implements TranslatableContract
 
     protected $appends = ['is_open_now'];
 
-    public function user()
+    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo('App\Models\User');
     }
 
 
-    public function category()
+    public function category(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo('App\Models\CompanyType', 'company_type');
     }

@@ -11,7 +11,7 @@
 
   <section class="content">
     <div class="box">
-      <form method="post" action="{{ route('owner.fields.update', $field->id) }}">
+      <form method="post" action="{{ route('admin.fields.update', $field->id) }}">
         @method('PUT')
         @csrf
         <div class="box-body">
@@ -35,22 +35,21 @@
                   </span>
                   </div>
               </div>
-            @foreach(config('translatable.locales') as $locale => $lang)
+
                   <div class="col-xs-8">
                       <div class="form-group{{ $errors->has('title') ? ' has-error' : '' }}">
-                          <label for="title">{{ __('form.title'). ' - '. $lang }}</label>
+                          <label for="title">{{ __('form.title') }}</label>
                           @if ($errors->has('title'))
                               <strong class="text-danger">{{ $errors->first('title') }}</strong>
                           @endif
                           <div class="input-group">
-                              <input type="text" class="form-control" name="{{$locale}}[title]" value="{{ $field->title }}" id="title" placeholder="{{ $field->title }}">
+                              <input type="text" class="form-control" name="title" value="{{ $field->title }}" id="title" placeholder="{{ $field->title }}">
                               <span class="input-group-addon">
                     <span class="glyphicon glyphicon-home"></span>
                   </span>
                           </div>
                       </div>
                   </div>
-            @endforeach
 
           </div>
 

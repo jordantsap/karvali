@@ -116,12 +116,16 @@ class RoleController extends Controller
     public function destroy($id)
     {
         $this->authorize('delete-roles', 'App\Models\Role');
+
       $role =  Role::find($id);
+
       $role->delete();
+
       $notification = array(
       'message' => 'Role updated successfully',
       'alert-type' => 'info'
       );
+
       return redirect('/shares')->with($notification);
     }
 }

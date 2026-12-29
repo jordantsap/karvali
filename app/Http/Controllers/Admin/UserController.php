@@ -26,6 +26,7 @@ class UserController extends Controller
      */
     public function index()
     {
+        $this->authorize('view-users', 'App\Models\User');
         $users = User::paginate();
         return view('admin.users.index',compact('users'));
     }
@@ -37,6 +38,7 @@ class UserController extends Controller
      */
     public function create()
     {
+        $this->authorize('create-users', 'App\Models\User');
         $roles = Role::all();
         return view('admin.users.create',compact('roles'));
     }
@@ -49,6 +51,7 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create-users', 'App\Models\User');
         $this->validate($request,[
             'username' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',

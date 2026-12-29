@@ -1,4 +1,8 @@
-@if (auth()->user()->currentMembership && auth()->user()->currentMembership->end_date > now())
+@hasanyrole('Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner')
+@if (!auth()->user()->currentMembership || auth()->user()->currentMembership->end_date <= now())
+<li><a><i class="fas fa-exclamation-circle"></i> <span>Η συνδρομή σου δεν είναι ενεργή</span></a></li>
+@endif
+@endhasanyrole
 
 @role('Company/Products Owner')
 <li>
@@ -44,11 +48,11 @@
 <li><a href="{{ route('owner.room-types.create') }}"><i class="fas fa-shopping-bag"></i> <span>Create RoomType</span></a>
 </li>
 
-@endrole
-
 <li><a href="{{ route('owner.amenities.index') }}"><i class="fas fa-shopping-bag"></i> <span>Amenities List</span></a></li>
 <li><a href="{{ route('owner.amenities.create') }}"><i class="fas fa-shopping-bag"></i> <span>Create amenity</span></a>
 </li>
+
+@endrole
 
 @role('Venue/Events Owner')
 
@@ -70,4 +74,3 @@
 
 @endrole
 
-@endif

@@ -100,7 +100,7 @@ class RegisterController extends Controller
 //            'role' => $data['role'],
 //            'email_verified_at' => now(),
         ]);
-        $user->assignRole($data['role']);
+        $user->assignRole(roles: $data['role']);
 
         // Create subscription
 //        $plan = Plan::find($data['plan_id']);

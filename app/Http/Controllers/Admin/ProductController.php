@@ -153,7 +153,8 @@ class ProductController extends Controller
       // dd($product);
 //        $this->authorize('view-products', Product::class);
 
-        $product = Product::whereTranslation('id',$id)->with('category')->withTranslation()->first();
+        $product = Product::whereTranslation('id',$id)
+        ->with('category')->withTranslation()->first();
 
         return view('admin.products.product', compact('product'));
     }

@@ -43,7 +43,7 @@ class ProductController extends Controller
      */
     public function create()
     {
-        $productTypes = ProductType::with('attributes')->get();
+        $productTypes = ProductType::with('fields')->get();
 
         return view('auth.products.create', compact('productTypes'));
     }

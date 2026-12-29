@@ -29,6 +29,15 @@ class AccommodationController extends Controller
      *
      * @return Application|Factory|View
      */
+
+    private function authorizeOwnership(Accommodation $accommodation): void
+    {
+        $user = auth()->user();
+        if (!$user->hasAnyRole(['Super-Admin', 'Admin']) && $accommodation->user_id !== $user->id) {
+            abort(403);
+        }
+    }
+
     public function index()
     {
         $accommodations = Accommodation::where('user_id', auth()->user()->id)
@@ -134,6 +143,7 @@ class AccommodationController extends Controller
      */
     public function show(Accommodation $accommodation)
     {
+        $this->authorizeOwnership($accommodation);
         $accommodation = Accommodation::with('accommodationType','amenities')
             ->whereTranslation('slug',$accommodation->slug)
             ->first();
@@ -151,6 +161,7 @@ class AccommodationController extends Controller
      */
     public function edit(Accommodation $accommodation)
     {
+        $this->authorizeOwnership($accommodation);
 //        $accommodation = Accommodation::withTranslation()
 //            ->whereTranslation('slug', $slug)->first();
         $accommodationTypes = AccommodationType::withTranslation()->get();
@@ -168,6 +179,7 @@ class AccommodationController extends Controller
      */
     public function update(Request $request, Accommodation $accommodation)
     {
+        $this->authorizeOwnership($accommodation);
         $imageFields = GetInputsHelper::imageFields();
 
         $accommodation->update($request->except($imageFields));
@@ -221,6 +233,7 @@ class AccommodationController extends Controller
      */
     public function destroy(Accommodation $accommodation)
     {
+        $this->authorizeOwnership($accommodation);
         Accommodation::where('id',$accommodation->id)->delete();
 
         toastr()->addSuccess('Accommodation was deleted successfully.');

@@ -28,8 +28,8 @@ class ProductType extends Model implements TranslatableContract
     {
         return $this->hasMany('App\Models\Product', 'product_type', 'id');
     }
-    public function attributes(): HasMany
+    public function fields(): HasMany
     {
-        return $this->hasMany(Attribute::class);
+        return $this->hasMany(Field::class);
     }
 }

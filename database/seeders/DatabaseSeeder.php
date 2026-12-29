@@ -55,15 +55,15 @@ class DatabaseSeeder extends Seeder
         $this->call(AttributeTypeSeeder::class);
         $this->call(AttributeSeeder::class);
 
-//        $this->call(VenueSeeder::class);
-//        $this->call(EventsTableSeeder::class);
-//        $this->call(AccommodationSeeder::class);
-//        $this->call(RoomSeeder::class);
+       $this->call(VenueSeeder::class);
+       $this->call(EventsTableSeeder::class);
+       $this->call(AccommodationSeeder::class);
+       $this->call(RoomSeeder::class);
 
-//        $this->call(CompaniesTableSeeder::class);
-//        $this->call(ProductsTableSeeder::class);
-//
-//        $this->call(GroupsTableSeeder::class);
+       $this->call(CompaniesTableSeeder::class);
+       $this->call(ProductsTableSeeder::class);
+
+       $this->call(GroupsTableSeeder::class);
 //
 //
 

@@ -45,12 +45,15 @@
           <i class="fas fa-images"></i> <span>Album Photos</span></a>
         </li> -->
 
+        @hasrole('Super-Admin')
           <li><a href="{{ route('admin.roles.index') }}">
             <i class="fas fa-users-cog"></i> <span>Roles</span></a>
           </li>
 
           <li><a href="{{ route('admin.permissions.index') }}">
             <i class="fas fa-user-plus"></i> <span>Permissions</span></a></li>
+
+        @endhasrole
 
           <li><a href="{{ route('admin.users.index') }}">
             <i class="fas fa-user"></i> <span>Users</span></a></li>
@@ -86,6 +89,23 @@
           <li><a href="{{ route('admin.events.index') }}">
             <i class="fas fa-calendar" aria-hidden="true"></i> <span>Events</span></a></li>
         @endhasanyrole
+
+
+        @hasrole('Blogger')
+          <li><a href="{{ route('admin.posts.index') }}">
+            <i class="fas fa-newspaper"></i> <span>Posts</span></a></li>
+          <li><a href="{{ route('admin.posts.create') }}">
+            <i class="fas fa-pen"></i> <span>Create Post</span></a></li>
+        @endhasrole
+
+        @hasrole('Customer')
+          <li><a href="{{ route('front.accommodations') }}">
+            <i class="fas fa-bed"></i> <span>Accommodations</span></a></li>
+          <li><a href="{{ route('front.companies') }}">
+            <i class="fas fa-shopping-bag"></i> <span>Markets</span></a></li>
+          <li><a href="{{ route('front.products') }}">
+            <i class="fas fa-shopping-cart"></i> <span>Products</span></a></li>
+        @endhasrole
 
         @include('auth.sidebar')
 

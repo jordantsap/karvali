@@ -2,7 +2,7 @@
 
 namespace App\Http\Livewire;
 
-use App\Models\{Attribute, Option, ProductType};
+use App\Models\{Attribute, Field, Option, ProductType};
 use Livewire\Component;
 
 class CategoryField extends Component
@@ -29,7 +29,7 @@ class CategoryField extends Component
     }
     public function updatedProductType($value)
     {
-        $this->attributes = Attribute::where('product_type_id', $value)->get();
+        $this->attributes = Field::where('product_type_id', $value)->get();
     }
     public function render()
     {

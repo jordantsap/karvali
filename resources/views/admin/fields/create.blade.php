@@ -17,7 +17,7 @@
 
             <!-- Default box -->
             <div class="box">
-                <form method="post" action="{{ route('owner.fields.store') }}">
+                <form method="post" action="{{ route('admin.fields.store') }}">
                     @csrf
                     <div class="box-body">
                         <div class="form-group{{ $errors->has('product_type_id') ? ' has-error' : '' }}">
@@ -36,11 +36,9 @@
                             </div>
                         </div>
 
-                        @foreach (config('translatable.locales') as $locale => $lang)
-
                             <div class="form-group{{ $errors->has('title') ? ' has-error' : '' }}">
-                                <label for="title" class="control-label">{{ __('form.title') }} ({{$lang}})</label>
-                                <input id="title" type="text" class="form-control" name="{{$locale}}[title]" value="{{ old('title') }}" required>
+                                <label for="title" class="control-label">{{ __('form.title') }}</label>
+                                <input id="title" type="text" class="form-control" name="title" value="{{ old('title') }}" required>
 
                                 @if ($errors->has('title'))
                                     <span class="help-block">
@@ -48,8 +46,6 @@
                       </span>
                                 @endif
                             </div>
-
-                        @endforeach
 
 
                         <div class="form-group">

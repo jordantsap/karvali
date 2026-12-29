@@ -17,7 +17,7 @@ class CreateUsersTable extends Migration
             $table->increments('id');
             $table->boolean('active')->default(false)->nullable();
             $table->string('fullname')->nullable();
-            $table->string('username');
+            $table->string('username')->nullable();
             $table->string('tel')->nullable();
             $table->string('mobile')->nullable();
             $table->string('email')->unique();

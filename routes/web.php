@@ -81,7 +81,7 @@ Route::as('front.')->group(function () {
 
     Route::get('accommodations/{accommodationId}/rooms/{room}', 'RoomController@show')->name('accommodation.room.show');
 
-    Route::get('bookings', [BookingController::class, 'index']);
+    Route::get('bookings', [BookingController::class, 'index'])->middleware(['auth', 'role:Super-Admin|Admin']);
 
     Route::resource('amenities', 'Client\CompanyController@index');
 

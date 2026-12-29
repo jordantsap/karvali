@@ -10,7 +10,6 @@ use App\Http\Controllers\Owner\{AmenityController,
     RoomController,
     RoomTypeController,
     VenueController};
-use App\Http\Controllers\unused\FieldController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified','checkPlanAndExpiration'])
@@ -38,8 +37,6 @@ Route::middleware(['auth', 'verified','checkPlanAndExpiration'])
 
         Route::resource('events', EventController::class);
 
-        Route::resource('fields', FieldController::class);
-
         Route::resource('attributes', \App\Http\Controllers\Owner\AttributeController::class);
 
         Route::resource('clubevents', ClubEventController::class);
@@ -65,6 +62,8 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
     Route::resource('products', 'Admin\ProductController');
     Route::resource('attributes', \App\Http\Controllers\Admin\AttributeController::class);
     Route::resource('product-types', \App\Http\Controllers\Admin\ProductTypeController::class);
+
+    Route::resource('fields', \App\Http\Controllers\Admin\FieldController::class);
 
     Route::resource('teams', 'Admin\GroupController');
     Route::resource('accommodation-types', AccommodationTypeController::class);

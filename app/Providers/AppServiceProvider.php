@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    public function boot(Request $request)
+    public function boot(Request $request): void
     {
         Schema::defaultStringLength(191);
         if($request->segment(1)) {
