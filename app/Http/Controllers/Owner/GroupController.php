@@ -110,6 +110,7 @@ class GroupController extends Controller
      */
     public function show(Group $group)
     {
+        $this->authorizeOwnership($group->user_id);
       $this->authorize('view-groups', 'App\Models\Group');
       $categories = GroupType::all();
       $group = Group::with('category')->whereTranslation('slug',$group->slug)->first();
@@ -127,7 +128,8 @@ class GroupController extends Controller
     {
       $this->authorize('update-groups', 'App\Group');
       $categories = GroupType::all();
-      $group = Group::find($id);
+      $group = Group::findOrFail($id);
+      $this->authorizeOwnership($group->user_id);
         return view('auth.groups.edit', compact('group', 'categories'));
     }
 
@@ -140,6 +142,7 @@ class GroupController extends Controller
      */
     public function update(Request $request, Group $group)
     {
+        $this->authorizeOwnership($group->user_id);
         $this->authorize('update-groups', 'App\Models\Group');
 //        dd($request->all());
 
@@ -178,7 +181,9 @@ class GroupController extends Controller
     public function destroy($id)
     {
       $this->authorize('delete-groups', 'App\Group');
-          Group::where('id',$id)->delete();
+          $group = Group::findOrFail($id);
+          $this->authorizeOwnership($group->user_id);
+          $group->delete();
           $notification = array(
           'message' => 'User deleted successfully',
           'alert-type' => 'success'

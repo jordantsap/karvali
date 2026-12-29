@@ -122,6 +122,7 @@ class RoomController extends Controller
      */
     public function show(Room $room)
     {
+        $this->authorizeOwnership($room->accommodation->user_id ?? null);
         $room = Room::with('accommodation')->where('id',$room->id)->first();
 
         return view('auth.rooms.show', compact('room'));
@@ -135,6 +136,7 @@ class RoomController extends Controller
      */
     public function edit(Room $room)
     {
+        $this->authorizeOwnership($room->accommodation->user_id ?? null);
         $categories = AccommodationType::all();
         $roomTypes = RoomType::all();
         $room = Room::with('accommodation')->where('id',$room->id)->first();
@@ -151,6 +153,7 @@ class RoomController extends Controller
      */
     public function update(Request $request, Room $room)
     {
+        $this->authorizeOwnership($room->accommodation->user_id ?? null);
         $imageFields = GetInputsHelper::imageFields();
 
         $room->update($request->except($imageFields));
@@ -204,6 +207,7 @@ class RoomController extends Controller
      */
     public function destroy(Room $room)
     {
+        $this->authorizeOwnership($room->accommodation->user_id ?? null);
         Room::where('id',$room->id)->delete();
         toastr()->addSuccess('Room was deleted successfully.');
         return redirect(route('owner.rooms.index'));

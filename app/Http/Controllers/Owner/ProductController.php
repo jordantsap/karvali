@@ -136,6 +136,7 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
+        $this->authorizeOwnership($product->user_id);
         // change to attributes
         $product = Product::findOrFail($product->id);
 
@@ -150,7 +151,8 @@ class ProductController extends Controller
      */
     public function edit($id)
     {
-        $product = Product::withTranslation()->find($id);
+        $product = Product::withTranslation()->findOrFail($id);
+        $this->authorizeOwnership($product->user_id);
 //        $categories = ProductType::withTranslation()->get();
 
         return view('auth.products.edit', compact('product'));
@@ -165,6 +167,7 @@ class ProductController extends Controller
      */
     public function update(Request $request, Product $product)
     {
+        $this->authorizeOwnership($product->user_id);
         $imageFields = GetInputsHelper::imageFields();
 //        dd($request->except($imageFields));
 
@@ -215,7 +218,8 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
-        $product = Product::find($id);
+        $product = Product::findOrFail($id);
+        $this->authorizeOwnership($product->user_id);
         $product->delete();
         $notification = array(
             'message' => 'Product deleted successfully',

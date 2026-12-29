@@ -122,6 +122,7 @@ class VenueController extends Controller
      */
     public function show(Venue $venue)
     {
+        $this->authorizeOwnership($venue->user_id);
         $venue = Venue::with('events')->withTranslation()->find($venue->id)->first();
 
         return view('auth.venues.show', compact('venue'));
@@ -135,6 +136,7 @@ class VenueController extends Controller
      */
     public function edit(Venue $venue)
     {
+        $this->authorizeOwnership($venue->user_id);
 //        $venue = Venue::withTranslation()->whereTranslation('slug', $venue->slug)->first();
 
         return view('auth.venues.edit', compact('venue'));
@@ -149,6 +151,7 @@ class VenueController extends Controller
      */
     public function update(Request $request, Venue $venue)
     {
+        $this->authorizeOwnership($venue->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
         $venue->update($request->except($imageFields));
@@ -198,6 +201,7 @@ class VenueController extends Controller
      */
     public function destroy(Venue $venue)
     {
+        $this->authorizeOwnership($venue->user_id);
         //
     }
 }

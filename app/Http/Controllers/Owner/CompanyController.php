@@ -191,6 +191,7 @@ class CompanyController extends Controller
      */
     public function show(Company $company)
     {
+        $this->authorizeOwnership($company->user_id);
         $companytypes = CompanyType::withTranslation()->first();
 
         return view('auth.companies.company', compact(['company', 'companytypes']));
@@ -204,6 +205,7 @@ class CompanyController extends Controller
      */
     public function edit(Company $company)
     {
+        $this->authorizeOwnership($company->user_id);
         $categories = CompanyType::withTranslation()->get();
 
         return view('auth.companies.edit', compact(['company', 'categories']));
@@ -219,6 +221,7 @@ class CompanyController extends Controller
      */
     public function update(Request $request, Company $company)
     {
+        $this->authorizeOwnership($company->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
         $company->update($request->except($imageFields));
@@ -269,6 +272,7 @@ class CompanyController extends Controller
      */
     public function destroy(Company $company)
     {
+        $this->authorizeOwnership($company->user_id);
         Company::where('id', $company->id)->delete();
         toastr()->addSuccess('Company was deleted successfully.');
         return redirect(route('owner.companies.index'));

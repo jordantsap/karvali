@@ -42,6 +42,7 @@ class SecurityTest extends TestCase
 
         Role::create(['name' => 'Customer']);
         Role::create(['name' => 'Accommodation/Rooms Owner']);
+        Role::create(['name' => 'Company/Products Owner']);
 
         Plan::create(['price' => 0, 'duration' => 30]);
 
@@ -181,7 +182,7 @@ class SecurityTest extends TestCase
         foreach ([$ownerA, $ownerB] as $owner) {
             \App\Models\Membership::create([
                 'user_id' => $owner->id,
-                'plan_id' => 1,
+                'plan_id' => \App\Models\Plan::first()->id,
                 'start_date' => now(),
                 'end_date' => now()->addDays(30),
                 'status' => 'active',
@@ -218,5 +219,48 @@ class SecurityTest extends TestCase
         $this->assertNotSame(500, $response->getStatusCode(),
             'Η αποθήκευση σχολίου έσκασε με 500.');
         $this->assertDatabaseMissing('comments', ['user_id' => $victim->id]);
+    }
+
+    private function giveMembership($user): void
+    {
+        \App\Models\Membership::create([
+            'user_id' => $user->id,
+            'plan_id' => \App\Models\Plan::first()->id,
+            'start_date' => now(),
+            'end_date' => now()->addDays(30),
+            'status' => 'active',
+        ]);
+    }
+
+    /** Ο owner δεν πρέπει να επεξεργάζεται εταιρεία άλλου owner. */
+    public function test_owner_cannot_edit_another_owners_company()
+    {
+        $ownerA = $this->makeUser('companyA', 'Company/Products Owner');
+        $ownerB = $this->makeUser('companyB', 'Company/Products Owner');
+        $this->giveMembership($ownerA);
+        $this->giveMembership($ownerB);
+
+        $company = new \App\Models\Company();
+        $company->forceFill(['user_id' => $ownerA->id, 'delivery' => 'no', 'active' => 1])->save();
+
+        $this->actingAs($ownerB)
+            ->get('/owner/companies/' . $company->id . '/edit')
+            ->assertForbidden();
+    }
+
+    /** Ο owner δεν πρέπει να επεξεργάζεται προϊόν άλλου owner. */
+    public function test_owner_cannot_edit_another_owners_product()
+    {
+        $ownerA = $this->makeUser('productA', 'Company/Products Owner');
+        $ownerB = $this->makeUser('productB', 'Company/Products Owner');
+        $this->giveMembership($ownerA);
+        $this->giveMembership($ownerB);
+
+        $product = new \App\Models\Product();
+        $product->forceFill(['user_id' => $ownerA->id, 'sku' => 'TEST-IDOR', 'price' => 10, 'active' => 1])->save();
+
+        $this->actingAs($ownerB)
+            ->get('/owner/products/' . $product->id . '/edit')
+            ->assertForbidden();
     }
 }

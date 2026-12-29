@@ -127,6 +127,7 @@ class EventController extends Controller
      */
     public function show(Event $event)
     {
+        $this->authorizeOwnership($event->user_id);
         return view('auth.events.event', compact('event'));
     }
 
@@ -138,6 +139,7 @@ class EventController extends Controller
      */
     public function edit(Event $event)
     {
+        $this->authorizeOwnership($event->user_id);
         return view('auth.events.edit', compact('event'));
     }
 
@@ -150,6 +152,7 @@ class EventController extends Controller
      */
     public function update(Request $request, Event $event)
     {
+        $this->authorizeOwnership($event->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
         $event->update($request->except($imageFields));
@@ -200,6 +203,7 @@ class EventController extends Controller
      */
     public function destroy(Event $event)
     {
+        $this->authorizeOwnership($event->user_id);
         Event::where('id',$event->id)->delete();
         toastr()->addSuccess('The Event was deleted successfully.');
         return redirect(route('owner.event.index'));

@@ -126,6 +126,7 @@ class ClubEventController extends Controller
      */
     public function show(Event $clubevent)
     {
+        $this->authorizeOwnership($clubevent->user_id);
 //        $clubevent = Event::withTranslation()->get();//where('user_id','==', auth()->id());
 
         return view('auth.club-events.event', compact('clubevent'));
@@ -139,6 +140,7 @@ class ClubEventController extends Controller
      */
     public function edit(Event $clubevent)
     {
+        $this->authorizeOwnership($clubevent->user_id);
 
         return view('auth.club-events.edit', compact('clubevent'));
     }
@@ -152,6 +154,7 @@ class ClubEventController extends Controller
      */
     public function update(Request $request, Event $event)
     {
+        $this->authorizeOwnership($event->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
         $event->update($request->except($imageFields));
