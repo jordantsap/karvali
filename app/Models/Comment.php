@@ -20,6 +20,22 @@ class Comment extends Model implements TranslatableContract
     'user_id',
   ];
 
+  protected static function booted()
+  {
+      // Το 'comment' είναι μεταφραζόμενο πεδίο, αλλά ο πίνακας comments
+      // έχει και δική του στήλη comment NOT NULL: χωρίς συγχρονισμό η
+      // εισαγωγή έσπαγε με «Field 'comment' doesn't have a default value».
+      static::saving(function ($comment) {
+          $translation = $comment->translate(app()->getLocale(), false)
+              ?: $comment->translations->first();
+          if ($translation && filled($translation->comment)) {
+              $attrs = $comment->getAttributes();
+              $attrs['comment'] = $translation->comment;
+              $comment->setRawAttributes($attrs);
+          }
+      });
+  }
+
 
   public function commentable(): MorphTo
   {

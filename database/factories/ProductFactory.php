@@ -39,6 +39,7 @@ class ProductFactory extends Factory
                 'image3' => $this->faker->imageUrl(640, 480, 'animals', true),
                 'description' => $this->faker->realText($maxNbChars = 300, $indexSize = 2),
                 'sku' => $this->faker->unixTime($max = 'now'),
+                'stock' => 10,
                 'price' => $this->faker->randomFloat($nbMaxDecimals = 2, $min = 1, $max = 50), // 48.8932
                 'product_type' => rand(1, 5), //ProductType::factory(),
                 'company_id' => rand(1,2),

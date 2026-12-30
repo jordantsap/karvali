@@ -7,7 +7,7 @@
             <h1>
                 Albums
                 @can ('create_albums', App\Album::class)
-                    <small><a class="btn btn-primary" href="{{route('albums.create')}}">{{ __('panel.add_new') }}</a></small>
+                    <small><a class="btn btn-primary" href="{{route('admin.albums.create')}}">{{ __('panel.add_new') }}</a></small>
                 @endcan
             </h1>
         </section>
@@ -47,14 +47,14 @@
                                         <td>{{Str::limit($album->description, 20)}}</td>
                                         <td>
                                             @can ('update_albums', App\Album::class)
-                                                <a class="btn btn-primary" href="{{route('albums.edit', $album->id)}}">{{ __('panel.edit') }}</a>
+                                                <a class="btn btn-primary" href="{{route('admin.albums.edit', $album->id)}}">{{ __('panel.edit') }}</a>
                                                 -
                                             @endcan
                                             @can ('view_albums', App\Album::class)
-                                                <a class="btn btn-primary" href="{{route('albums.show', $album->id)}}">{{ __('panel.view') }}</a>
+                                                <a class="btn btn-primary" href="{{route('admin.albums.show', $album->id)}}">{{ __('panel.view') }}</a>
                                             @endcan
                                             @can ('delete_albums', \App\Models\unused\Album::class)
-                                                <form action="{{ route('albums.destroy', $album->id) }}"
+                                                <form action="{{ route('admin.albums.destroy', $album->id) }}"
                                                       method="POST">
                                                     {{ csrf_field() }}
                                                     {{ method_field('DELETE') }}

@@ -7,7 +7,7 @@
       <h1>
         {{ __('panel.roles') }}
         @can ('create_roles', App\Role::class)
-          <small><a class="btn btn-primary" href="{{route('roles.create')}}">{{ __('panel.create') }}</a></small>
+          <small><a class="btn btn-primary" href="{{route('admin.roles.create')}}">{{ __('panel.create') }}</a></small>
         @endcan
       </h1>
 
@@ -34,10 +34,10 @@
                     <td>{{$role->name}}</td>
                     <td>
                     @can ('update_users', App\Role::class)
-                        <a class="btn btn-primary" href="{{route('roles.edit', $role->id)}}">{{ __('panel.edit') }}</a> -
+                        <a class="btn btn-primary" href="{{route('admin.roles.edit', $role->id)}}">{{ __('panel.edit') }}</a> -
                       @endcan
                       @can ('view_users', App\Role::class)
-                        <a class="btn btn-primary" href="{{route('roles.show', $role->id)}}">{{ __('panel.view') }}</a>
+                        <a class="btn btn-primary" href="{{route('admin.roles.show', $role->id)}}">{{ __('panel.view') }}</a>
                       @endcan
                     </td>
                   </tr>

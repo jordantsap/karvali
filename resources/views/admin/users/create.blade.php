@@ -16,7 +16,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form action="{{route('users.store')}}" method="POST" role="form">
+      <form action="{{route('admin.users.store')}}" method="POST" role="form">
         {{ csrf_field() }}
         <div class="box-body">
           <div class="row">

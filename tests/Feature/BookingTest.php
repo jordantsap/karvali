@@ -1,6 +1,6 @@
 <?php
 namespace Tests\Feature;
-use App\Models\{Accommodation, AccommodationType, Booking, Membership, Plan, Role, Room, User};
+use App\Models\{Accommodation, AccommodationType, Booking, Membership, Plan, Role, Room, RoomType, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\{Hash, Mail};
 use Tests\TestCase;
@@ -16,8 +16,9 @@ class BookingTest extends TestCase {
         $type = new AccommodationType(); $type->forceFill([])->save();
         $acc = new Accommodation();
         $acc->forceFill(['user_id' => $this->owner->id, 'accommodation_type_id' => $type->id, 'active' => 1])->save();
+        $roomType = new RoomType(); $roomType->forceFill([])->save();
         $this->room = new Room();
-        $this->room->forceFill(['accommodation_id' => $acc->id, 'price' => 50, 'active' => 1, 'capacity' => 4])->save();
+        $this->room->forceFill(['accommodation_id' => $acc->id, 'room_type_id' => $roomType->id, 'price' => 50, 'active' => 1, 'capacity' => 4])->save();
     }
     private function makeOwner(string $name): User {
         $u = User::create(['fullname' => $name, 'username' => $name, 'email' => $name.'@example.test', 'password' => Hash::make('password123')]);
@@ -73,5 +74,14 @@ class BookingTest extends TestCase {
         $this->assertSame('deposit_paid', $booking->fresh()->payment_status);
         $this->actingAs($this->owner)->post('/owner/bookings/'.$booking->id.'/mark-paid');
         $this->assertSame('paid', $booking->fresh()->payment_status);
+    }
+    public function test_booking_succeeds_when_mail_fails() {
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('SMTP down'));
+        $this->post('/rooms/'.$this->room->id.'/book', [
+            'check_in_date' => now()->addDays(10)->toDateString(),
+            'check_out_date' => now()->addDays(12)->toDateString(),
+            'adults' => 2, 'email' => 'guest@example.test',
+        ])->assertRedirect();
+        $this->assertSame(1, Booking::count());
     }
 }

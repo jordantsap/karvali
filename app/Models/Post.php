@@ -26,7 +26,6 @@ class Post extends Model implements TranslatableContract
 
   protected $fillable = [
     'active',
-    'user_id',
     'post_type',
     'image',
   ];

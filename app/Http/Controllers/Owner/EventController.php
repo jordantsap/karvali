@@ -55,6 +55,7 @@ class EventController extends Controller
     public function store(Request $request)
     {
 //        dd($request->all());
+        if ($request->filled('venue_id')) $this->authorizeOwnership(Venue::find($request->venue_id)?->user_id);
         $event = new Event();
         $event->user_id = auth()->id();
         $event->venue_id = $request->venue_id;
@@ -76,7 +77,7 @@ class EventController extends Controller
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/events', $imageName);
                 $location = public_path("images/events/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -92,7 +93,7 @@ class EventController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/events', $imageName); // You can specify a custom directory
                 $location = public_path("images/events/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -155,14 +156,15 @@ class EventController extends Controller
         $this->authorizeOwnership($event->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
-        $event->update($request->except($imageFields));
+        if ($request->filled('venue_id')) $this->authorizeOwnership(Venue::find($request->venue_id)?->user_id);
+        $event->update($request->except(array_merge($imageFields, ['user_id', '_token', '_method'])));
 
 
         foreach ($imageFields as $fieldName) {
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/events', $imageName);
                 $location = public_path("images/events/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -176,7 +178,7 @@ class EventController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/events', $imageName); // You can specify a custom directory
                 $location = public_path("images/events/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -206,6 +208,6 @@ class EventController extends Controller
         $this->authorizeOwnership($event->user_id);
         Event::where('id',$event->id)->delete();
         toastr()->addSuccess('The Event was deleted successfully.');
-        return redirect(route('owner.event.index'));
+        return redirect(route('owner.events.index'));
     }
 }

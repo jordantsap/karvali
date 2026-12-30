@@ -1,167 +1,212 @@
 <?php
-
 namespace App\Http\Controllers\Client;
-
+use App\Http\Controllers\Controller;
+use App\Mail\OrderPlaced;
+use App\Mail\OrderReceived;
 use App\Models\Order;
 use App\Models\OrderProduct;
-use App\Http\Controllers\Controller;
-use Auth;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Response;
-use Session;
-use App\Mail\OrderPlaced;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
-use App\Http\Requests\CheckoutRequest;
+use App\Models\Product;
 use Gloudemans\Shoppingcart\Facades\Cart;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Services\SafeMailer;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CheckoutController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
+    public function index(Request $request)
     {
-        $this->middleware('auth:customer', ['except' => ['index', 'store', 'update']]);
-    }
-
-    /**
-     * Display a listing of the resource.
-     *
-     * @return Application|Factory|View|RedirectResponse
-     */
-    public function index()
-    {
-      if (auth()->user() && !auth()->user()->hasRole('Customer')) {
-        return redirect()->back()->with('error', 'Κάντε είσοδο στο σύστημα ως πελάτης για να πραγματοποιήσετε αγορές!');
-      }
-      if (Cart::instance('default')->count() == 0) {
-          return redirect()->route('products')->with('warning', 'Δέν υπάρχουν προϊόντα, προσθέστε εδώ!');
-      }
-
-      if (auth()->user() && request()->is('guestCheckout')) {
-          return redirect()->route('checkout.index');
-      }
-
-      return view('cart.checkout')->with([
-          'discount' => $this->getNumbers()->get('discount'),
-          'newSubtotal' => $this->getNumbers()->get('newSubtotal'),
-          'newTax' => $this->getNumbers()->get('newTax'),
-          'newTotal' => $this->getNumbers()->get('newTotal'),
-      ]);
-    }
-
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param Request $request
-     * @return Response
-     */
-    public function store(CheckoutRequest $request)
-    {
-        $contents = Cart::content()->map(function ($item) {
-            return $item->model->slug.', '.$item->qty;
-        })->values()->toJson();
-
-        try {
-            $charge = session([
-                'amount' => $this->getNumbers()->get('newTotal'),
-                'currency' => 'EUR',
-                'source' => $request->stripeToken,
-                'description' => 'Order',
-                'receipt_email' => $request->email,
-                'metadata' => [
-                    'contents' => $contents,
-                    'quantity' => Cart::instance('default')->count(),
-                ],
-            ]);
-
-            $order = $this->addToOrdersTables($request, null);
-            Mail::send(new OrderPlaced($order));
-
-            Cart::instance('default')->destroy();
-
-            $notification = array(
-              'message' => 'Ευχαριστούμε! Έγινε αποστολή της παραγγελίας!',
-              'alert-type' => 'success'
-            );
-
-            return redirect()->route('confirmation.index')->with($notification);
-
-        } catch (CartErrorException $e) {
-            $this->addToOrdersTables($request, $e->getMessage());
-            return back()->withErrors('Error! ' . $e->getMessage());
+        if (Cart::instance('default')->count() == 0) {
+            return redirect()->route('front.companies')->with('warning', __('alerts.noproducts'));
         }
+        $delivery = in_array($request->query('delivery_method'), ['pickup', 'shipping'], true)
+            ? $request->query('delivery_method') : 'pickup';
+        $payment = in_array($request->query('payment_method'), ['cash_on_delivery', 'bank_transfer', 'deposit_transfer'], true)
+            ? $request->query('payment_method') : 'cash_on_delivery';
+        return view('cart.checkout', $this->totals($delivery, $payment));
     }
 
-    protected function addToOrdersTables(Request $request)
+    // Ένας δρόμος παραγγελίας: επισκέπτης ή συνδεδεμένος, τιμές πάντα από τη βάση.
+    public function store(Request $request)
     {
-        // Insert into orders table
-        $order = Order::create([
-            'customer_id' => auth()->guard('customer')->user() ? auth()->guard('customer')->user()->id : null,
-            'billing_email' => $request->input('email'),
-            'billing_name' => $request->input('name'),
-            'billing_address' => $request->input('address'),
-            'billing_city' => $request->input('city'),
-            'billing_province' => $request->input('province'),
-            'billing_postalcode' => $request->input('postalcode'),
-            'billing_phone' => $request->input('phone'),
-            'billing_subtotal' => $this->getNumbers()->get('newSubtotal'),
-            'billing_tax' => $this->getNumbers()->get('newTax'),
-            'billing_total' => $this->getNumbers()->get('newTotal'),
-            'billing_other_info' => $request->input('otherinfo'),
+        // Παγίδα για robots: κρυφό πεδίο που άνθρωπος δεν συμπληρώνει ποτέ.
+        if (filled($request->input('website'))) {
+            return redirect()->route('confirmation.index');
+        }
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'required|string|max:50',
+            'delivery_method' => ['required', Rule::in(['pickup', 'shipping'])],
+            'payment_method' => ['required', Rule::in(['cash_on_delivery', 'bank_transfer', 'deposit_transfer'])],
+            'address' => 'required_if:delivery_method,shipping|nullable|string|max:255',
+            'city' => 'required_if:delivery_method,shipping|nullable|string|max:255',
+            'province' => 'nullable|string|max:255',
+            'postalcode' => 'required_if:delivery_method,shipping|nullable|string|max:20',
+            'otherinfo' => 'nullable|string|max:2000',
         ]);
-        // dd($order);
-
-        // Insert into order_product table
-        foreach (Cart::content() as $item) {
-            OrderProduct::create([
-                'order_id' => $order->id,
-                'product_id' => $item->model->id,
-                'quantity' => $item->qty,
-            ]);
+        $items = Cart::instance('default')->content();
+        if ($items->isEmpty()) {
+            return redirect()->route('front.companies')->with('warning', __('alerts.noproducts'));
         }
 
-         return $order;
+        $orders = DB::transaction(function () use ($data, $items) {
+            // Κλείδωμα γραμμών: έλεγχος αποθέματος και μείωση ατομικά.
+            $products = Product::where('active', 1)->whereIn('id', $items->pluck('id'))
+                ->lockForUpdate()->get()->keyBy('id');
+            $lines = [];
+            foreach ($items as $item) {
+                $product = $products->get($item->id);
+                if (!$product) {
+                    throw ValidationException::withMessages(['cart' => __('front.product_unavailable')]);
+                }
+                if ((int) $product->stock < (int) $item->qty) {
+                    throw ValidationException::withMessages(['cart' => __('front.not_enough_stock', ['title' => $product->title])]);
+                }
+                $lines[] = ['product' => $product, 'qty' => (int) $item->qty];
+            }
+            $orders = [];
+            // Μία παραγγελία ανά εταιρεία, με τον ΙΔΙΟ υπολογισμό που
+            // δείχνει η σελίδα checkout (calculateTotals) — καμία απόκλιση.
+            $calc = $this->calculateTotals($lines, $data['delivery_method'], $data['payment_method']);
+            foreach ($calc['groups'] as $companyId => $groupTotals) {
+                $group = collect($lines)->filter(fn ($l) => ($l['product']->company_id ?? 0) == $companyId);
+                $subtotal = $groupTotals['subtotal'];
+                $vat = $groupTotals['vat'];
+                $shipping = $groupTotals['shipping'];
+                $total = $groupTotals['total'];
+                $deposit = $groupTotals['deposit'];
+                $order = Order::create([
+                    'user_id' => auth()->id(),
+                    'company_id' => $companyId ?: null,
+                    'status' => 'Pending',
+                    'payment_method' => $data['payment_method'],
+                    'payment_status' => $data['payment_method'] === 'cash_on_delivery' ? 'pay_on_delivery' : 'awaiting_transfer',
+                    'amount_paid' => 0,
+                    'deposit_amount' => $deposit,
+                    'delivery_method' => $data['delivery_method'],
+                    'shipping_cost' => $shipping,
+                    'billing_email' => $data['email'],
+                    'billing_name' => $data['name'],
+                    'billing_phone' => $data['phone'],
+                    'billing_address' => $data['address'] ?? null,
+                    'billing_city' => $data['city'] ?? null,
+                    'billing_province' => $data['province'] ?? null,
+                    'billing_postalcode' => $data['postalcode'] ?? null,
+                    'billing_subtotal' => $subtotal,
+                    'billing_tax' => $vat,
+                    'billing_total' => $total,
+                    'billing_other_info' => $data['otherinfo'] ?? null,
+                ]);
+                foreach ($group as $line) {
+                    OrderProduct::create([
+                        'order_id' => $order->id,
+                        'product_id' => $line['product']->id,
+                        'quantity' => $line['qty'],
+                        'price' => $line['product']->price,
+                        'title' => $line['product']->title,
+                        'sku' => $line['product']->sku,
+                    ]);
+                    $line['product']->decrement('stock', $line['qty']);
+                }
+                $orders[] = $order;
+            }
+            return $orders;
+        });
+
+        foreach ($orders as $order) {
+            // Αποτυχία email δεν ρίχνει 500: η παραγγελία έχει ήδη γίνει.
+            SafeMailer::queue(new OrderPlaced($order), ['order_id' => $order->id]);
+            $sellerEmail = $order->company->email ?? $order->company->user->email ?? null;
+            if ($sellerEmail) {
+                SafeMailer::queue(new OrderReceived($order, $sellerEmail), ['order_id' => $order->id]);
+            }
+        }
+        Cart::instance('default')->destroy();
+        return redirect()->route('confirmation.index')
+            ->with(['message' => __('front.order_thanks'), 'alert-type' => 'success']);
     }
 
-    private function getNumbers()
+    private function shippingCost(string $method, float $subtotal): float
     {
-      $tax = config('cart.tax') / 100;
-      $newSubtotal = (Cart::subtotal());
-      $newTax = $newSubtotal * $tax;
-      $newTotal = $newSubtotal * (1 + $tax);
-
-        return collect([
-            'tax' => $tax,
-            'newSubtotal' => $newSubtotal,
-            'newTax' => $newTax,
-            'newTotal' => $newTotal,
-        ]);
+        if ($method !== 'shipping') return 0;
+        $threshold = (float) config('shop.free_shipping_threshold');
+        if ($threshold > 0 && $subtotal >= $threshold) return 0;
+        return (float) config('shop.shipping_cost');
     }
 
     /**
-     * Update the specified resource in storage.
+     * Μοναδικός υπολογισμός συνόλων, ανά εταιρεία (μία παραγγελία/εταιρεία):
+     * υποσύνολο από τιμές βάσης, ΦΠΑ, αποστολή ανά εταιρεία (παραλαβή 0),
+     * προκαταβολή ανά παραγγελία. Τον χρησιμοποιούν ΚΑΙ η εμφάνιση
+     * checkout ΚΑΙ η αποθήκευση παραγγελίας, ώστε να μην αποκλίνουν ποτέ.
      *
-     * @param Request $request
-     * @param  int  $id
-     * @return Response
+     * @param array $lines [['product' => Product, 'qty' => int], ...]
      */
-    public function update(Request $request, $id)
+    private function calculateTotals(array $lines, string $deliveryMethod, ?string $paymentMethod): array
     {
-        // return $request->all();
-        // Product::find($product->id);
-        Cart::instance('default')->update($id, $request->quantity);
-        $notification = array(
-          'message' => 'Η ποσότητα ανανεώθηκε!',
-          'alert-type' => 'success'
-        );
-        session()->flash($notification);
+        $groups = [];
+        foreach (collect($lines)->groupBy(fn ($l) => $l['product']->company_id ?? 0) as $companyId => $group) {
+            $subtotal = round($group->sum(fn ($l) => $l['product']->price * $l['qty']), 2);
+            $vat = round($subtotal * config('shop.vat_percent') / 100, 2);
+            $shipping = $this->shippingCost($deliveryMethod, $subtotal);
+            $total = round($subtotal + $vat + $shipping, 2);
+            $deposit = $paymentMethod === 'deposit_transfer'
+                ? round($total * config('shop.deposit_percent') / 100, 2) : 0;
+            $groups[$companyId] = [
+                'company_id' => $companyId ?: null,
+                'subtotal' => $subtotal,
+                'vat' => $vat,
+                'shipping' => $shipping,
+                'total' => $total,
+                'deposit' => $deposit,
+            ];
+        }
+        $sum = fn ($key) => round(collect($groups)->sum($key), 2);
+        return [
+            'groups' => $groups,
+            'subtotal' => $sum('subtotal'),
+            'vat' => $sum('vat'),
+            'shipping' => $sum('shipping'),
+            'total' => $sum('total'),
+            'deposit' => $sum('deposit'),
+        ];
+    }
+
+    // Σύνολα για εμφάνιση, υπολογισμένα από τιμές βάσης (όχι session καλαθιού),
+    // με τον ίδιο calculateTotals που χρεώνει το store().
+    private function totals(string $deliveryMethod = 'pickup', ?string $paymentMethod = null): array
+    {
+        $items = Cart::instance('default')->content();
+        // Μόνο ενεργά προϊόντα, όπως απαιτεί και το store().
+        $products = Product::where('active', 1)->whereIn('id', $items->pluck('id'))->get()->keyBy('id');
+        $lines = [];
+        foreach ($items as $item) {
+            if ($product = $products->get($item->id)) {
+                $lines[] = ['product' => $product, 'qty' => (int) $item->qty];
+            }
+        }
+        $calc = $this->calculateTotals($lines, $deliveryMethod, $paymentMethod);
+        // Αποστολή αν επιλεγεί shipping, για την ετικέτα/JS (ανά εταιρεία).
+        $shippingCalc = $this->calculateTotals($lines, 'shipping', $paymentMethod);
+        return [
+            'newSubtotal' => $calc['subtotal'],
+            'newTax' => $calc['vat'],
+            'newTotal' => $calc['total'],
+            'subtotal' => $calc['subtotal'],
+            'vat' => $calc['vat'],
+            'shipping' => $calc['shipping'],
+            'total' => $calc['total'],
+            'deposit' => $calc['deposit'],
+            'shippingCost' => $shippingCalc['shipping'],
+            'groups' => array_values($shippingCalc['groups']),
+            'productsById' => $products,
+            'deliveryMethod' => $deliveryMethod,
+            'paymentMethod' => $paymentMethod,
+            'vatPercent' => (float) config('shop.vat_percent'),
+            'depositPercent' => (float) config('shop.deposit_percent'),
+            'discount' => 0,
+        ];
     }
 }

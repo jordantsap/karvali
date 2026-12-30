@@ -63,21 +63,22 @@
                                 {{-- <div class="row col-xs-12">
                                   <br>
                                   Not register yet?
-                                  <a id="btn" class="btn btn-default" href="{{ route('auth-request') }}">{{ __('form.register') }}</a>
+                                  <a id="btn" class="btn btn-default" href="{{ route('register') }}">{{ __('form.register') }}</a>
                                 </div> --}}
                             </div>
                         </div>
                     </form>
+                    @include('partials.social-buttons')
                     {{-- <div class="row">
                       <h1 class="page-header text-center">{{ __('form.sociallogin') }}</h1>
                       <div class="col-xs-3">
-                        <a id="btn" class="btn btn-default btn-block" href="{{route('facebook.login')}}"><i class="fab fa-2x fa-facebook-square"></i>&nbspFacebook</a>
+                        <a id="btn" class="btn btn-default btn-block" href="{{route('social.redirect', 'facebook')}}"><i class="fab fa-2x fa-facebook-square"></i>&nbspFacebook</a>
                       </div>
                       <div class="col-xs-3">
                         <a id="btn" class="btn btn-default btn-block" href="{{route('twitter.login')}}"><i class="fab fa-2x fa-twitter"></i>Twitter</a>
                       </div>
                       <div class="col-xs-3">
-                        <a id="btn" class="btn btn-default btn-block" href="{{route('google.login')}}"><i class="fab fa-2x fa-google-plus"></i></i>&nbspGoogle+</a>
+                        <a id="btn" class="btn btn-default btn-block" href="{{route('social.redirect', 'google')}}"><i class="fab fa-2x fa-google-plus"></i></i>&nbspGoogle+</a>
                       </div>
                       <div class="col-xs-3">
                         <a id="btn" class="btn btn-default btn-block" href="{{route('linkedin.login')}}"><i class="fab fa-2x fa-linkedin"></i>&nbspLinkedin</a>

@@ -66,7 +66,7 @@ class PostController extends Controller
 
       if ($request->hasFile('image')) {
           $image = $request->file('image');
-          $filename = time() . '.' . $image->getClientOriginalExtension();
+          $filename = \App\Services\SafeUpload::filename($image);
           $location = public_path("images/posts/" . $filename);
           Image::make($image)->resize(800, 400)->save($location);
           $post->image = $filename;
@@ -76,7 +76,7 @@ class PostController extends Controller
       'message' => 'Post added successfully',
       'alert-type' => 'info'
       );
-      return redirect(route('posts.index'))->with($notification);
+      return redirect(route('admin.posts.index'))->with($notification);
     }
 
     /**
@@ -138,7 +138,7 @@ class PostController extends Controller
      if ($request->hasFile('image')) {
        //add new photo
          $image = $request->file('image');
-         $filename = time() . '.' . $image->getClientOriginalExtension();
+         $filename = \App\Services\SafeUpload::filename($image);
          $location = public_path("images/posts/" . $filename);
          $oldfile = public_path("images/posts/" . $post->image);
          // dd($oldfile);
@@ -155,7 +155,7 @@ class PostController extends Controller
      'message' => 'Post updated successfully',
      'alert-type' => 'info'
      );
-     return redirect(route('posts.show', $post->id))->with($notification);
+     return redirect(route('admin.posts.show', $post->id))->with($notification);
     }
 
     /**

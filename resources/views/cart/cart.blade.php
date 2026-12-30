@@ -12,7 +12,7 @@
 
         <h1 class="text-center"><a class="btn btn-success" href="javascript:history.back()">{{__('cart.goback')}}</a> - {{__('cart.cart')}}</h1>
         <div class="divider"></div>
-        {{-- <h1><img src="{{ asset('images/under_construction.gif') }}" width="100%" height="250px"></h1> --}}
+        
       </div>
       <div class="col-xs-12">
         @if(Cart::count() == 1)
@@ -102,9 +102,7 @@
         {{-- ACTIONS --}}
         @if(Cart::count() > 0)
         <div class="text-center">
-{{--          <div class="btn btn-block">--}}
-{{--            <a href="{{route('front.products')}}" class="btn btn-primary">{{__('cart.gotoproductpage')}}</a>--}}
-{{--          </div>--}}
+
           <div class="btn btn-block">
               <form action="{{ route('cart.clean')}}" method="post">
                 {{ csrf_field() }}
@@ -126,7 +124,6 @@
 @endsection
 @section('extra-js')
 
-  {{-- <script src="{{ asset('js/jquery.min.js') }}"></script> --}}
     <script>
         (function(){
 
@@ -137,6 +134,8 @@
             });
 
             $('.quantity').on('change', function() {
+                // Η ποσότητα δεν πέφτει ποτέ κάτω από 1.
+                if (!this.value || parseInt(this.value, 10) < 1) this.value = 1;
                 var id = $(this).attr("data-id")
                 $.ajax({
                   type: "PATCH",

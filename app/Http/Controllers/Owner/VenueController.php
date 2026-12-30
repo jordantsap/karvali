@@ -71,7 +71,7 @@ class VenueController extends Controller
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/venues', $imageName);
                 $location = public_path("images/venues/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -87,7 +87,7 @@ class VenueController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/venues', $imageName); // You can specify a custom directory
                 $location = public_path("images/venues/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -154,14 +154,14 @@ class VenueController extends Controller
         $this->authorizeOwnership($venue->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
-        $venue->update($request->except($imageFields));
+        $venue->update($request->except(array_merge($imageFields, ['user_id', '_token', '_method'])));
 
 
         foreach ($imageFields as $fieldName) {
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/venues', $imageName);
                 $location = public_path("images/venues/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -175,7 +175,7 @@ class VenueController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/venues', $imageName); // You can specify a custom directory
                 $location = public_path("images/venues/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);

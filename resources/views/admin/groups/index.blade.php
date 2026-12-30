@@ -47,13 +47,13 @@
                     <td>{{Str::limit($group->description, 20)}}</td>
                     <td>
                     @can ('update_groups', App\Group::class)
-                        <a class="btn btn-primary" href="{{route('teams.edit', $group->id)}}">{{ __('panel.edit') }}</a> -
+                        <a class="btn btn-primary" href="{{route('admin.teams.edit', $group->id)}}">{{ __('panel.edit') }}</a> -
                       @endcan
                       @can ('view_groups', App\Group::class)
-                        <a class="btn btn-primary" href="{{route('teams.show', $group->id)}}">{{ __('panel.view') }}</a>
+                        <a class="btn btn-primary" href="{{route('admin.teams.show', $group->id)}}">{{ __('panel.view') }}</a>
                       @endcan
                         @can ('delete_groups', App\Models\Group::class)
-                            <form action="{{ route('teams.destroy', $group->id) }}"
+                            <form action="{{ route('admin.teams.destroy', $group->id) }}"
                                   method="POST">
                                 {{ csrf_field() }}
                                 {{ method_field('DELETE') }}

@@ -1,6 +1,6 @@
 <header class="main-header">
     <nav class="navbar navbar-inverse navbar-fixed-top" style="border-radius:0px;">
-        {{-- @include('partials.top') --}}
+        
         <div class="container-fluid">
             <div class="">
 
@@ -25,7 +25,7 @@
 
                 <div class="collapse navbar-collapse" id="app-navbar-collapse">
                     <ul class="nav navbar-nav navbar-right">
-                        {{-- <ul class="nav navbar-nav"> --}}
+                        
                         <li>
                             <a href="{{ route('front.accommodations') }}">{{ __('header.accommodation') }}
                             </a>
@@ -90,42 +90,31 @@
                                 </li>
                             </ul>
                         </li>
-                        {{-- </ul>--------------- --}}
+                        
                         <li class="dropdown">
                             @guest()
-                                {{-- @guest('customer') --}}
+                                
                                 <a href="{{url('manage')}}">
-                                    {{-- data-toggle="dropdown" aria-expanded="false"
-                                   aria-haspopup="true" id="user"> --}}
-                                    {{-- {{ __('header.account') }} --}}
+
                                     <span class="glyphicon glyphicon-user" style="font-size:19px;"
                                           aria-hidden="true"></span>
 
                                     <span class="caret"></span>
                                 </a>
-                                {{-- @endguest --}}
+                                
                             @endguest
                             @auth ('web')
                                 <a href="{{url('manage')}}">
-                                    {{-- class="dropdown-toggle" data-toggle="dropdown web" aria-expanded="false" aria-haspopup="true" id="web"> --}}
-                                    {{-- {{ str_limit(Auth::user()->username, 7) }} --}}
+
                                     <span class="glyphicon glyphicon-user" style="font-size:19px;"
                                           aria-hidden="true"></span>
                                     <span class="caret"></span>
                                 </a>
                             @endauth
-                            {{-- @auth ('customer')
-                            <a class="dropdown-toggle" data-toggle="dropdown customer" role="button"
-                              aria-expanded="false" aria-haspopup="true" id="customer">
-                              {{ Auth::guard('customer')->user()->name }}
-                              <span class="caret"></span>
-                            </a>
-                            @endauth --}}
+                            
                             <!------------------------>
                             <ul class="dropdown-menu">
-                                {{-- <li>
-                                  <a>{{ __('header.admin') }}:</a>
-                                </li> --}}
+                                
                                 @guest('web')
                                     <li>
                                         <a href="{{ route('userlogin') }}">{{ __('header.login') }}</a>
@@ -159,39 +148,9 @@
                                     </li>
                                 @endauth
 
-                                {{-- <li role="separator" class="double divider"></li>
-                                <li>
-                                  <a>{{ __('header.client') }}:</a>
-                                </li>
-                                <li role="separator" class="divider"></li> --}}
-                                {{-- @guest('customer')
-                                <li>
-                                  <a href="{{ route('customer.login') }}">{{ __('header.login') }}</a>
-                                </li>
-                                <li>
-                                  <a href="{{ route('customer.register') }}">{{ __('header.register') }}</a>
-                                </li>
-                                @endguest @auth('customer')
-                                    <li>
-                                      <a href="{{ route('customer.index') }}">{{ __('front.account') }}</a>
-                                    </li>
-                                    <li>
-                                      <a href="{{ route('customer.edit') }}">{{ __('front.profile') }}</a>
-                                    </li>
-                                    <li role="separator" class="divider"></li>
-                                    <li>
-                                      <a href="{{ route('customer.logout') }}" onclick="event.preventDefault();
-                                                                     document.getElementById('logout-form').submit();">{{ __('front.logout') }}
-                                      </a>
-
-                                      <form id="logout-form" action="{{ route('customer.logout') }}" method="POST" style="display: none;">
-                                        {{ csrf_field() }}
-                                      </form>
-                                    </li>
-                                    @endauth --}}
                             </ul>
                         </li>
-                        {{-- </ul> --}}
+                        
                         <li class="dropdown">
                             <a href="{{ route('cart.index') }}" class="dropdown-toggle" data-toggle="dropdown"
                                aria-haspopup="true" aria-expanded="true">
@@ -228,7 +187,7 @@
                                     </li>
                                 @else
                                     <li class="list-group-item">{{ __('cart.nocart') }}</li>
-                                    {{--                  <a href="{{route('front.products')}}" class="list-group-item">{{ __('cart.gotoproducts') }}</a>--}}
+                                    
                                     <a href="{{route('front.companies')}}"
                                        class="list-group-item">{{ __('cart.gotocompanies') }}</a>
                                 @endif
@@ -267,4 +226,4 @@
         </div>
     </nav>
 </header>
-{{-- @include('modals.new') --}}
+

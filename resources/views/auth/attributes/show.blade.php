@@ -6,7 +6,7 @@
     <h1>
       {{ __('panel.attribute') }} {{$attribute->title}}
 {{--      @can ('update', App\Models\Attribute::class)--}}
-        <small><a class="btn btn-primary" href="{{route('owner.attributes.edit', $attribute->id)}}">{{ __('panel.edit') }}</a> -
+        <small>@hasanyrole('Super-Admin|Admin')<a class="btn btn-primary" href="{{route('owner.attributes.edit', $attribute->id)}}">{{ __('panel.edit') }}</a>@endhasanyrole -
             <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
 {{--      @endcan--}}
     </h1>

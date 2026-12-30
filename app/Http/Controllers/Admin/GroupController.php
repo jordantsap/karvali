@@ -171,7 +171,7 @@ class GroupController extends Controller
        if ($request->hasFile('header')) {
          //add new photo
            $header = $request->file('header');
-           $filename = time() . '.' . $header->getClientOriginalExtension();
+           $filename = \App\Services\SafeUpload::filename($header);
            $location = public_path("images/venues/" . $filename);
            $oldfile = public_path("images/venues/" . $group->header);
            // dd($oldfile);
@@ -186,7 +186,7 @@ class GroupController extends Controller
          if ($request->hasFile('logo')) {
            //add new photo
              $logo = $request->file('logo');
-             $filename = time() . '.' . $logo->getClientOriginalExtension();
+             $filename = \App\Services\SafeUpload::filename($logo);
              $location = public_path("images/venues/" . $filename);
              $oldfile = public_path("images/venues/" . $group->logo);
              // dd($oldfile);
@@ -201,7 +201,7 @@ class GroupController extends Controller
          if ($request->hasFile('image1')) {
            //add new photo
              $image1 = $request->file('image1');
-             $filename = time() . '.' . $image1->getClientOriginalExtension();
+             $filename = \App\Services\SafeUpload::filename($image1);
              $location = public_path("images/venues/" . $filename);
              $oldfile1 = public_path("images/venues/" . $group->image1);
              // dd($oldfile);
@@ -216,7 +216,7 @@ class GroupController extends Controller
            if ($request->hasFile('image2')) {
              //add new photo
                $image2 = $request->file('image2');
-               $filename = time() . '.' . $image2->getClientOriginalExtension();
+               $filename = \App\Services\SafeUpload::filename($image2);
                $location = public_path("images/venues/" . $filename);
                $oldfile2 = public_path("images/venues/" . $group->image2);
                // dd($oldfile);
@@ -231,7 +231,7 @@ class GroupController extends Controller
              if ($request->hasFile('image3')) {
                //add new photo
                  $image3 = $request->file('image3');
-                 $filename = time() . '.' . $image3->getClientOriginalExtension();
+                 $filename = \App\Services\SafeUpload::filename($image3);
                  $location = public_path("images/venues/" . $filename);
                  $oldfile3 = public_path("images/venues/" . $group->image3);
                  // dd($oldfile);
@@ -249,7 +249,7 @@ class GroupController extends Controller
        'message' => 'Group updated successfully',
        'alert-type' => 'info'
        );
-       return redirect(route('teams.show', $group->id))->with($notification);
+       return redirect(route('admin.teams.show', $group->id))->with($notification);
     }
 
     /**
@@ -266,6 +266,6 @@ class GroupController extends Controller
           'message' => 'User deleted successfully',
           'alert-type' => 'success'
           );
-          return redirect(route('teams.index'))->with($notification);
+          return redirect(route('admin.teams.index'))->with($notification);
     }
 }

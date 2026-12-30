@@ -6,7 +6,7 @@
             <h1>
                 Adverts
                 @can ('create_adverts', App\Advert::class)
-                    <small><a class="btn btn-primary" href="{{route('adverts.create')}}">{{ __('front.new') }}</a></small>
+                    <small><a class="btn btn-primary" href="{{route('admin.adverts.create')}}">{{ __('front.new') }}</a></small>
                 @endcan
             </h1>
         </section>
@@ -44,14 +44,14 @@
                                             <td>
                                                 @can ('update_adverts', App\Advert::class)
                                                     <a class="btn btn-primary"
-                                                       href="{{route('adverts.edit', $advert->id)}}">{{ __('panel.edit') }}</a> -
+                                                       href="{{route('admin.adverts.edit', $advert->id)}}">{{ __('panel.edit') }}</a> -
                                                 @endcan
                                                 @can ('view_adverts', App\Advert::class)
                                                     <a class="btn btn-primary"
-                                                       href="{{route('adverts.show', $advert->id)}}">{{ __('panel.view') }}</a>
+                                                       href="{{route('admin.adverts.show', $advert->id)}}">{{ __('panel.view') }}</a>
                                                 @endcan
                                                 @can ('delete_adverts', \App\Models\unused\Advert::class)
-                                                    <form action="{{ route('adverts.destroy', $advert->id) }}"
+                                                    <form action="{{ route('admin.adverts.destroy', $advert->id) }}"
                                                           method="POST">
                                                         {{ csrf_field() }}
                                                         {{ method_field('DELETE') }}

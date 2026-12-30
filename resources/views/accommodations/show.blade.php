@@ -33,11 +33,10 @@
                         <h3>{{__('single.telephone')}} {{ $accommodation->telephone }}</h3>
                     </div>
 
-
                 </div>
 
                 <div class="col-xs-12">
-                    {{-- <br> --}}
+                    
                     <div class="col-xs-4  text-center" style="margin-bottom: 10px;">
                         <h3 class="col-xs-12">{{__('single.opinion')}}</h3>
 
@@ -45,7 +44,7 @@
                             <form action="{{ route('like.store') }}" method="post">
                                 {{ csrf_field() }}
                                 <input type="hidden" name="likeable_id" value="{{ $accommodation->id }}">
-                                <input type="hidden" name="likeable_type" value="App\Models\Event">
+                                <input type="hidden" name="likeable_type" value="App\Models\Accommodation">
                                 <button type="submit" class="btn btn-link">
                                     <i class="fa fa-3x fa-thumbs-up"></i>
                                     <span class="badge">{{$accommodation->likes->count()}}</span>
@@ -98,7 +97,7 @@
                         <h3 class="panel-title">{{__('single.description')}}</h3>
                     </div>
                     <div class="panel-body">
-                        <h2>{!!$accommodation->description!!}</h2>
+                        <h2>{!! \App\Services\HtmlSanitizer::clean($accommodation->description) !!}</h2>
                     </div>
                 </div>
             </div>
@@ -164,7 +163,7 @@
                                     @endif
                                 <div class="col-xs-3">
                                     {{__('room_labels.room_type').$room->roomType->title}} <br>
-                                    {{--                                {{$availableDates}}--}}
+                                    
                                     {{__('room_labels.beds').$room->beds}}<br>
                                     {{__('room_labels.adults').$room->adults}}<br>
                                     {{__('room_labels.kids').$room->kids}}<br>
@@ -184,28 +183,12 @@
                                             href="{{ route('front.room.show',$room->slug) }}">{{ Str::limit($room->title, 15) }}</a>
                                     </h4>
 
-                                    {{--                                <p>{{ __('page.date') }} {{ date('d-M-Y', strtotime($room->start_date))--}}
-                                    {{--                }} - {{ __('page.from') }}:{{ $room->start_time }} - {{ __('page.until')--}}
-                                    {{--                }}: {{$room->end_time}}</p>--}}
+                                    
                                     {{__('page.checkavailability')}}
                                     <form method="POST" data-booking-form data-quote-url="{{ route('front.bookings.quote', $room->id) }}" action="{{ route('front.bookings.store', $room->id) }}">
                                         @csrf
                                         <input type="hidden" id="room_id" name="room_id" value="{{ $room->id }}" required>
-{{--                                        <div class="form-group">--}}
-{{--                                            <label for="title">{{__('form.name')}}</label>--}}
-{{--                                            <input class="form-control" type="text" id="name" name="name"--}}
-{{--                                                   placeholder="{{ __('front.enter_name') }}" required>--}}
-{{--                                        </div>--}}
-{{--                                        @if(auth()->user())--}}
-{{--                                            <div class="form-group">--}}
-{{--                                                <label for="email">{{__('form.email')}}</label>--}}
-{{--                                                <input class="form-control" type="email" id="email" name="email"--}}
-{{--                                                       value="{{auth()->user()?->email}}" placeholder="{{ __('front.enter_email') }}">--}}
-{{--                                            </div>--}}
-{{--                                        @else--}}
-{{--                                            <a href="{{route('login')}}">{{ __('front.login') }}</a> or--}}
-{{--                                            <a href="{{route('register.customer')}}">register to make the booking</a>--}}
-{{--                                        @endif--}}
+
                                         <div class="row">
                                             <div class="col-xs-6 form-group">
                                                 <label for="check_in_date">{{ __('room_labels.check_in') }}</label>
@@ -259,7 +242,7 @@
                                                     to {{ \Carbon\Carbon::parse($booking->check_out_time)->format('H:i A') }}
                                                     -
                                                     {{$booking->status}}</li>
-                                                {{--                        <li><a href="{{ route('front.bookings.create', $room) }}">Book this room</a></li>--}}
+                                                
                                             @endforeach
                                         </ul>
                                     </div>
@@ -269,7 +252,6 @@
                 @else
                     <p class="text-center">{{ __('single.norooms') }}</p>
                 @endif
-{{--                                                    <div id="calendar"></div>--}}
 
             </div>
             {{-- comments --}}
@@ -327,46 +309,10 @@
         </div>
     </div>
 
-
-    {{--@include('modals.roomModal')--}}
 @endsection
-{{--@section('extra-js')--}}
 
-{{--            <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>--}}
-{{--            <script>--}}
-{{--                document.addEventListener('DOMContentLoaded', function() {--}}
-{{--                    var calendarEl = document.getElementById('calendar');--}}
-
-{{--                    var calendar = new FullCalendar.Calendar(calendarEl, {--}}
-{{--                        initialView: 'dayGridMonth',--}}
-{{--                        headerToolbar:{--}}
-{{--                            center: 'dayGridMonth,dayGridWeek,dayGridDay',--}}
-{{--                        },--}}
-{{--                        buttonText:{--}}
-{{--                            today:    'today',--}}
-{{--                            month:    'month',--}}
-{{--                            week:     'week',--}}
-{{--                            dayGrid:      'day',--}}
 {{--                            list:     'list'--}}
-{{--                        },--}}
-{{--                        selectable: true,--}}
-{{--                        selectHelper: true,--}}
-{{--                        select:function(start, end, allDAys){--}}
-{{--                            console.log(start, end, allDAys);--}}
-{{--                        },--}}
-{{--                        droppable: true,--}}
-{{--                        events: @json($availableEvents),--}}
-{{--                        eventContent: function(arg) {--}}
-{{--                            return {--}}
-{{--                                html: arg.event.title // this can be the room name--}}
-{{--                            };--}}
-{{--                        }--}}
-{{--                    });--}}
 
-{{--                    calendar.render();--}}
-{{--                });--}}
 
-{{--    </script>--}}
-{{--@endsection--}}
 
 <script src="{{ asset('js/booking.js') }}"></script>

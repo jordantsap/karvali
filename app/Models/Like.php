@@ -10,9 +10,14 @@ class Like extends Model
     'likeable_id',
     'likeable_type',
     'customer_id',
+    'user_id',
   ];
   public function likeable()
   {
       return $this->morphTo();
+  }
+  public function user()
+  {
+      return $this->belongsTo('App\\Models\\User');
   }
 }

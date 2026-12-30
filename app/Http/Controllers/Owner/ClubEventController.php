@@ -54,6 +54,7 @@ class ClubEventController extends Controller
     public function store(Request $request)
     {
 //        dd($request->all());
+        if ($request->filled('group_id')) $this->authorizeOwnership(Group::find($request->group_id)?->user_id);
         $event = new Event();
         $event->user_id = auth()->id();
         $event->group_id = $request->group_id;
@@ -75,7 +76,7 @@ class ClubEventController extends Controller
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/club-events', $imageName);
                 $location = public_path("images/club-events/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -91,7 +92,7 @@ class ClubEventController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/club-events', $imageName); // You can specify a custom directory
                 $location = public_path("images/club-events/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -157,14 +158,15 @@ class ClubEventController extends Controller
         $this->authorizeOwnership($event->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
-        $event->update($request->except($imageFields));
+        if ($request->filled('group_id')) $this->authorizeOwnership(Group::find($request->group_id)?->user_id);
+        $event->update($request->except(array_merge($imageFields, ['user_id', '_token', '_method'])));
 
 
         foreach ($imageFields as $fieldName) {
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/club-events', $imageName);
                 $location = public_path("images/club-events/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -178,7 +180,7 @@ class ClubEventController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/club-events', $imageName); // You can specify a custom directory
                 $location = public_path("images/club-events/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);

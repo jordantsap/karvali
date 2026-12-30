@@ -7,7 +7,7 @@
             <h1>
                 {{ __('panel.room_types') }}
 {{--                @can ('create-roomtypes', App\Models\RoomType::class)--}}
-                    <small><a class="btn btn-primary" href="{{route('owner.room-types.create')}}">{{ __('panel.add_new') }}</a></small>
+                    @hasanyrole('Super-Admin|Admin')<small><a class="btn btn-primary" href="{{route('owner.room-types.create')}}">{{ __('panel.add_new') }}</a></small>@endhasanyrole
 {{--                @endcan--}}
             </h1>
         </section>
@@ -43,19 +43,19 @@
 {{--                                        <td>{{Str::limit($roomType->description, 20)}}</td>--}}
                                         <td>
 {{--                                            @can ('update', App\Models\AccommodationType::class)--}}
-                                                <a class="btn btn-primary" href="{{route('owner.room-types.edit', $roomType->id)}}">{{ __('panel.edit') }}</a> -
+                                                @hasanyrole('Super-Admin|Admin')<a class="btn btn-primary" href="{{route('owner.room-types.edit', $roomType->id)}}">{{ __('panel.edit') }}</a> -@endhasanyrole
 {{--                                            @endcan--}}
 {{--                                            @can ('view', App\Models\AccommodationType::class)--}}
                                                 <a class="btn btn-primary" href="{{route('owner.room-types.show', $roomType->id)}}">{{ __('panel.view') }}</a>
 {{--                                            @endcan--}}
 {{--                                            @ can ('delete', [$roomType, App\Models\AccommodationType::class])--}}
-                                                <form action="{{ route('owner.room-types.destroy', $roomType->id) }}"
+                                                @hasanyrole('Super-Admin|Admin')<form action="{{ route('owner.room-types.destroy', $roomType->id) }}"
                                                       method="POST">
                                                     {{ csrf_field() }}
                                                     {{ method_field('DELETE') }}
                                                     <br>
                                                     <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
-                                                </form>
+                                                </form>@endhasanyrole
 {{--                                            @endcan--}}
                                         </td>
                                     </tr>

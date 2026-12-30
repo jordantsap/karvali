@@ -17,7 +17,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form action="{{ route('teams.update',[$group->id]) }}" method="post" role="form"
+      <form action="{{ route('admin.teams.update',[$group->id]) }}" method="post" role="form"
         enctype="multipart/form-data">
         <input type="hidden" name="_method" value="PUT"> {{ csrf_field() }}
         <div class="box-body">

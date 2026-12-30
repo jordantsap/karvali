@@ -38,9 +38,10 @@ class NewsletterController extends Controller
      */
     public function store(Request $request)
     {
+      $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
       $this->validate($request,[
-          'email' =>'required|string|email',
-          'name' =>'required|string|',
+          'email' =>'required|string|email|max:255|unique:newsletters,email',
+          'name' =>'required|string|max:255',
           ]);
       $newsletter = new Newsletter;
       $newsletter->name = $request->name;
@@ -52,7 +53,7 @@ class NewsletterController extends Controller
       'message' => 'Newsletter added successfully',
       'alert-type' => 'info'
       );
-      return redirect(route('newsletters.index'))->with($notification);
+      return redirect(route('admin.newsletters.index'))->with($notification);
     }
 
     /**
@@ -63,7 +64,7 @@ class NewsletterController extends Controller
      */
     public function show($id)
     {
-      $newsletter = Newsletter::find($id);
+      $newsletter = Newsletter::findOrFail($id);
         return view('admin.newsletters.newsletter', compact('newsletter'));
     }
 
@@ -75,7 +76,7 @@ class NewsletterController extends Controller
      */
     public function edit($id)
     {
-        $newsletter = Newsletter::find($id);
+        $newsletter = Newsletter::findOrFail($id);
 
         return view('admin.newsletters.edit', compact('newsletter'));
     }
@@ -89,12 +90,13 @@ class NewsletterController extends Controller
      */
     public function update(Request $request, $id)
     {
+      $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
       $this->validate($request,[
-          'email' =>'required|email',
-          'name' =>'required',
+          'email' =>'required|email|max:255|unique:newsletters,email,' . $id,
+          'name' =>'required|string|max:255',
           ]);
 
-      $newsletter = Newsletter::find($id);
+      $newsletter = Newsletter::findOrFail($id);
       $newsletter->email = $request->email;
       $newsletter->name = $request->name;
 
@@ -104,7 +106,7 @@ class NewsletterController extends Controller
       'message' => 'Newsletter added successfully',
       'alert-type' => 'info'
       );
-      return redirect(route('newsletters.index'))->with($notification);
+      return redirect(route('admin.newsletters.index'))->with($notification);
     }
 
     /**
@@ -115,6 +117,11 @@ class NewsletterController extends Controller
      */
     public function destroy($id)
     {
-        //
+        Newsletter::findOrFail($id)->delete();
+        $notification = array(
+        'message' => 'Newsletter deleted successfully',
+        'alert-type' => 'info'
+        );
+        return redirect(route('admin.newsletters.index'))->with($notification);
     }
 }

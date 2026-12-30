@@ -24,6 +24,7 @@ class OrderPlaced extends Mailable implements ShouldQueue
     public function __construct(Order $order)
     {
         $this->order = $order;
+        $this->to($order->billing_email, $order->billing_name);
     }
 
     /**
@@ -33,8 +34,7 @@ class OrderPlaced extends Mailable implements ShouldQueue
      */
     public function build()
     {
-        return $this->to($this->order->billing_email, $this->order->billing_name)
-                    ->from('orders@karvali.gr')
+        return $this->from('orders@karvali.gr')
                     ->subject('Νέα παραγγελία απο την ιστοσελίδα της Νέας Καρβάλης')
                     ->markdown('emails.orderplaced');
     }

@@ -16,7 +16,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form method="post" action="{{ route('permissions.store') }}">
+      <form method="post" action="{{ route('admin.permissions.store') }}">
         @csrf
         <div class="box-body">
           <div class="form-group">

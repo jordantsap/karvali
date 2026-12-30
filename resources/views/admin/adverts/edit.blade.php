@@ -10,7 +10,7 @@
   </section>
   <section class="content">
     <div class="box">
-      <form method="post" action="{{ route('adverts.update', $advert->id) }}" enctype="multipart/form-data">
+      <form method="post" action="{{ route('admin.adverts.update', $advert->id) }}" enctype="multipart/form-data">
         @method('PUT')
         @csrf
         <div class="box-body">

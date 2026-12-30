@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Auth;
+use App\Support\MorphType;
+use Illuminate\Validation\ValidationException;
 
 class CommentController extends Controller
 {
@@ -43,11 +45,16 @@ class CommentController extends Controller
      */
     public function store(Request $request)
     {
+      // Παλιό/σύντομο όνομα (App\Company, Company) -> κανονικό App\Models\Company.
+      $request->merge(['commentable_type' => MorphType::normalize($request->input('commentable_type'))]);
      $this->validate($request, array(
         'comment' => 'required|min:5|max:500',
-        'commentable_id' => 'required|integer',
-        'commentable_type' => 'required|in:App\\Models\\Post,App\\Models\\Company,App\\Models\\Accommodation,App\\Models\\Product,App\\Models\\Event,App\\Models\\Group',
+        'commentable_id' => 'required|integer|min:1',
+        'commentable_type' => 'required|in:' . implode(',', MorphType::ALLOWED),
       ));
+      if (!MorphType::targetExists($request->commentable_type, $request->commentable_id)) {
+          throw ValidationException::withMessages(['commentable_id' => __('validation.exists', ['attribute' => 'commentable_id'])]);
+      }
       //dd($request->all());
 
         $comment = new Comment;

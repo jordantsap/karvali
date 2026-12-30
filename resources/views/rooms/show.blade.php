@@ -29,14 +29,14 @@
                     <h2>{{__('single.price')}} {{ $room->price }}</h2>
                 </div>
                 <div class="col-xs-12">
-                    {{-- <br> --}}
+                    
                     <div class="col-xs-4" style="margin-bottom: 10px;">
                         <h3>{{__('single.opinion')}}</h3>
                         <div id="buttonlink" class="col-xs-6">
                             <form action="{{ route('like.store') }}" method="post">
                                 {{ csrf_field() }}
                                 <input type="hidden" name="likeable_id" value="{{ $room->id }}">
-                                <input type="hidden" name="likeable_type" value="App\Models\Event">
+                                <input type="hidden" name="likeable_type" value="App\Models\Room">
                                 <button type="submit" class="btn btn-link">
                                     <i class="fa fa-3x fa-thumbs-up"></i>
                                     <span class="badge">{{$room->likes->count()}}</span>
@@ -133,18 +133,16 @@
                             <h3 class="panel-title">{{__('single.description')}}</h3>
                         </div>
                         <div class="panel-body">
-                            <h3>{!!$room->description !!}</h3>
+                            <h3>{!! \App\Services\HtmlSanitizer::clean($room->description) !!}</h3>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="row">
-                {{--                <h1 class="text-center">Calendar</h1>--}}
-
 
                 <div class="container">
                     <h2>{{ __('room_labels.check_book') }}</h2>
-                    <form method="POST" data-booking-form data-quote-url="{{ route('front.bookings.quote', $room->id) }}" action="{{ route('front.bookings.store', $room->id) }}">
+                    <form method="POST" data-booking-form data-quote-url="{{ route('front.bookings.quote', $room->id) }}" data-blocked-url="{{ route('front.bookings.blocked-dates', $room->id) }}" data-booked-label="{{ __('front.booked_dates') }}" action="{{ route('front.bookings.store', $room->id) }}">
                         @csrf
                         <input type="hidden" id="room_id" name="room_id" value="{{ $room->id }}" required>
                         <div class="form-group">
@@ -192,12 +190,11 @@
                                 </div>
                             </div>
                         </div>
+                        <div data-blocked-calendar style="margin:15px 0"></div>
                         <button type="submit" class="btn btn-primary">{{ __('room_labels.submit') }}</button>
                     @include('partials.booking-payment')
 </form>
                 </div>
-
-{{--                <h3>Booked Times:</h3>--}}
 
                 @if(count($room->bookings))
                     <h2>{{ $room->title }} — {{ __('room_labels.bookings') }}</h2>
@@ -208,16 +205,12 @@
                                 {{ __('front.time_from'). \Carbon\Carbon::parse($booking->check_in_time)->format('H:i A') }}
                                 to {{ \Carbon\Carbon::parse($booking->check_out_time)->format('H:i A') }} -
                                 {{$booking->status}}</li>
-{{--                                                    <li><a href="{{ route('front.bookings.create', $room) }}">Book this room</a></li>--}}
+
                         @endforeach
                     </ul>
                 @endif
 
-
-{{--                <div id="calendar"></div>--}}
-
             </div>
-
 
             {{-- comments --}}
             <div class="row center-block" id="comments">
@@ -272,72 +265,12 @@
     </div>
 @endsection
 
-
 @section('extra-js')
 
-{{--    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>--}}
-{{--    <script>--}}
-
-{{--        document.addEventListener('DOMContentLoaded', function () {--}}
-{{--            events = {!! json_encode($room->bookings) !!};--}}
-{{--            var calendarEl = document.getElementById('calendar');--}}
-{{--            var calendar = new FullCalendar.Calendar(calendarEl, {--}}
-{{--                initialView: 'dayGridMonth',--}}
-{{--                events: events,--}}
-{{--                headerToolbar: {--}}
-{{--                    end: 'today prev,next',--}}
-{{--                    start: 'title',--}}
-{{--                    center: 'dayGridMonth,dayGridWeek,dayGridDay',--}}
-{{--                },--}}
-{{--                buttonText: {--}}
-{{--                    today: 'today',--}}
-{{--                    month: 'month',--}}
-{{--                    week: 'week',--}}
-{{--                    dayGrid: 'day',--}}
 {{--                    list: 'list'--}}
-{{--                },--}}
-{{--                selectable: true,--}}
-{{--                // selectHelper: true,--}}
-{{--                select: function (start, end, allDAys) {--}}
-{{--                    console.log(start, end, allDAys);--}}
-{{--                },--}}
-{{--                droppable: true,--}}
-{{--            });--}}
-{{--            calendar.render();--}}
-{{--        });--}}
 
-{{--    </script>--}}
-
-{{--        <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js'></script>--}}
-{{--        <script>--}}
-{{--            document.addEventListener('DOMContentLoaded', function() {--}}
-{{--                events={!! json_encode($bookings) !!};--}}
-{{--                var calendarEl = document.getElementById('calendar');--}}
-{{--                var calendar = new FullCalendar.Calendar(calendarEl, {--}}
-{{--                    initialView: 'dayGridMonth',--}}
-{{--                    headerToolbar:{--}}
-{{--                        end: 'today prev,next',--}}
-{{--                        start: 'title',--}}
-{{--                        center: 'dayGridMonth,dayGridWeek,dayGridDay',--}}
-{{--                    },--}}
-{{--                    buttonText:{--}}
-{{--                        today:    'today',--}}
-{{--                        month:    'month',--}}
-{{--                        week:     'week',--}}
-{{--                        dayGrid:      'day',--}}
 {{--                        list:     'list'--}}
-{{--                    },--}}
-{{--                    selectable: true,--}}
-{{--                    selectHelper: true,--}}
-{{--                    select:function(start, end, allDAys){--}}
-{{--                        console.log(start, end, allDAys);--}}
-{{--                    },--}}
-{{--                    droppable: true,--}}
-{{--                    events: events,--}}
-{{--                });--}}
-{{--                calendar.render();--}}
-{{--            });--}}
-{{--        </script>--}}
+
 @endsection
 
 <script src="{{ asset('js/booking.js') }}"></script>

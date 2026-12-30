@@ -13,7 +13,7 @@
 
             <!-- Default box -->
             <div class="box">
-                <form method="post" action="{{ route('newsletters.store') }}">
+                <form method="post" action="{{ route('admin.newsletters.store') }}">
                     @csrf
                     <div class="box-body">
 

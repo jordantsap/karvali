@@ -35,7 +35,7 @@
     
     @include('includes.messages')
     
-    <form action="{{ route('admin.login') }}" method="post">
+    <form action="{{ route('login') }}" method="post">
     {{ csrf_field() }}
       <div class="form-group has-feedback">
         <input type="email" class="form-control" name="email" placeholder="{{ __('front.email') }}">

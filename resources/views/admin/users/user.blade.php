@@ -8,7 +8,7 @@
     <h1>
       User : {{$user->username}}
       @can ('update_users', App\Models\User::class)
-        <small><a class="btn btn-primary" href="{{route('users.edit', $user->id)}}">{{ __('panel.edit') }}</a></small>
+        <small><a class="btn btn-primary" href="{{route('admin.users.edit', $user->id)}}">{{ __('panel.edit') }}</a></small>
       @endcan
     </h1>
   </section>

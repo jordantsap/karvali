@@ -10,7 +10,7 @@
   </section>
   <section class="content">
     <div class="box">
-      <form method="post" action="{{ route('newsletters.update', $newsletter->id) }}">
+      <form method="post" action="{{ route('admin.newsletters.update', $newsletter->id) }}">
         @method('PUT')
         @csrf
         <div class="box-body">

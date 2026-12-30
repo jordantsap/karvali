@@ -6,7 +6,7 @@
     <h1>
       Event : {{$event->title}}
       @can ('update_events', App\Event::class)
-        <small><a class="btn btn-primary" href="{{route('events.edit', $event->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
+        <small><a class="btn btn-primary" href="{{route('admin.events.edit', $event->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
       @endcan
     </h1>
   </section>

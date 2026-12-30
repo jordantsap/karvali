@@ -41,6 +41,7 @@ class RoleController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create-roles', 'App\Role');
       $this->validate($request,[
           'name' =>'required|max:50|unique:roles',
           ]);
@@ -52,7 +53,7 @@ class RoleController extends Controller
       'message' => 'Role added successfully',
       'alert-type' => 'info'
       );
-      return redirect(route('roles.index'))->with($notification);
+      return redirect(route('admin.roles.index'))->with($notification);
     }
 
     /**
@@ -92,7 +93,7 @@ class RoleController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // $this->authorize('update-roles', 'App\Role');
+        $this->authorize('update-roles', 'App\Role');
         $this->validate($request,[
             'name' =>'max:50',
             ]);
@@ -104,7 +105,7 @@ class RoleController extends Controller
         'message' => 'Role updated successfully',
         'alert-type' => 'info'
         );
-        return redirect(route('roles.index'))->with($notification);
+        return redirect(route('admin.roles.index'))->with($notification);
     }
 
     /**

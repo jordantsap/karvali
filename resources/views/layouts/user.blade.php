@@ -6,8 +6,6 @@
 <br>
 <body>
 
-  {{-- @include('partials.social') --}}
-
   @include('partials.alerts')
 
   @section('content')

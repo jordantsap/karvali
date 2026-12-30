@@ -22,6 +22,11 @@
         {{ session()->get('error') }}
       </div>
       @endif
+      @if (session()->has('membership_error'))
+      <div class="alert alert-danger">
+        {{ session()->get('membership_error') }}
+      </div>
+      @endif
       @if (session()->has('errors'))
         <div class="alert alert-danger">
             <ul class="list-group">

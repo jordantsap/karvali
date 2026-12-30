@@ -15,7 +15,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form method="POST" action="{{ route('photos.store') }}" enctype="multipart/form-data">
+      <form method="POST" action="{{ route('admin.photos.store') }}" enctype="multipart/form-data">
         @csrf
         <div class="box-body">
 

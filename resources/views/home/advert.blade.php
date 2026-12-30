@@ -11,15 +11,15 @@
                 @endif">
                   @foreach ($chunk as $post)
                     <div class="col-xs-12 col-md-5 animated wobble">
-                      <a href="{{route('news.show', $post->slug)}}">
+                      <a href="{{route('front.news.show', $post->slug)}}">
                         <img class="img-rounded" width="100%" height="300px" src="{{asset('images/posts/'.$post->image)}}" alt="{{$post->title}}">
                       </a>
                     </div>
                     <div class="col-xs-12 col-md-7">
                       <br>
                       <div class="col-xs-12 bg-info img-rounded">
-                        <h2><a class="animated bounceInDown delay-1s faster" style="color:#000;" href="{{ route('news.show',$post->slug) }}">{{ str_limit($post->title, 30) }}</a></h2>
-                        <h3 class="animated bounceInUp">{!! str_limit($post->description, 200) !!}</h3>
+                        <h2><a class="animated bounceInDown delay-1s faster" style="color:#000;" href="{{ route('front.news.show',$post->slug) }}">{{ str_limit($post->title, 30) }}</a></h2>
+                        <h3 class="animated bounceInUp">{{ Str::limit(strip_tags($post->description ?? ''), 200) }}</h3>
                         <br>
                       </div>
                     </div>

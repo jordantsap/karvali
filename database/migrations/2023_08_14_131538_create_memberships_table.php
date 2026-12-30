@@ -17,7 +17,9 @@ return new class extends Migration
         Schema::create('memberships', function (Blueprint $table) {
             $table->id();
             $table->foreignIdFor(User::class);
-            $table->foreignId('plan_id')->constrained();
+            // plans table is created by a later migration, so no FK here on fresh
+            // install; column + index only.
+            $table->unsignedBigInteger('plan_id')->index();
             $table->date('start_date');
             $table->date('end_date');
             $table->string('status');

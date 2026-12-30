@@ -92,7 +92,7 @@ class ProductController extends Controller
 
       if ($request->hasFile('header')) {
           $header = $request->file('header');
-          $filename = time() . '.' . $header->getClientOriginalExtension();
+          $filename = \App\Services\SafeUpload::filename($header);
           $location = public_path("images/products/" . $filename);
 //          dd($location);
           Image::make($header)->resize(800, 400)->save($location);
@@ -102,7 +102,7 @@ class ProductController extends Controller
 
         if ($request->hasFile('logo')) {
             $logo = $request->file('logo');
-            $filename = time() . '.' . $logo->getClientOriginalExtension();
+            $filename = \App\Services\SafeUpload::filename($logo);
             $location = public_path("images/products/" . $filename);
             Image::make($logo)->resize(800, 400)->save($location);
             // Storage::put($image)->save($location);
@@ -111,7 +111,7 @@ class ProductController extends Controller
 
         if ($request->hasFile('image1')) {
             $image1 = $request->file('image1');
-            $filename = time() . '.' . $image1->getClientOriginalExtension();
+            $filename = \App\Services\SafeUpload::filename($image1);
             $location = public_path("images/products/" . $filename);
             Image::make($image1)->resize(800, 400)->save($location);
             // Storage::put($image)->save($location);
@@ -120,7 +120,7 @@ class ProductController extends Controller
 
           if ($request->hasFile('image2')) {
               $image2 = $request->file('image2');
-              $filename = time() . '.' . $image2->getClientOriginalExtension();
+              $filename = \App\Services\SafeUpload::filename($image2);
               $location = public_path("images/products/" . $filename);
               Image::make($image2)->resize(800, 400)->save($location);
               // Storage::put($image)->save($location);
@@ -129,7 +129,7 @@ class ProductController extends Controller
 
             if ($request->hasFile('image3')) {
                 $image3 = $request->file('image3');
-                $filename = time() . '.' . $image3->getClientOriginalExtension();
+                $filename = \App\Services\SafeUpload::filename($image3);
                 $location = public_path("images/products/" . $filename);
                 Image::make($image3)->resize(800, 400)->save($location);
                 $product->image3 = $filename;
@@ -224,7 +224,7 @@ class ProductController extends Controller
       if ($request->hasFile('header')) {
         //add new photo
           $header = $request->file('header');
-          $filename = time() . '.' . $header->getClientOriginalExtension();
+          $filename = \App\Services\SafeUpload::filename($header);
           $location = public_path("images/products/" . $filename);
           $oldfile = public_path("images/products/" . $product->header);
           // dd($oldfile);
@@ -239,7 +239,7 @@ class ProductController extends Controller
         if ($request->hasFile('logo')) {
         //add new photo
           $logo = $request->file('logo');
-          $filename = time() . '.' . $logo->getClientOriginalExtension();
+          $filename = \App\Services\SafeUpload::filename($logo);
           $location = public_path("images/products/" . $filename);
           $oldfile = public_path("images/products/" . $product->logo);
           // dd($oldfile);
@@ -254,7 +254,7 @@ class ProductController extends Controller
         if ($request->hasFile('image1')) {
           //add new photo
             $image1 = $request->file('image1');
-            $filename = time() . '.' . $image1->getClientOriginalExtension();
+            $filename = \App\Services\SafeUpload::filename($image1);
             $location = public_path("images/products/" . $filename);
             $oldfile1 = public_path("images/products/" . $product->image1);
             // dd($oldfile);
@@ -269,7 +269,7 @@ class ProductController extends Controller
           if ($request->hasFile('image2')) {
             //add new photo
               $image2 = $request->file('image2');
-              $filename = time() . '.' . $image2->getClientOriginalExtension();
+              $filename = \App\Services\SafeUpload::filename($image2);
               $location = public_path("images/products/" . $filename);
               $oldfile2 = public_path("images/products/" . $product->image2);
               // dd($oldfile);
@@ -284,7 +284,7 @@ class ProductController extends Controller
             if ($request->hasFile('image3')) {
               //add new photo
                 $image3 = $request->file('image3');
-                $filename = time() . '.' . $image3->getClientOriginalExtension();
+                $filename = \App\Services\SafeUpload::filename($image3);
                 $location = public_path("images/products/" . $filename);
                 $oldfile3 = public_path("images/products/" . $product->image3);
                 // dd($oldfile);
@@ -300,7 +300,7 @@ class ProductController extends Controller
       'message' => 'Product updated successfully',
       'alert-type' => 'info'
       );
-      return redirect(route('prods.show', $product->id))->with($notification);
+      return redirect(route('admin.products.show', $product->id))->with($notification);
     }
 
     /**

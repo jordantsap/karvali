@@ -8,7 +8,7 @@
             <h1>
                 {{ __('panel.amenity') }} {{$amenity->title}}
 {{--                @can ('update-amenities', App\Models\Amenity::class)--}}
-                    <small><a class="btn btn-primary" href="{{route('owner.amenities.edit', $amenity->id)}}">{{ __('panel.edit') }}</a>
+                    <small>@hasanyrole('Super-Admin|Admin')<a class="btn btn-primary" href="{{route('owner.amenities.edit', $amenity->id)}}">{{ __('panel.edit') }}</a>@endhasanyrole
                         - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
 {{--                @endcan--}}
             </h1>

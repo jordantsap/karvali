@@ -24,14 +24,14 @@
             <h2>{{__('single.telephone')}} {{ $group->telephone }}</h2>
           </div>
           <div class="col-xs-12">
-            {{-- <br> --}}
+            
             <div class="col-xs-4" style="margin-bottom: 10px;">
               <h3>{{__('single.opinion')}}</h3>
               <div id="buttonlink" class="col-xs-6">
                 <form action="{{ route('like.store') }}" method="post">
                   {{ csrf_field() }}
                   <input type="hidden" name="likeable_id" value="{{ $group->id }}">
-                  <input type="hidden" name="likeable_type" value="App\Models\Event">
+                  <input type="hidden" name="likeable_type" value="App\Models\Group">
                   <button type="submit" class="btn btn-link">
                     <i class="fa fa-3x fa-thumbs-up"></i>
                     <span class="badge">{{$group->likes->count()}}</span>
@@ -101,12 +101,11 @@
                   <h3 class="panel-title">{{__('single.description')}}</h3>
                 </div>
                 <div class="panel-body">
-                  <h3>{!!$group->description !!}</h3>
+                  <h3>{!! \App\Services\HtmlSanitizer::clean($group->description) !!}</h3>
                 </div>
               </div>
             </div>
           </div>
-
 
         {{-- comments --}}
         <div class="row center-block" id="comments">
@@ -132,7 +131,7 @@
                 <form action="{{ route('comment.store') }}" method="post" role="form">
                   {{ csrf_field() }}
                   <input type="hidden" name="commentable_id" value="{{$group->id}}">
-                  <input type="hidden" name="commentable_type" value="App\Group">
+                  <input type="hidden" name="commentable_type" value="App\Models\Group">
                   <div class="form-group">
                     <label for="email">{{ __('front.email') }}</label>
                     @if (Auth::user())

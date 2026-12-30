@@ -80,7 +80,7 @@ class CompanyController extends Controller
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/companies', $imageName);
                 $location = public_path("images/companies/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -101,7 +101,7 @@ class CompanyController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/companies', $imageName); // You can specify a custom directory
                 $location = public_path("images/companies/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -224,14 +224,14 @@ class CompanyController extends Controller
         $this->authorizeOwnership($company->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
-        $company->update($request->except($imageFields));
+        $company->update($request->except(array_merge($imageFields, ['user_id', '_token', '_method'])));
 
 
         foreach ($imageFields as $fieldName) {
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/companies', $imageName);
                 $location = public_path("images/companies/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -245,7 +245,7 @@ class CompanyController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/companies', $imageName); // You can specify a custom directory
                 $location = public_path("images/companies/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);

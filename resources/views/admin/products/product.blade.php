@@ -8,7 +8,7 @@
     <h1>
       Product : {{$product->title}}
       @can ('update_products', App\Models\Product::class)
-        <small><a class="btn btn-primary" href="{{route('products.edit', $product->id)}}">{{ __('panel.edit') }}</a>
+        <small><a class="btn btn-primary" href="{{route('admin.products.edit', $product->id)}}">{{ __('panel.edit') }}</a>
       @endcan
             - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
     </h1>

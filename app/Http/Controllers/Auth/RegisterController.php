@@ -14,6 +14,8 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class RegisterController extends Controller
 {
@@ -36,6 +38,18 @@ class RegisterController extends Controller
      * @var string
      */
     protected $redirectTo = RouteServiceProvider::HOME;
+
+    /**
+     * Μόνο αυτοί οι ρόλοι επιτρέπονται στην αυτο-εγγραφή owner.
+     * Super-Admin, Admin και Blogger δημιουργούνται μόνο από τον
+     * κύριο χρήστη μέσα από το admin panel.
+     */
+    public const ALLOWED_REGISTRATION_ROLES = [
+        'Company/Products Owner',
+        'Accommodation/Rooms Owner',
+        'Venue/Events Owner',
+        'Group/Events Owner',
+    ];
 
     /**
      * Create a new controller instance.
@@ -73,12 +87,19 @@ class RegisterController extends Controller
      */
     protected function validator(array $data)
     {
+        // Η φόρμα στέλνει role id. Επιτρέπουμε μόνο τα id που αντιστοιχούν
+        // στα ονόματα της whitelist, ώστε role=1 (Super-Admin), role=2
+        // (Admin), Blogger ή Customer να απορρίπτονται πάντα.
+        $allowedRoleIds = Role::whereIn('name', self::ALLOWED_REGISTRATION_ROLES)
+            ->pluck('id')
+            ->all();
+
         return Validator::make($data, [
             'fullname' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-//            'role' => [ 'required', 'integer'],
+            'role' => ['required', 'integer', Rule::in($allowedRoleIds)],
 //            'membership_id' => [ 'required', 'integer'],
         ]);
     }
@@ -91,6 +112,14 @@ class RegisterController extends Controller
      */
     protected function create(array $data)
     {
+        // Δεύτερος έλεγχος ασφαλείας: ο ρόλος πρέπει να είναι στη whitelist.
+        $role = Role::whereIn('name', self::ALLOWED_REGISTRATION_ROLES)
+            ->find($data['role'] ?? null);
+        if (! $role) {
+            throw ValidationException::withMessages([
+                'role' => [__('validation.in', ['attribute' => 'role'])],
+            ]);
+        }
         $user = User::create([
             'fullname' => $data['fullname'],
             'username' => $data['username'],
@@ -100,7 +129,7 @@ class RegisterController extends Controller
 //            'role' => $data['role'],
 //            'email_verified_at' => now(),
         ]);
-        $user->assignRole(roles: $data['role']);
+        $user->assignRole($role->name);
 
         // Create subscription
 //        $plan = Plan::find($data['plan_id']);

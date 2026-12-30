@@ -26,7 +26,6 @@ class Group extends Model implements TranslatableContract
 //    }
 
     protected $fillable = [
-      'user_id',
       'active',
       'group_type',
       'header',

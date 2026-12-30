@@ -55,7 +55,7 @@
 				<form action="{{route('subscribers.store')}}" method="post">
 				{{ csrf_field() }}
 				<div class="form-title">{{ __('bottom.newsletterheader') }}</div>
-        {{-- <div class="divider"></div> --}}
+        
         <br>
 					<div class="form-group">
 						<label for="name">{{ __('form.name') }}</label>
@@ -65,6 +65,8 @@
 						<label for="email">{{ __('form.email') }}</label>
 						<input type="email" class="form-control" name="email" id="subemail" placeholder="{{ __('front.email') }}" required>
 					</div>
+          @if ($errors->has('email'))<div class="alert alert-danger">{{ $errors->first('email') }}</div>@endif
+          @if ($errors->has('name'))<div class="alert alert-danger">{{ $errors->first('name') }}</div>@endif
           <br>
 					<button id="btn" type="submit" class="btn btn-info btn-block">{{ __('bottom.newslettersubscribe') }}</button>
 				</form>

@@ -61,7 +61,7 @@ class FieldController extends Controller
 
         toastr()->addSuccess('Option was saved successfully.');
 
-        return redirect(route('owner.fields.show', $option->id));
+        return redirect(route('admin.fields.show', $option->id));
     }
 
     /**
@@ -121,6 +121,6 @@ class FieldController extends Controller
         Field::where('id',$field->id)->delete();
         toastr()->addSuccess('Field was deleted successfully.');
 
-        return redirect(route('owner.fields.index'));
+        return redirect(route('admin.fields.index'));
     }
 }

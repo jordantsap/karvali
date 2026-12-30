@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Astrotomic\Translatable\Contracts\Translatable as TranslatableContract;
 use Astrotomic\Translatable\Translatable;
+use App\Enums\Status;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @method static create(array $array)
@@ -47,5 +49,49 @@ class Booking extends Model implements TranslatableContract
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Επιτρεπτή ροή (owner/admin/πελάτης): Pending→Confirmed/Rejected/Cancelled,
+    // Confirmed→Cancelled. Rejected/Cancelled είναι τελικές: δεν «ανασταίνονται».
+    public function canTransitionTo(string $status): bool
+    {
+        return match ($status) {
+            Status::CONFIRMED, Status::REJECTED => $this->status === Status::PENDING,
+            Status::CANCELEDBYADMIN, Status::CANCELEDBYUSER =>
+                in_array($this->status, [Status::PENDING, Status::CONFIRMED], true),
+            default => false,
+        };
+    }
+
+    // Αλλαγή κατάστασης με κλείδωμα γραμμής: ο έλεγχος ξαναγίνεται μέσα στο
+    // transaction, ώστε δύο ταυτόχρονες ενέργειες να μην περάσουν και οι δύο.
+    public function applyStatus(string $status): bool
+    {
+        return DB::transaction(function () use ($status) {
+            $locked = static::whereKey($this->getKey())->lockForUpdate()->first();
+            if (!$locked || !$locked->canTransitionTo($status)) {
+                return false;
+            }
+            $locked->update(['status' => $status]);
+            $this->status = $status;
+            return true;
+        });
+    }
+
+    // Φίλτρα λίστας: status, from, to, search (email ή όνομα χρήστη).
+    public function scopeFilter($query, array $filters)
+    {
+        return $query
+            ->when(!empty($filters['status']), fn ($q) => $q->where('status', $filters['status']))
+            ->when(!empty($filters['from']), fn ($q) => $q->whereDate('check_in_date', '>=', $filters['from']))
+            ->when(!empty($filters['to']), fn ($q) => $q->whereDate('check_out_date', '<=', $filters['to']))
+            ->when(!empty($filters['search']), function ($q) use ($filters) {
+                $term = '%' . $filters['search'] . '%';
+                $q->where(function ($w) use ($term) {
+                    $w->where('email', 'like', $term)
+                      ->orWhereHas('user', fn ($u) => $u->where('fullname', 'like', $term)
+                          ->orWhere('username', 'like', $term)->orWhere('email', 'like', $term));
+                });
+            });
     }
 }

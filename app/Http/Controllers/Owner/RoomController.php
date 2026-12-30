@@ -53,6 +53,7 @@ class RoomController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorizeOwnership(Accommodation::find($request->accommodation_id)?->user_id);
         $room = new Room();
         $room->active = $request->active;
         $room->accommodation_id = $request->accommodation_id;
@@ -69,7 +70,7 @@ class RoomController extends Controller
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/rooms', $imageName);
                 $location = public_path("images/rooms/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -87,7 +88,7 @@ class RoomController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/rooms', $imageName); // You can specify a custom directory
                 $location = public_path("images/rooms/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -154,9 +155,10 @@ class RoomController extends Controller
     public function update(Request $request, Room $room)
     {
         $this->authorizeOwnership($room->accommodation->user_id ?? null);
+        if ($request->filled('accommodation_id')) $this->authorizeOwnership(Accommodation::find($request->accommodation_id)?->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
-        $room->update($request->except($imageFields));
+        $room->update($request->except(array_merge($imageFields, ['user_id', '_token', '_method'])));
 
         $room->amenities()->sync($request->input('amenities', []));
 
@@ -165,7 +167,7 @@ class RoomController extends Controller
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/rooms', $imageName);
                 $location = public_path("images/rooms/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -179,7 +181,7 @@ class RoomController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/rooms', $imageName); // You can specify a custom directory
                 $location = public_path("images/rooms/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);

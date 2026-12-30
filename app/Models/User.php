@@ -27,6 +27,8 @@ class User extends Authenticatable // implements MustVerifyEmail
         'newsletter',
         'active',
         'facebookid',
+        'provider',
+        'provider_id',
         'twitterid',
         'email_verified_at',
     ];
@@ -85,7 +87,7 @@ class User extends Authenticatable // implements MustVerifyEmail
 
     public function currentMembership()
     {
-        return $this->hasOne(Membership::class)->where('status', 'active');
+        return $this->hasOne(Membership::class)->whereRaw('LOWER(status) = ?', ['active'])->latest('end_date');
     }
 
     public function events()

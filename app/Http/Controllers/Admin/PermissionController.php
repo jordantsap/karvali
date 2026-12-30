@@ -58,7 +58,7 @@ class PermissionController extends Controller
         // $permission->for = $request->for;
         $permission->save();
 
-        return redirect(route('permissions.index'));
+        return redirect(route('admin.permissions.index'));
     }
 
     /**
@@ -69,7 +69,7 @@ class PermissionController extends Controller
      */
     public function show(Permission $permission)
     {
-      // $this->authorize('view-permissions', 'App\Permission');
+      $this->authorize('view-permissions', 'App\Permission');
       //   return view('admin.permissions.show',compact('permission'));
       abort(404);
     }
@@ -106,7 +106,7 @@ class PermissionController extends Controller
         // $permission->for = $request->for;
         $permission->save();
 
-        return redirect(route('permissions.index'))->with('message','Permission updated successfully');
+        return redirect(route('admin.permissions.index'))->with('message','Permission updated successfully');
     }
 
     /**

@@ -7,7 +7,7 @@
       <h1>
         {{ __('panel.posts') }}
         @can ('create_posts', App\Post::class)
-          <small><a class="btn btn-primary" href="{{route('posts.create')}}">{{ __('panel.add_new') }}</a></small>
+          <small><a class="btn btn-primary" href="{{route('admin.posts.create')}}">{{ __('panel.add_new') }}</a></small>
         @endcan
       </h1>
     </section>
@@ -48,13 +48,13 @@
                     <td>{{Str::limit($post->description, 20)}}</td>
                     <td>
                     @can ('update_posts', App\Models\Post::class)
-                      <a class="btn btn-primary" href="{{route('posts.edit', $post->id)}}">{{ __('panel.edit') }}</a> -
+                      <a class="btn btn-primary" href="{{route('admin.posts.edit', $post->id)}}">{{ __('panel.edit') }}</a> -
                     @endcan
                     @can ('view_posts', App\Models\Post::class)
-                      <a class="btn btn-primary" href="{{route('posts.show', $post->id)}}">{{ __('panel.view') }}</a>
+                      <a class="btn btn-primary" href="{{route('admin.posts.show', $post->id)}}">{{ __('panel.view') }}</a>
                     @endcan
                     @can ('delete_posts', App\Models\Post::class)
-                        <form action="{{ route('posts.destroy', $post->id) }}"
+                        <form action="{{ route('admin.posts.destroy', $post->id) }}"
                               method="POST">
                             {{ csrf_field() }}
                             {{ method_field('DELETE') }}

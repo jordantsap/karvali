@@ -13,13 +13,22 @@
 <hr>
 **{{ __('front.order_products') }}**
 <hr>
-@foreach ($order->products as $product)
-{{ __('front.product_label') }} {{ $product->title }} <br>
-{{ __('front.shop_label') }} {{ $product->company->title}} <br>
-{{ __('front.price_label') }} ${{ round($product->price, 2)}}<br>
-{{ __('front.quantity_label') }} {{ $product->pivot->quantity }} <br>
+@foreach ($order->lines as $line)
+{{ __('front.product_label') }} {{ $line->title }} <br>
+{{ __('front.price_label') }} {{ number_format($line->price, 2) }} €<br>
+{{ __('front.quantity_label') }} {{ $line->quantity }} <br>
 <hr>
 @endforeach
+@if (($order->shipping_cost ?? 0) > 0)
+**{{ __('front.shipping') }}** {{ number_format($order->shipping_cost, 2) }} €
+@endif
+@if (in_array($order->payment_method, ['bank_transfer', 'deposit_transfer']) && config('shop.bank_iban'))
+**{{ __('front.bank_transfer_instructions') }}**
+{{ config('shop.bank_name') }} — {{ config('shop.bank_beneficiary') }} — {{ config('shop.bank_iban') }}
+@if ($order->payment_method === 'deposit_transfer')
+**{{ __('front.deposit_amount') }}** {{ number_format($order->deposit_amount, 2) }} €
+@endif
+@endif
 
 {{ __('front.more_details_site') }}
 

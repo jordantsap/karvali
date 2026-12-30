@@ -31,7 +31,6 @@ class Event extends Model implements TranslatableContract
   protected $fillable = [
      'venue_id',
      'group_id',
-    'user_id',
     'active',
     'header',
     'logo',

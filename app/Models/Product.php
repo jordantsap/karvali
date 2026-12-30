@@ -28,9 +28,11 @@ class Product extends Model implements TranslatableContract
 //        return 'slug';
 //    }
 
+    // Νέο προϊόν ξεκινά με απόθεμα 1, ποτέ 0.
+    protected $attributes = ['stock' => 1];
+
     protected $fillable = [
         'company_id',
-        'user_id',
         'title',
         'product_type',
         'header',
@@ -38,8 +40,10 @@ class Product extends Model implements TranslatableContract
         'image1',
         'image2',
         'image3',
-//        'sku',
-//        'price',
+        'sku',
+        'price',
+        'stock',
+        'active',
     ];
 
     public function attributes()

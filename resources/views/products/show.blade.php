@@ -22,7 +22,6 @@
 					<img src="{{ asset($product->logo) }}" alt="{{ $product->title }}" width="100%" height="350px">
 				</div>
 
-
 				<div class="col-xs-4 text-center">
 
           <ul class="list-group">
@@ -50,13 +49,7 @@
                   <input type="hidden" name="title" value="{{ $product->title }}">
                   <input type="hidden" name="price" value="{{ $product->price }}">
                   <button id="btn" type="submit" class="btn btn-primary btn-block">{{__('single.addtocart')}}</button>
-                  {{-- <script type="text/javascript">
-                  function formSubmit()
-   {
-     alert("{{__('form.cartconfirm')}}");
-       $("#cartstore").submit();
-   }
-                  </script> --}}
+                  
                 </form>
               </li>
           </ul>
@@ -70,7 +63,7 @@
               <form action="{{ route('like.store') }}" method="post">
                 {{ csrf_field() }}
                 <input type="hidden" name="likeable_id" value="{{ $product->id }}">
-                <input type="hidden" name="likeable_type" value="App\Models\Event">
+                <input type="hidden" name="likeable_type" value="App\Models\Product">
                 <button type="submit" class="btn btn-link">
                   <i class="fa fa-3x fa-thumbs-up"></i>
                   <span class="badge">{{$product->likes->count()}}</span>
@@ -122,7 +115,7 @@
               <h3 class="panel-title">{{__('single.description')}}</p>
     							  </div>
     							  <div class="panel-body">
-    							    <h2>{!!$product->description!!}</h2>
+    							    <h2>{!! \App\Services\HtmlSanitizer::clean($product->description) !!}</h2>
     							  </div>
     							</div>
     						</div>
@@ -170,7 +163,7 @@
                 <form action="{{ route('comment.store') }}" method="post" role="form">
                   {{ csrf_field() }}
                   <input type="hidden" name="commentable_id" value="{{$product->id}}">
-                  <input type="hidden" name="commentable_type" value="App\Product">
+                  <input type="hidden" name="commentable_type" value="App\Models\Product">
                   <div class="form-group">
                     <label for="email">{{ __('front.email') }}</label>
                     @if (Auth::user())

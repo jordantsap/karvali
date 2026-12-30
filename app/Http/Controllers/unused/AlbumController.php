@@ -61,7 +61,7 @@ class AlbumController extends Controller
 
       if ($request->hasFile('cover_image')) {
           $cover_image = $request->file('cover_image');
-          $filename = time() . '.' . $cover_image->getClientOriginalExtension();
+          $filename = \App\Services\SafeUpload::filename($cover_image);
           $location = public_path("images/albums/" . $filename);
           Image::make($cover_image)->resize(800, 400)->save($location);
           $album->cover_image = $filename;
@@ -74,7 +74,7 @@ class AlbumController extends Controller
       'message' => 'Album added successfully',
       'alert-type' => 'info'
       );
-      return redirect(route('albums.index'))->with($notification);
+      return redirect(route('admin.albums.index'))->with($notification);
     }
 
     /**
@@ -132,7 +132,7 @@ class AlbumController extends Controller
      if ($request->hasFile('cover_image')) {
        //add new photo
          $image = $request->file('cover_image');
-         $filename = time() . '.' . $image->getClientOriginalExtension();
+         $filename = \App\Services\SafeUpload::filename($image);
          $location = public_path("images/albums/" . $filename);
          $oldfile = public_path("images/albums/" . $album->cover_image);
          // dd($oldfile);
@@ -149,7 +149,7 @@ class AlbumController extends Controller
      'message' => 'Album updated successfully',
      'alert-type' => 'info'
      );
-     return redirect(route('albums.show', $album->id))->with($notification);
+     return redirect(route('admin.albums.show', $album->id))->with($notification);
     }
 
     /**

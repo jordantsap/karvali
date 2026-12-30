@@ -74,7 +74,7 @@ class AccommodationController extends Controller
 
         toastr()->addSuccess('Accommodation was saved successfully.');
 
-        return redirect(route('owner.accommodation.show', $accommodation->id));
+        return redirect(route('admin.accommodations.show', $accommodation->id));
     }
 
     /**

@@ -124,7 +124,5 @@
       </div>
     </div>
   </div>
-  {{-- <div class="container row col-xs-12 text-center">
-    <a href="#" id="btn" class="btn btn-block btn-primary">{{ __('front.show_all') }}</a>
-  </div> --}}
+  
 </section>

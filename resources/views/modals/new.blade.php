@@ -12,7 +12,7 @@
         <div class="col-xs-4">
           <div class="divider"></div>
           <h4 class="text-center">{{ __('front.shop') }}</h4>
-          <a href="{{ route('company.create')}}" title="{{ __('front.markets') }}">
+          <a href="{{ route('owner.companies.create')}}" title="{{ __('front.markets') }}">
             <img src="{{asset('images/market.png')}}" class="img-responsive" alt="{{ __('front.community_markets') }}">
           </a>
         </div>
@@ -20,7 +20,7 @@
         <div class="col-xs-4">
           <div class="divider"></div>
           <h4 class="text-center">{{ __('front.product') }}</h4>
-          <a href="{{ route('product.create')}}" title="{{ __('front.products') }}">
+          <a href="{{ route('owner.products.create')}}" title="{{ __('front.products') }}">
             <img src="{{asset('images/products.png')}}" class="img-responsive" alt="{{ __('front.community_products') }}">
           </a>
         </div>
@@ -28,7 +28,7 @@
         <div class="col-xs-4">
           <div class="divider"></div>
           <h4 class="text-center">{{ __('front.group') }}</h4>
-          <a href="{{ route('group.create')}}" title="{{ __('front.groups') }}">
+          <a href="{{ route('owner.groups.create')}}" title="{{ __('front.groups') }}">
             <img src="{{asset('images/venues.png')}}" class="img-responsive" alt="{{ __('front.community_groups') }}">
           </a>
         </div>
@@ -38,7 +38,7 @@
           <div class="col-xs-4">
             <div class="divider"></div>
             <h4 class="text-center">{{ __('front.event') }}</h4>
-            <a href="{{ route('events.create')}}" title="{{ __('front.events') }}">
+            <a href="{{ route('owner.events.create')}}" title="{{ __('front.events') }}">
               <img src="{{asset('images/event.png')}}" class="img-responsive" alt="{{ __('front.community_events') }}">
             </a>
           </div>
@@ -46,7 +46,7 @@
           <div class="col-xs-4">
             <div class="divider"></div>
             <h4 class="text-center">{{ __('front.news_item') }}</h4>
-            <a href="{{ route('posts.create')}}" title="{{ __('front.blogger') }}">
+            <a href="{{ route('admin.posts.create')}}" title="{{ __('front.blogger') }}">
               <img src="{{asset('images/blogger.png')}}" class="img-responsive" alt="{{ __('front.community_blogger') }}">
             </a>
           </div>

@@ -114,6 +114,7 @@
               </div>
             </div>
           </form>
+                    @include('partials.social-buttons')
         </div>
       </div>
     </div>

@@ -74,7 +74,7 @@ class GroupController extends Controller
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/groups', $imageName);
                 $location = public_path("images/groups/" . $imageName);
                 \Intervention\Image\Facades\Image::make($image)->resize(800, 400)->save($location);
@@ -148,14 +148,14 @@ class GroupController extends Controller
 
         $imageFields = GetInputsHelper::imageFields();
 
-        $group->update($request->except($imageFields));
+        $group->update($request->except(array_merge($imageFields, ['user_id', '_token', '_method'])));
 
 
         foreach ($imageFields as $fieldName) {
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/groups', $imageName);
                 $location = public_path("images/groups/" . $imageName);
                 \Intervention\Image\Facades\Image::make($image)->resize(800, 400)->save($location);

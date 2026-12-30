@@ -16,7 +16,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form method="post" action="{{ route('roles.update', $role->id) }}">
+      <form method="post" action="{{ route('admin.roles.update', $role->id) }}">
         @method('PATCH')
         @csrf
         <div class="box-body">
@@ -45,7 +45,7 @@
         <div class="col-xs-12">
           <br>
           <button type="submit" class="btn btn-primary">{{ __('front.submit') }}</button>
-          <a href='{{ route('roles.index') }}' class="btn btn-warning">{{ __('panel.back') }}</a>
+          <a href='{{ route('admin.roles.index') }}' class="btn btn-warning">{{ __('panel.back') }}</a>
         </div>
 
         </div>

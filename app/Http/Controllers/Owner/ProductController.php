@@ -59,10 +59,13 @@ class ProductController extends Controller
 
 //        dd($request->all());
 
+        $request->validate(['stock' => 'nullable|integer|min:1']);
+        $this->authorizeOwnership(\App\Models\Company::find($request->company_id)?->user_id);
         $product = new Product();
         $product->active = $request->active;
         $product->sku = $request->sku;
         $product->price = $request->price;
+        $product->stock = max(1, (int) $request->input('stock', 1));
         $product->user_id = auth()->id();
         $product->company_id = $request->company_id;
         $product->product_type = $request->product_type;
@@ -85,7 +88,7 @@ class ProductController extends Controller
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/products', $imageName);
                 $location = public_path("images/products/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -101,7 +104,7 @@ class ProductController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/products', $imageName); // You can specify a custom directory
                 $location = public_path("images/products/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -168,16 +171,18 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $this->authorizeOwnership($product->user_id);
+        if ($request->filled('company_id')) $this->authorizeOwnership(\App\Models\Company::find($request->company_id)?->user_id);
+        $request->validate(['price' => 'nullable|numeric|min:0', 'stock' => 'nullable|integer|min:1']);
         $imageFields = GetInputsHelper::imageFields();
 //        dd($request->except($imageFields));
 
-        $product->update($request->except($imageFields));
+        $product->update($request->except(array_merge($imageFields, ['user_id', '_token', '_method'])));
 
         foreach ($imageFields as $fieldName) {
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/products', $imageName);
                 $location = public_path("images/products/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -191,7 +196,7 @@ class ProductController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/products', $imageName); // You can specify a custom directory
                 $location = public_path("images/products/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);

@@ -16,7 +16,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form method="post" action="{{ route('permissions.update', $permission->id) }}">
+      <form method="post" action="{{ route('admin.permissions.update', $permission->id) }}">
         @method('PUT')
         @csrf
         <div class="box-body">

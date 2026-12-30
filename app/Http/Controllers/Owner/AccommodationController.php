@@ -65,7 +65,7 @@ class AccommodationController extends Controller
 //        dd($request->all());
 
         $accommodation = new Accommodation();
-        $accommodation->user_id = $request->user_id;
+        $accommodation->user_id = auth()->id();
         $accommodation->active = $request->active;
         $accommodation->accommodation_type_id = $request->accommodation_type_id;
         $accommodation->website = $request->website;
@@ -81,7 +81,7 @@ class AccommodationController extends Controller
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/accommodations', $imageName);
                 $location = public_path("images/accommodations/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -99,7 +99,7 @@ class AccommodationController extends Controller
         $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/accommodations', $imageName); // You can specify a custom directory
                 $location = public_path("images/accommodations/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -124,7 +124,7 @@ class AccommodationController extends Controller
 //        return $accommodation->uploads();
         toastr()->addSuccess('Accommodation was saved successfully.');
 
-        return redirect(route('owner.accommodation.index'));
+        return redirect(route('owner.accommodations.index'));
 
     }
 
@@ -175,7 +175,7 @@ class AccommodationController extends Controller
         $this->authorizeOwnership($accommodation->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
-        $accommodation->update($request->except($imageFields));
+        $accommodation->update($request->except(array_merge($imageFields, ['user_id', '_token', '_method'])));
 
         $accommodation->amenities()->sync($request->input('amenities', []));
 
@@ -184,7 +184,7 @@ class AccommodationController extends Controller
             if ($request->hasFile($fieldName)) {
                 $image = $request->file($fieldName);
 
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/accommodations', $imageName);
                 $location = public_path("images/accommodations/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -198,7 +198,7 @@ class AccommodationController extends Controller
             $images = $request->file('imgfile');
             foreach ($images as $image) {
 //                return $image;
-                $imageName = Str::random(20) . '.' . $image->getClientOriginalExtension();
+                $imageName = \App\Services\SafeUpload::filename($image);
                 $imagePath = $image->storeAs('images/accommodations', $imageName); // You can specify a custom directory
                 $location = public_path("images/accommodations/" . $imageName);
                 Image::make($image)->resize(800, 400)->save($location);
@@ -215,7 +215,7 @@ class AccommodationController extends Controller
 
         toastr()->addSuccess('Accommodation Updated successfully.');
 
-        return redirect(route('owner.accommodation.show', $accommodation->id));
+        return redirect(route('owner.accommodations.show', $accommodation->id));
     }
 
     /**
@@ -231,6 +231,6 @@ class AccommodationController extends Controller
 
         toastr()->addSuccess('Accommodation was deleted successfully.');
 
-        return redirect(route('owner.accommodation.index'));
+        return redirect(route('owner.accommodations.index'));
     }
 }

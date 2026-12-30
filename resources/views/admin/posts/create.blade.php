@@ -16,7 +16,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form method="post" action="{{ route('posts.store') }}" enctype="multipart/form-data">
+      <form method="post" action="{{ route('admin.posts.store') }}" enctype="multipart/form-data">
         @csrf
         <div class="box-body">
           <div class="form-group{{ $errors->has('title') ? ' has-error' : '' }}">

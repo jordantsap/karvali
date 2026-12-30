@@ -16,7 +16,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form method="POST" action="{{ route('albums.store') }}" enctype="multipart/form-data">
+      <form method="POST" action="{{ route('admin.albums.store') }}" enctype="multipart/form-data">
         @csrf
         <div class="box-body">
           <div class="form-group{{ $errors->has('title') ? ' has-error' : '' }}">

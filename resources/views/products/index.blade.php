@@ -40,7 +40,6 @@
                 </nav>
                 <div class="divider"></div>
 
-
                 <div class="row">
                     @if (count($products) > 0)
                         @foreach ($products as $product)
@@ -92,13 +91,7 @@
                                                 <input id="btn" type="submit" class="btn btn-primary btn-block"
                                                     value="{{ __('single.addtocart') }}">
                                             </form>
-                                            {{-- <script type="text/javascript">
-                       function formSubmit()
-        {
-          alert("{{__('form.cartconfirm')}}");
-            $("#cartstore").submit();
-        }
-                       </script> --}}
+                                            
                                         </div>
                                         <div class="col-xs-6"></div>
                                     </div>
@@ -120,7 +113,6 @@
 
             </div>
             <!-- /.row -->
-
 
         </div>
         <!-- /.container -->

@@ -34,20 +34,7 @@
                         <h3>{{__('single.afternoonhours')}} {{ $company->afternoontime }}</h3>
                     </div>
 
-
                     <div class="col-xs-3">
-{{--                        <h3>{{__('single.pos')}}--}}
-{{--                            <div class="divider"></div>{{ $company->pos }}</h3>--}}
-
-{{--                        <h3>{{__('single.days')}}--}}
-{{--                            <div class="divider"></div>--}}
-{{--                            @foreach (array($company->days) as $day)--}}
-{{--                                <label class="checkbox-inline">--}}
-{{--                                    <input type="checkbox"--}}
-{{--                                           value="{{ $day }}" {{ explode(',', $company->days) ? 'checked' : '' }}> {{ $day }}--}}
-{{--                                </label>--}}
-{{--                            @endforeach--}}
-{{--                        </h3>--}}
 
                         <h3>{{__('single.productdelivery')}}
                             <div class="divider"></div>{{ $company->delivery }}</h3>
@@ -57,7 +44,7 @@
                 </div>
 
                 <div class="col-xs-12">
-                    {{-- <br> --}}
+                    
                     <div class="col-xs-4  text-center" style="margin-bottom: 10px;">
                         <h3 class="col-xs-12">{{__('single.opinion')}}</h3>
 
@@ -65,7 +52,7 @@
                             <form action="{{ route('like.store') }}" method="post">
                                 {{ csrf_field() }}
                                 <input type="hidden" name="likeable_id" value="{{ $company->id }}">
-                                <input type="hidden" name="likeable_type" value="App\Models\Event">
+                                <input type="hidden" name="likeable_type" value="App\Models\Company">
                                 <button type="submit" class="btn btn-link">
                                     <i class="fa fa-3x fa-thumbs-up"></i>
                                     <span class="badge">{{$company->likes->count()}}</span>
@@ -110,7 +97,6 @@
                 </div>
             </div>
 
-
             <div class="row center-block">
                 <br>
 
@@ -119,11 +105,10 @@
                         <h3 class="panel-title">{{__('single.description')}}</p>
                     </div>
                     <div class="panel-body">
-                        <h2>{!!$company->description!!}</h2>
+                        <h2>{!! \App\Services\HtmlSanitizer::clean($company->description) !!}</h2>
                     </div>
                 </div>
             </div>
-
 
             <div class="row">
                 <div class="col-xs-4">
@@ -180,16 +165,12 @@
                                 <td>{{$product->price}}</td>
                                 <td>{{$product->description}}</td>
                                 <td>
-                                    {{-- @if($company->is_open_now) --}}
+                                    
                                     <button type="button" class="btn btn-primary" data-toggle="modal"
                                             data-target="#{{ $product->id }}">
                                         {{ __('single.addtocart') }}
                                     </button>
-                                    {{-- @else
-                                        <button type="button" class="btn btn-primary" disabled>
-                                            Company Closed Now
-                                        </button>
-                                    @endif --}}
+                                    
                                 </td>
                             </tr>
                             </tbody>
@@ -227,7 +208,7 @@
                                         </div>
                                         <div class="modal-footer">
                                             <button type="button" class="btn btn-danger" data-dismiss="modal">{{ __('front.close') }}</button>
-{{--                                            <button type="button" class="btn btn-primary">Save changes</button>--}}
+
                                         </div>
                                     </div>
                                 </div>
@@ -266,8 +247,8 @@
                 <div class="col-xs-6">
                     <form action="{{ route('comment.store') }}" method="post" role="form">
                         {{ csrf_field() }}
-                        <input type="hidden" name="commentable_id" value="{{$company->products->pluck('id')}}">
-                        <input type="hidden" name="commentable_type" value="App\Company">
+                        <input type="hidden" name="commentable_id" value="{{$company->id}}">
+                        <input type="hidden" name="commentable_type" value="App\Models\Company">
                         <div class="form-group">
                             <label for="email">{{ __('front.email') }}</label>
                             @if (Auth::user())

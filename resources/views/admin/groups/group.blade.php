@@ -8,7 +8,7 @@
     <h1>
       Group : {{$group->title}}
       @can ('update_groups', App\Models\Group::class)
-        <small><a class="btn btn-primary" href="{{route('teams.edit', $group->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
+        <small><a class="btn btn-primary" href="{{route('admin.teams.edit', $group->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
       @endcan
     </h1>
   </section>

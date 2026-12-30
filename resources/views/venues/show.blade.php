@@ -29,11 +29,10 @@
           <h3>{{__('single.telephone')}} {{ $venue->telephone }}</h3>
         </div>
 
-
       </div>
 
       <div class="col-xs-12">
-        {{-- <br> --}}
+        
         <div class="col-xs-4  text-center" style="margin-bottom: 10px;">
           <h3 class="col-xs-12">{{__('single.opinion')}}</h3>
 
@@ -41,7 +40,7 @@
             <form action="{{ route('like.store') }}" method="post">
               {{ csrf_field() }}
               <input type="hidden" name="likeable_id" value="{{ $venue->id }}">
-              <input type="hidden" name="likeable_type" value="App\Models\Event">
+              <input type="hidden" name="likeable_type" value="App\Models\Venue">
               <button type="submit" class="btn btn-link">
                 <i class="fa fa-3x fa-thumbs-up"></i>
                 <span class="badge">{{$venue->likes->count()}}</span>
@@ -86,7 +85,6 @@
       </div>
     </div>
 
-
     <div class="row center-block">
       <br>
 
@@ -95,11 +93,10 @@
           <h3 class="panel-title">{{__('single.description')}}</p>
 							  </div>
 							  <div class="panel-body">
-							    <h2>{!!$venue->description!!}</h2>
+							    <h2>{!! \App\Services\HtmlSanitizer::clean($venue->description) !!}</h2>
 							  </div>
 							</div>
 						</div>
-
 
               <div class="row">
                 <div class="col-xs-4">
@@ -134,13 +131,13 @@
                   </li>
                   <li class="list-group-item">
                       <img src="{{ asset($venue->logo) }}" width="100%" height="100px" alt="{{$venue->title}}" title"{{$venue->title}}"></li>
-                  {{-- <li class="list-group-item bold">Κατηγορία: <a href="{{ route('products-category', $venue->producttype->id)}}">{{ $venue->producttype->name }}</a></li> --}}
+                  
                   <li class="list-group-item"><h3>{{ __('front.price') }}: {{ $venue->price }}</h3></li>
           <li class="list-group-item">
             <h3>{{ $venue->description }}</h3>
           </li>
           <li class="list-group-item">
-            <a href="{{route('venue', $venue->slug) }}" class="btn btn-default btn-block">{{ __('front.show') }}</a>
+            <a href="{{route('front.event.show', $venue->slug) }}" class="btn btn-default btn-block">{{ __('front.show') }}</a>
           </li>
           </ul>
         </div>
@@ -175,7 +172,7 @@
           <form action="{{ route('comment.store') }}" method="post" role="form">
             {{ csrf_field() }}
             <input type="hidden" name="commentable_id" value="{{$venue->id}}">
-            <input type="hidden" name="commentable_type" value="App\Company">
+            <input type="hidden" name="commentable_type" value="App\Models\Venue">
             <div class="form-group">
               <label for="email">{{ __('front.email') }}</label>
               @if (Auth::user())

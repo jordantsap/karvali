@@ -28,7 +28,6 @@ class Company extends Model implements TranslatableContract
 //    }
 
     protected $fillable = [
-    'user_id',
     'company_type',
     'delivery',
     'header',
@@ -50,6 +49,9 @@ class Company extends Model implements TranslatableContract
   ];
 
     protected $appends = ['is_open_now'];
+
+    // Η στήλη delivery είναι NOT NULL χωρίς default στη βάση.
+    protected $attributes = ['delivery' => 'No'];
 
     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {

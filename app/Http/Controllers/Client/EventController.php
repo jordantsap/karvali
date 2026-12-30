@@ -128,7 +128,7 @@ class EventController extends Controller
          if ($request->hasFile('image')) {
          //add new
          $image = $request->file('image');
-         $filename = time() . '.' . $image->getClientOriginalExtension();
+         $filename = \App\Services\SafeUpload::filename($image);
          $location = public_path('images/events/' . $filename);
 
          Image::make($image)->resize(800, 400)->save($location);
@@ -147,7 +147,7 @@ class EventController extends Controller
 
          $event->save();
 
-         return redirect()->route('events.show', $event->id)->with('success', 'Η εκδήλωση ανανεώθηκε επιτυχώς!');
+         return redirect()->route('front.event.show', $event->slug)->with('success', 'Η εκδήλωση ανανεώθηκε επιτυχώς!');
     }
 
     /**

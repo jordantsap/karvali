@@ -22,11 +22,7 @@
           <div id="social-links">
             <h2 class="col-xs-12">{{__('page.shareit')}}: </h2>
             <div class="row sharethis-inline-share-buttons"></div>
-            {{-- <col-xs-3><a target="_blank" href="https://www.facebook.com/sharer/sharer.php?u={{url()->current()}}" class="social-button " id=""><span class="fa fa-facebook-official fa-3x"></span></a></col-xs-3>
-             <div class="col-xs-3"><a target="_blank" href="https://twitter.com/intent/tweet?text=my share text&amp;url={{url()->current()}}" class="social-button " id=""><span class="fa fa-twitter fa-3x"></span></a>
-             </div>
-              <div class="col-xs-3"><a href="https://plus.google.com/share?url={{url()->current()}}" class="social-button " id=""><span class="fa fa-google-plus fa-3x"></span></a></div>
-              <div class="col-xs-3"><a href="http://www.linkedin.com/shareArticle?mini=true&amp;url={{url()->current()}}" class="social-button " id=""><span class="fa fa-linkedin fa-3x"></span></a></div> --}}
+            
           </div>
         </div>
         <br>
@@ -35,7 +31,7 @@
           <div class="panel panel-primary text-center">
             <div class="panel-heading">{{__('single.description')}}</div>
             <div class="panel-body text-center">
-              <h3>{!! $post->description !!}</h3>
+              <h3>{!! \App\Services\HtmlSanitizer::clean($post->description) !!}</h3>
             </div>
           </div>
         </div>

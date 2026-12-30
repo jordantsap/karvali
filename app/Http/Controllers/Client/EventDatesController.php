@@ -2,47 +2,71 @@
 
 namespace App\Http\Controllers\Client;
 
-use App\Models\Event;
-use Illuminate\Http\Request;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use Session;
-use Illuminate\Support\Facades\Storage;
+use App\Models\Event;
+use Carbon\Carbon;
 
 class EventDatesController extends Controller
 {
-  public function pastevents()
-  {
-    $events = Event::with(['likes','comments'])->where('end_date', '<', Carbon::today())->orderBy('id', 'desc')->where('active',1)->paginate(10);
-    return view('events.index', ['events' => $events])->with('success', 'Προηγούμενες Εκδηλώσεις');
-  }
+    // Οι ημερομηνίες εκδηλώσεων αποθηκεύονται ως Y-m-d (start_date/end_date).
+    // Σύγκριση με toDateString(): σωστή σειρά και σε MySQL και σε SQLite,
+    // χωρίς εξάρτηση από τον τύπο της στήλης.
+    private function baseQuery()
+    {
+        return Event::with(['likes', 'comments'])->where('active', 1);
+    }
 
-  public function todayevents()
-  {
-    $events = Event::with(['likes','comments'])
-      ->whereDay('start_date', date('d'))->orderBy('start_date', 'asc')->where('active',1)->paginate(10);
-    return view('events.index', ['events' => $events])->with('success', 'Σημερινές Εκδηλώσεις');
-  }
+    public function pastevents()
+    {
+        $events = $this->baseQuery()
+            ->where('end_date', '<', Carbon::today()->toDateString())
+            ->orderBy('start_date', 'desc')
+            ->paginate(10);
+        return view('events.index', ['events' => $events])->with('success', 'Προηγούμενες Εκδηλώσεις');
+    }
 
-  public function weekevents()
-  {
-    $events = Event::with(['likes','comments'])
-      ->whereBetween('start_date', [Carbon::today(), Carbon::now()->endOfWeek()])->orderBy('date', 'asc')->where('active',1)->paginate(10);
-    return view('events.index', ['events' => $events])->with('success', 'Εκδηλώσεις της εβδομάδας');
-  }
+    public function todayevents()
+    {
+        // Σημερινές: ξεκίνησαν το αργότερο σήμερα και δεν έχουν τελειώσει.
+        // (Πριν: whereDay μόνο ημέρα μήνα, έφερνε π.χ. 30 του επόμενου μήνα.)
+        $today = Carbon::today()->toDateString();
+        $events = $this->baseQuery()
+            ->where('start_date', '<=', $today)
+            ->where('end_date', '>=', $today)
+            ->orderBy('start_date', 'asc')
+            ->paginate(10);
+        return view('events.index', ['events' => $events])->with('success', 'Σημερινές Εκδηλώσεις');
+    }
 
-  public function monthevents(Request $request, Event $event) //see again
-  {
-    $events = Event::with(['likes','comments'])
-     ->whereBetween('start_date',[Carbon::today(), Carbon::today()->endOfMonth()])->orderBy('date', 'asc')->where('active',1)->paginate(10);
-    return view('events.index', ['events' => $events])->with('success', 'Εκδηλώσεις του μήνα');
-  }
+    public function weekevents()
+    {
+        // Επικάλυψη με [σήμερα, τέλος εβδομάδας]: πιάνει και πολυήμερες
+        // που ξεκίνησαν νωρίτερα αλλά συνεχίζονται αυτή την εβδομάδα.
+        $events = $this->baseQuery()
+            ->where('start_date', '<=', Carbon::now()->endOfWeek()->toDateString())
+            ->where('end_date', '>=', Carbon::today()->toDateString())
+            ->orderBy('start_date', 'asc')
+            ->paginate(10);
+        return view('events.index', ['events' => $events])->with('success', 'Εκδηλώσεις της εβδομάδας');
+    }
 
-  public function upcomingevents()
-  {
-    $events = Event::with(['likes','comments'])
-      ->where('start_date', '>', Carbon::now())->orderBy('date', 'asc')->where('active',1)->paginate(10);
-    return view('events.index', ['events' => $events])->with('success', 'Επόμενες Εκδηλώσεις');
-  }
+    public function monthevents()
+    {
+        $events = $this->baseQuery()
+            ->where('start_date', '<=', Carbon::today()->endOfMonth()->toDateString())
+            ->where('end_date', '>=', Carbon::today()->toDateString())
+            ->orderBy('start_date', 'asc')
+            ->paginate(10);
+        return view('events.index', ['events' => $events])->with('success', 'Εκδηλώσεις του μήνα');
+    }
+
+    public function upcomingevents()
+    {
+        // Επόμενες: όσες δεν έχουν τελειώσει ακόμη (και οι σημερινές/σε εξέλιξη).
+        $events = $this->baseQuery()
+            ->where('end_date', '>=', Carbon::today()->toDateString())
+            ->orderBy('start_date', 'asc')
+            ->paginate(10);
+        return view('events.index', ['events' => $events])->with('success', 'Επόμενες Εκδηλώσεις');
+    }
 }

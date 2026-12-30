@@ -90,6 +90,7 @@
               </div>
             </div>
           </form>
+          @include('partials.social-buttons', ['socialCustomerNote' => true])
         </div>
       </div>
     </div>

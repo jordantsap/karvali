@@ -55,6 +55,12 @@
 
         @endhasrole
 
+          <li><a href="{{ route('admin.bookings.index') }}">
+            <i class="fas fa-calendar-check"></i> <span>{{ __('panel.all_bookings') }}</span></a></li>
+
+          <li><a href="{{ route('admin.orders.index') }}">
+            <i class="fas fa-shopping-cart"></i> <span>{{ __('panel.all_orders') }}</span></a></li>
+
           <li><a href="{{ route('admin.users.index') }}">
             <i class="fas fa-user"></i> <span>{{ __('panel.users') }}</span></a></li>
 
@@ -99,6 +105,10 @@
         @endhasrole
 
         @hasrole('Customer')
+          <li><a href="{{ route('front.my-bookings') }}">
+            <i class="fas fa-calendar-check"></i> <span>{{ __('front.my_bookings') }}</span></a></li>
+          <li><a href="{{ route('front.my-orders') }}">
+            <i class="fas fa-shopping-cart"></i> <span>{{ __('front.my_orders') }}</span></a></li>
           <li><a href="{{ route('front.accommodations') }}">
             <i class="fas fa-bed"></i> <span>{{ __('panel.accommodations') }}</span></a></li>
           <li><a href="{{ route('front.companies') }}">

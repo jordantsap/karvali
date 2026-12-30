@@ -12,7 +12,7 @@
   <section class="content">
 
     <div class="box">
-      <form action="{{ route('events.update', $event->id) }}" method="post" role="form" enctype="multipart/form-data">
+      <form action="{{ route('admin.events.update', $event->id) }}" method="post" role="form" enctype="multipart/form-data">
         <input type="hidden" name="_method" value="PUT">
         {{ csrf_field() }}
         <div class="box-body">

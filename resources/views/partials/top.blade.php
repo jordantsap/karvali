@@ -59,10 +59,10 @@
               <a class="list-group-item" href="{{ route('cart.index') }}">{{ __('cart.cart') }}</a>
             @else
               <li class="list-group-item">{{ __('cart.nocart') }}</li>
-                <a href="{{route('product.index')}}" class="list-group-item">{{ __('cart.gotoproducts') }}</a>
-                <a href="{{route('company.index')}}" class="list-group-item">{{ __('cart.gotocompanies') }}</a>
-                <a href="{{route('group.index')}}" class="list-group-item">{{ __('cart.gotogroups') }}</a>
-                <a href="{{route('events.index')}}" class="list-group-item">{{ __('cart.gotoevents') }}</a>
+                <a href="{{route('front.products')}}" class="list-group-item">{{ __('cart.gotoproducts') }}</a>
+                <a href="{{route('front.companies')}}" class="list-group-item">{{ __('cart.gotocompanies') }}</a>
+                <a href="{{route('front.groups')}}" class="list-group-item">{{ __('cart.gotogroups') }}</a>
+                <a href="{{route('front.events.index')}}" class="list-group-item">{{ __('cart.gotoevents') }}</a>
             @endif
           </div>
         </ul>
@@ -80,7 +80,7 @@
                   @foreach (config('translatable.locales') as $lang => $language)
                       @if ($lang != app()->getLocale())
                           <li>
-                              <a href="{{ route('late-lang.switch', $lang) }}">
+                              <a href="{{ route('lang.switch', $lang) }}">
                                   {{ $language }}
                               </a>
                           </li>

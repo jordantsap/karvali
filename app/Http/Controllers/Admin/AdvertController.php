@@ -67,7 +67,7 @@ class AdvertController extends Controller
 
       if ($request->hasFile('banner')) {
           $image = $request->file('banner');
-          $filename = time() . '.' . $image->getClientOriginalExtension();
+          $filename = \App\Services\SafeUpload::filename($image);
           $location = public_path("images/adverts/" . $filename);
           Image::make($image)->resize(800, 400)->save($location);
           $advert->banner = $filename;
@@ -78,7 +78,7 @@ class AdvertController extends Controller
       'message' => 'Advert added successfully',
       'alert-type' => 'info'
       );
-      return redirect(route('adverts.show',$advert->id))->with($notification);
+      return redirect(route('admin.adverts.show',$advert->id))->with($notification);
     }
 
     /**
@@ -141,7 +141,7 @@ class AdvertController extends Controller
      if ($request->hasFile('banner')) {
        //add new photo
          $image = $request->file('banner');
-         $filename = time() . '.' . $image->getClientOriginalExtension();
+         $filename = \App\Services\SafeUpload::filename($image);
          $location = public_path("images/adverts/" . $filename);
          $oldfile = public_path("images/adverts/" . $advert->banner);
          // dd($oldfile);
@@ -158,7 +158,7 @@ class AdvertController extends Controller
      'message' => 'Advertisement updated successfully',
      'alert-type' => 'info'
      );
-     return redirect(route('adverts.show', $advert->id))->with($notification);
+     return redirect(route('admin.adverts.show', $advert->id))->with($notification);
     }
 
     /**

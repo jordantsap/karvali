@@ -68,7 +68,7 @@ class UserController extends Controller
         'message' => 'User added successfully',
         'alert-type' => 'info'
         );
-        return redirect(route('users.index'))->with($notification);
+        return redirect(route('admin.users.index'))->with($notification);
     }
 
     /**
@@ -121,7 +121,7 @@ class UserController extends Controller
         'message' => 'User updated successfully',
         'alert-type' => 'success'
         );
-        return redirect(route('users.index'))->with($notification);
+        return redirect(route('admin.users.index'))->with($notification);
     }
 
     /**
@@ -137,6 +137,6 @@ class UserController extends Controller
         'message' => 'User deleted successfully',
         'alert-type' => 'success'
         );
-        return redirect(route('users.index'))->with($notification);
+        return redirect(route('admin.users.index'))->with($notification);
     }
 }

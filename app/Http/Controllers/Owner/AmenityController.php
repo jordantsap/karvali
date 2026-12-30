@@ -14,6 +14,14 @@ use Illuminate\Routing\Redirector;
 
 class AmenityController extends Controller
 {
+    // Κοινές κατηγορίες για όλους: δημιουργία/αλλαγή/διαγραφή μόνο Admin.
+    // Οι owners βλέπουν μόνο λίστα/προβολή (index/show).
+    public function __construct()
+    {
+        $this->middleware('role:Super-Admin|Admin')
+            ->only(['create', 'store', 'edit', 'update', 'destroy']);
+    }
+
     /**
      * Display a listing of the resource.
      *

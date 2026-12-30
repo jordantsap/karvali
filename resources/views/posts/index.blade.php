@@ -56,11 +56,11 @@
                     <h3>{{$post->category->name}}</h3></a>
                     @endif
                   <div class="divider"></div>
-                  {{-- <br> --}}
+                  
                 </div>
                 <div class="col-xs-12">
                   <h4><b>{{__('page.description')}}</b></h4>
-                  <p>{!!Str::limit($post->description, 50)!!}</p>
+                  <p>{{ Str::limit(strip_tags($post->description ?? ''), 50) }}</p>
                 </div>
               </div>
             </div>
@@ -80,7 +80,6 @@
 
     </div>
     <!-- /.row -->
-
 
   </div>
   <!-- /.container -->

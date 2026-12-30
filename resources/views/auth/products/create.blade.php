@@ -49,6 +49,10 @@
                 </span>
                         </div>
                     </div>
+                    <div class="form-group">
+                        <label for="stock">{{ __('panel.stock') }}</label>
+                        <input type="number" min="1" step="1" required value="{{ old('stock', 1) }}" class="form-control" id="stock" name="stock" placeholder="{{ __('panel.stock') }}">
+                    </div>
                 </div>
 
                 <div class="col-xs-3">
@@ -222,4 +226,18 @@
   <!-- /.content -->
 </div>
 <!-- /.content-wrapper -->
+
+<script>
+(function () {
+    var stock = document.querySelector('input[name="stock"]');
+    if (!stock) return;
+    function fixStock() {
+        if (!stock.value || parseInt(stock.value, 10) < 1) stock.value = 1;
+    }
+    fixStock();
+    stock.addEventListener('input', fixStock);
+    stock.addEventListener('change', fixStock);
+    if (stock.form) stock.form.addEventListener('submit', fixStock);
+})();
+</script>
 @endsection

@@ -18,7 +18,9 @@ return new class extends Migration
             $table->id();
 
             $table->foreignIdFor(User::class);
-            $table->foreignId('subscription_id')->constrained();
+            // No subscriptions table exists; keep the column without a foreign key
+            // so a fresh install can migrate. Add the FK if that table is created.
+            $table->unsignedBigInteger('subscription_id')->nullable()->index();
             $table->decimal('amount', 10, 2);
             $table->date('payment_date');
             $table->timestamps();

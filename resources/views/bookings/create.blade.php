@@ -1,7 +1,6 @@
 
     <div class="container">
         <div class="row">
-{{--            <h1>Book Room: {{ ($room->title) }}</h1>--}}
 
             <form method="POST" action="{{ route('front.bookings.store', $room->id) }}">
                 @csrf

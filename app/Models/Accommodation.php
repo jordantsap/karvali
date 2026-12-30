@@ -22,7 +22,6 @@ class Accommodation extends Model implements TranslatableContract
     ];
 
     protected $fillable = [
-        'user_id',
         'active',
         'total_rooms',
         'accommodation_type_id',

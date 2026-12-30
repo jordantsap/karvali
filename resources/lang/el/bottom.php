@@ -23,4 +23,8 @@ return [
     'register' => 'Εγγραφή Χρήστη',
     'adminregister' => 'Εγγραφή Διαχειριστή',
     'user' => 'ΧΡΗΣΤΗΣ',
+    'newsletter_subscribed' => 'Ευχαριστούμε για την εγγραφή σας στη λίστα μας! Για διαγραφή: :url',
+    'newsletter_unsubscribe' => 'Διαγραφή από τις ειδοποιήσεις',
+    'newsletter_unsubscribe_text' => 'Θέλετε να διαγραφεί το :email από τις ειδοποιήσεις μας;',
+    'newsletter_unsubscribed' => 'Διαγραφήκατε από τις ειδοποιήσεις μας.',
 ];

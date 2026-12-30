@@ -19,7 +19,7 @@ class ProductsTableSeeder extends Seeder {
             if (!$company) continue;
             $this->demoItem(Product::class, $slug,
                 ['company_id' => $company->id, 'user_id' => $company->user_id,
-                 'product_type' => $type, 'active' => 1, 'price' => $price, 'sku' => $sku],
+                 'product_type' => $type, 'active' => 1, 'price' => $price, 'sku' => $sku, 'stock' => 20],
                 ['title' => $title, 'description' => 'Τοπικό προϊόν από τη Νέα Καρβάλη.']);
         }
     }

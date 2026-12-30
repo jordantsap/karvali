@@ -100,7 +100,7 @@ class SecurityTest extends TestCase
     /** Η εγγραφή δεν πρέπει να μπορεί να δώσει ρόλο Super-Admin (role=1). */
     public function test_registration_cannot_become_super_admin()
     {
-        $this->post('/register', [
+        $response = $this->post('/register', [
             'fullname' => 'Evil User',
             'username' => 'eviluser',
             'email' => 'evil@example.test',
@@ -109,18 +109,11 @@ class SecurityTest extends TestCase
             'role' => 1, // Super-Admin
         ]);
 
-        $user = User::where('username', 'eviluser')->first();
-
-        $this->assertNotNull($user, 'Η εγγραφή δεν δημιούργησε χρήστη, το τεστ δεν απέδειξε τίποτα.');
-        if ($user) {
-            $this->assertFalse($user->hasRole('Super-Admin'),
-                'Η εγγραφή έδωσε Super-Admin! Κρίσιμο πρόβλημα ασφαλείας.');
-            $this->assertFalse($user->hasRole('Admin'),
-                'Η εγγραφή έδωσε Admin! Κρίσιμο πρόβλημα ασφαλείας.');
-        } else {
-            // Η εγγραφή απορρίφθηκε εντελώς: επίσης αποδεκτό.
-            $this->assertTrue(true);
-        }
+        // Η whitelist ρόλων απορρίπτει την εγγραφή εντελώς.
+        $response->assertSessionHasErrors('role');
+        $this->assertNull(User::where('username', 'eviluser')->first(),
+            'Η εγγραφή με role=1 δημιούργησε χρήστη! Κρίσιμο πρόβλημα ασφαλείας.');
+        $this->assertGuest();
     }
 
     /** Το sidebar του Admin δεν πρέπει να δείχνει Roles/Permissions. */
@@ -262,5 +255,68 @@ class SecurityTest extends TestCase
         $this->actingAs($ownerB)
             ->get('/owner/products/' . $product->id . '/edit')
             ->assertForbidden();
+    }
+
+    /** Η εγγραφή owner δεν πρέπει να δέχεται Super-Admin/Admin/Blogger/Customer. */
+    public function test_owner_registration_role_whitelist()
+    {
+        $payload = [
+            'fullname' => 'Role Test',
+            'username' => 'roletest',
+            'email' => 'roletest@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ];
+
+        foreach (['Super-Admin', 'Admin', 'Customer'] as $forbidden) {
+            $roleId = Role::where('name', $forbidden)->value('id');
+            $this->post('/register', $payload + ['role' => $roleId])
+                ->assertSessionHasErrors('role');
+            $this->assertDatabaseMissing('users', ['email' => 'roletest@example.test']);
+        }
+
+        $ownerRoleId = Role::where('name', 'Company/Products Owner')->value('id');
+        $this->post('/register', $payload + ['role' => $ownerRoleId])
+            ->assertSessionHasNoErrors();
+
+        $user = User::where('email', 'roletest@example.test')->first();
+        $this->assertNotNull($user);
+        $this->assertTrue($user->hasRole('Company/Products Owner'));
+        $this->assertFalse($user->hasRole('Super-Admin'));
+    }
+
+    public function test_manage_area_requires_admin_role()
+    {
+        $customer = $this->makeUser('managecustomer', 'Customer');
+        $this->actingAs($customer)->get('/manage/users')->assertForbidden();
+        $this->actingAs($customer)->get('/manage/roles')->assertForbidden();
+        $this->actingAs($customer)->get('/manage/posts')->assertForbidden();
+        $this->actingAs($customer)->get('/manage/accommodations')->assertForbidden();
+        // Dashboard stays reachable for every logged-in role.
+        $this->actingAs($customer)->get('/manage/dashboard')->assertOk();
+
+        $admin = $this->makeUser('manageadmin', 'Admin');
+        $this->actingAs($admin)->get('/manage/users')->assertOk();
+        // Roles/permissions are Super-Admin only.
+        $this->actingAs($admin)->get('/manage/roles')->assertForbidden();
+    }
+
+    public function test_blogger_can_open_posts_but_not_admin_crud()
+    {
+        Permission::create(['name' => 'view-posts']);
+        $bloggerRole = Role::create(['name' => 'Blogger']);
+        $bloggerRole->givePermissionTo('view-posts');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $blogger = $this->makeUser('bloggeruser', 'Blogger');
+        $this->actingAs($blogger)->get('/manage/posts')->assertOk();
+        $this->actingAs($blogger)->get('/manage/users')->assertForbidden();
+        $this->actingAs($blogger)->get('/manage/roles')->assertForbidden();
+    }
+
+    public function test_fullcalendar_action_route_is_gone()
+    {
+        $this->post('/fullcalendar/action', ['id' => 1, 'type' => 'delete'])
+            ->assertNotFound();
     }
 }

@@ -7,7 +7,7 @@
       <h1>
         {{ __('panel.users') }}
         @can ('create_users', App\User::class)
-          <small><a class="btn btn-primary" href="{{route('users.create')}}">{{ __('panel.new_user') }}</a></small>
+          <small><a class="btn btn-primary" href="{{route('admin.users.create')}}">{{ __('panel.new_user') }}</a></small>
         @endcan
       </h1>
     </section>
@@ -50,10 +50,10 @@
                     <td>{{$user->email_verified_at}}</td>
                     <td>
                     @can ('update_users', App\User::class)
-                        <a class="btn btn-primary" href="{{route('users.edit', $user->id)}}">{{ __('panel.edit') }}</a> -
+                        <a class="btn btn-primary" href="{{route('admin.users.edit', $user->id)}}">{{ __('panel.edit') }}</a> -
                       @endcan
                       @can ('view_users', App\Role::class)
-                        <a class="btn btn-primary" href="{{route('users.show', $user->id)}}">{{ __('panel.view') }}</a>
+                        <a class="btn btn-primary" href="{{route('admin.users.show', $user->id)}}">{{ __('panel.view') }}</a>
                       @endcan
                     </td>
                   </tr>

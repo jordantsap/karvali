@@ -13,15 +13,12 @@
 
 </div>
 
-{{-- @include('modals.new') --}}
-
 <!-- Include all compiled plugins (below), or include individual files as needed -->
 
-{{-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script> --}}
 <script src="{{ asset('js/jquery.min.js') }}"></script>
 <script src="{{ asset('js/bootstrap.min.js') }}"></script>
 <script src="{{ asset('js/theme.js') }}"></script>
-{{-- <script src="{{ asset('js/animate.min.js') }}"></script> --}}
+
 <script src="{{ asset('js/lightbox.min.js') }}"></script>
 
 @yield('extra-js')
@@ -65,17 +62,9 @@ switch(type){
 @endif
 </script>
 
-{{--<script src="//cdnjs.cloudflare.com/ajax/libs/timepicker/1.3.5/jquery.timepicker.min.js"></script>--}}
-{{--<script>--}}
-{{--    // $(document).ready(function(){--}}
 {{--    //     // initialize both timepickers at once--}}
-{{--    //     var timepicker = $('input.timepicker').timepicker({--}}
-{{--    //         timeFormat: 'hh:mm p',--}}
+
 {{--    //         // year, month, day and seconds are not important--}}
-{{--    //         minTime: new Date(0, 0, 0, 8, 0, 0),--}}
-{{--    //         maxTime: new Date(0, 0, 0, 18, 0, 0),--}}
+
 {{--    //         // items in the dropdown are separated by at interval minutes--}}
-{{--    //         interval: 10,--}}
-{{--    //     });--}}
-{{--    // });--}}
-{{--</script>--}}
+

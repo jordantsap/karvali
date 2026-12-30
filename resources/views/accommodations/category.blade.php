@@ -82,14 +82,12 @@
 
                 </div>
 
-
                 <div class="col-xs-9">
-{{--                    {{ $accommodations->links() }}--}}
+
                 </div>
 
             </div>
             <!-- /.row -->
-
 
         </div>
         <!-- /.container -->

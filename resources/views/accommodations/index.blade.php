@@ -16,36 +16,7 @@
                         <span class="">{{ __('page.categories') }}</span>
                         <span class="glyphicon glyphicon-indent-right" aria-hidden="true"></span>
                     </button>
-{{--                    <!-- List group -->--}}
-{{--                    <div class="row nav navbar-nav collapse navbar-collapse" id="companytype-collapse">--}}
-{{--                        <form class="form-inline" action="" method="get">--}}
-{{--                            <div class="form-group">--}}
-{{--                                <select class="col-sm-2 form-control" aria-label="{{ __('front.select_example') }}">--}}
-{{--                                    <option selected>Accommodation Types</option>--}}
-{{--                                    @foreach($accommodationTypes as $accommodationType)--}}
-{{--                                        <option value="{{$accommodationType->id}}">{{$accommodationType->title}}</option>--}}
-{{--                                    @endforeach--}}
-{{--                                </select>--}}
-{{--                            </div>--}}
-{{--                            <div class="form-group">--}}
-{{--                                <label for="exampleInputEmail1">Chechin</label>--}}
-{{--                                <input type="date" class="form-control" id="checkindate" placeholder="{{ __('front.checkindate_ph') }}">--}}
-{{--                            </div>--}}
-{{--                            <div class="form-group">--}}
-{{--                                <label for="exampleInputEmail1">Chechout</label>--}}
-{{--                                <input type="date" class="form-control" id="checkoutdate" placeholder="{{ __('front.checkoutdate_ph') }}">--}}
-{{--                            </div>--}}
-{{--                            <div class="form-group">--}}
-{{--                                <label for="exampleInputEmail1">Adults</label>--}}
-{{--                                <input type="number" class="form-control" id="adults" placeholder="{{ __('front.adults') }}">--}}
-{{--                            </div>--}}
-{{--                            <div class="form-group">--}}
-{{--                                <label for="exampleInputEmail1">Children</label>--}}
-{{--                                <input type="number" class="form-control" id="children" placeholder="{{ __('front.children') }}">--}}
-{{--                            </div>--}}
-{{--                                <button type="submit" class="btn btn-default">{{ __('front.submit') }}</button>--}}
-{{--                        </form>--}}
-{{--                    </div>--}}
+
                     <div class="row">
                         <ul class="nav navbar-nav collapse navbar-collapse" id="companytype-collapse">
                             @foreach ($accommodationTypes as $accommodationType)
@@ -115,14 +86,12 @@
 
                 </div>
 
-
                 <div class="col-xs-9">
                     {{ $accommodations->links() }}
                 </div>
 
             </div>
             <!-- /.row -->
-
 
         </div>
         <!-- /.container -->

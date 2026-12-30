@@ -17,6 +17,13 @@ class UsersTableSeeder extends Seeder
      */
     public function run()
     {
+        // No hardcoded passwords: set SEED_ADMIN_PASSWORD in .env, or a
+        // random one is generated and printed once here. Rotate any old
+        // seeded passwords that were ever committed to git history.
+        $seedPassword = env('SEED_ADMIN_PASSWORD') ?: \Illuminate\Support\Str::random(16);
+        if (!env('SEED_ADMIN_PASSWORD')) {
+            $this->command?->warn('Seeded users password (shown once): ' . $seedPassword);
+        }
         DB::table('users')->truncate();
 
         $superadmin_role = Role::where('name','Super-Admin')->first();
@@ -37,7 +44,7 @@ class UsersTableSeeder extends Seeder
         $admin->tel = '2510316852';
         $admin->mobile = '6984262910';
         $admin->email = 'dev@karvali.local';
-        $admin->password = bcrypt('123456');
+        $admin->password = bcrypt($seedPassword);
         $admin->email_verified_at = now();
         $admin->save();
         $admin->roles()->attach($superadmin_role);
@@ -49,7 +56,7 @@ class UsersTableSeeder extends Seeder
         $manager->tel = '2510316852';
         $manager->mobile = '6984262910';
         $manager->email = 'manager@karvali.local';
-        $manager->password = bcrypt('123456');
+        $manager->password = bcrypt($seedPassword);
         $manager->email_verified_at = now();
         $manager->save();
         $manager->roles()->attach($admin_role);
@@ -62,7 +69,7 @@ class UsersTableSeeder extends Seeder
         $company_manager->tel = '2510316852';
         $company_manager->mobile = '6984262910';
         $company_manager->email = 'company@karvali.local';
-        $company_manager->password = bcrypt('123456');
+        $company_manager->password = bcrypt($seedPassword);
         $company_manager->email_verified_at = now();
         $company_manager->save();
         $company_manager->roles()->attach($company_management);
@@ -75,7 +82,7 @@ class UsersTableSeeder extends Seeder
         $event_manager->tel = '2510316852';
         $event_manager->mobile = '6984262910';
         $event_manager->email = 'accommodation@karvali.local';
-        $event_manager->password = bcrypt('123456');
+        $event_manager->password = bcrypt($seedPassword);
         $event_manager->email_verified_at = now();
         $event_manager->save();
         $event_manager->roles()->attach($accommodation_management);
@@ -88,7 +95,7 @@ class UsersTableSeeder extends Seeder
         $venue_management->tel = '2510316852';
         $venue_management->mobile = '6984262910';
         $venue_management->email = 'venue@karvali.local';
-        $venue_management->password = bcrypt('123456');
+        $venue_management->password = bcrypt($seedPassword);
         $venue_management->email_verified_at = now();
         $venue_management->save();
         $venue_management->roles()->attach($venue_management);
@@ -100,7 +107,7 @@ class UsersTableSeeder extends Seeder
         $group_manager->tel = '2510316852';
         $group_manager->mobile = '6984262910';
         $group_manager->email = 'group@karvali.local';
-        $group_manager->password = bcrypt('123456');
+        $group_manager->password = bcrypt($seedPassword);
         $group_manager->email_verified_at = now();
         $group_manager->save();
         $group_manager->roles()->attach($group_management);
@@ -113,7 +120,7 @@ class UsersTableSeeder extends Seeder
         $blogger->tel = '2510316852';
         $blogger->mobile = '6984262910';
         $blogger->email = 'blogger@karvali.local';
-        $blogger->password = bcrypt('123456');
+        $blogger->password = bcrypt($seedPassword);
         $blogger->email_verified_at = now();
         $blogger->save();
         $blogger->roles()->attach($blog_management);
@@ -125,7 +132,7 @@ class UsersTableSeeder extends Seeder
         $customer->tel = '2510316852';
         $customer->mobile = '6984262910';
         $customer->email = 'customer@karvali.local';
-        $customer->password = bcrypt('123456');
+        $customer->password = bcrypt($seedPassword);
         $customer->email_verified_at = now();
         $customer->save();
         $customer->roles()->attach($customer_role);
@@ -137,7 +144,7 @@ class UsersTableSeeder extends Seeder
 //        $group_manager->tel = '2510316852';
 //        $group_manager->mobile = '6984262910';
 //        $group_manager->email = 'group@karvali.local';
-//        $group_manager->password = bcrypt('123456');
+//        $group_manager->password = bcrypt($seedPassword);
 //        $group_manager->save();
 //        $group_manager->roles()->attach($group_management);
 
@@ -148,7 +155,7 @@ class UsersTableSeeder extends Seeder
 //        $product_manager->tel = '2510316852';
 //        $product_manager->mobile = '6984262910';
 //        $product_manager->email = 'product@karvali.local';
-//        $product_manager->password = bcrypt('123456');
+//        $product_manager->password = bcrypt($seedPassword);
 //        $product_manager->email_verified_at = now();
 //        $product_manager->save();
 //        $product_manager->roles()->attach($product_management);

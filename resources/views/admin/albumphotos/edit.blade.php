@@ -16,7 +16,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form method="POST" action="{{ route('photos.update', $albumphoto->id) }}" enctype="multipart/form-data">
+      <form method="POST" action="{{ route('admin.photos.update', $albumphoto->id) }}" enctype="multipart/form-data">
         @method('PATCH')
         @csrf
         <div class="box-body">

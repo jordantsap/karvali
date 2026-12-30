@@ -11,15 +11,6 @@
     <title>@yield('title')</title>
 
 <!-- Global site tag (gtag.js) - Google Analytics -->
-{{-- <script async src="https://www.googletagmanager.com/gtag/js?id=UA-129494448-1"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'UA-129494448-1');
-</script> --}}
-
 
     @yield('home-css')
     @yield('extra-css')
@@ -34,17 +25,12 @@
     <link href="{{ asset('css/media.min.css') }}" rel="stylesheet">
     <link href="{{ asset('css/lightbox.min.css') }}" rel="stylesheet">
 
-
-    <!--FA ICONS
-    <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">-->
-    {{-- <script defer src="https://use.fontawesome.com/releases/v5.6.1/js/all.js" integrity="sha384-R5JkiUweZpJjELPWqttAYmYM1P3SNEJRM6ecTQF05pFFtxmCO+Y1CiUhvuDzgSVZ" crossorigin="anonymous"></script> --}}
+    
 
     <!--FA ICONS-->
     <script src="https://kit.fontawesome.com/4faf185009.js"></script>
 
-    <!----link href="{ { asset('css/normalize.css') } }" rel="stylesheet"---->
-
-    {{-- <script src="{{ asset('js/modernizr-2.8.3.min.js') }}"></script> --}}
+    
     <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
    <!--[if lt IE 9]>

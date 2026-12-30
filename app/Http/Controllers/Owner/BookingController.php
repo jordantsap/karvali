@@ -4,11 +4,13 @@ use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 class BookingController extends Controller {
-    public function index() {
-        $bookings = Booking::with('room.accommodation')
+    public function index(\Illuminate\Http\Request $request) {
+        $filters = $request->only(['status', 'from', 'to', 'search']);
+        $bookings = Booking::with('room.accommodation', 'user')
             ->whereHas('room.accommodation', fn ($q) => $q->where('user_id', auth()->id()))
-            ->latest()->paginate(20);
-        return view('auth.bookings.index', compact('bookings'));
+            ->filter($filters)
+            ->latest()->paginate(20)->withQueryString();
+        return view('auth.bookings.index', compact('bookings', 'filters'));
     }
     public function confirm(Booking $booking) { return $this->setStatus($booking, Status::CONFIRMED); }
     public function reject(Booking $booking) { return $this->setStatus($booking, Status::REJECTED); }
@@ -23,7 +25,9 @@ class BookingController extends Controller {
     }
     private function setStatus(Booking $booking, string $status) {
         $this->authorizeOwnership($booking->room?->accommodation?->user_id);
-        $booking->update(['status' => $status]);
+        if (!$booking->applyStatus($status)) {
+            return back()->withErrors(['status' => __('panel.cannot_change_booking_status')]);
+        }
         return back()->with('success', 'Booking #' . $booking->id . ': ' . $status);
     }
 }

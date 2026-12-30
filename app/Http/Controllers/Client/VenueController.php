@@ -27,8 +27,17 @@ class VenueController extends Controller
      * @param  \App\Models\Venue  $venue
      * @return \Illuminate\Http\Response
      */
-    public function show(Venue $venue)
+    public function show($slug)
     {
+        // Το route δίνει {slug} (η αρχική δίνει id): ψάχνουμε και τα δύο,
+        // αλλιώς το implicit binding έδινε άδειο Venue χωρίς εκδηλώσεις.
+        $venue = Venue::where(function ($query) use ($slug) {
+            $query->whereTranslation('slug', $slug);
+            if (is_numeric($slug)) {
+                $query->orWhere('id', $slug);
+            }
+        })->firstOrFail();
+
         return view('venues.show', compact('venue'));
     }
 

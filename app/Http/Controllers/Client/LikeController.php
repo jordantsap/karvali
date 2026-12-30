@@ -8,6 +8,9 @@ use App\Models\User;
 use App\Models\Customer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use App\Support\MorphType;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException;
 
 class LikeController extends Controller
 {
@@ -43,42 +46,56 @@ class LikeController extends Controller
      */
     public function store(Request $request)
     {
-      if (auth()->user()) {
+      // Πραγματική ροή: σύνδεση User (Customer role/social). Ο παλιός
+      // πίνακας customers/guard δεν έχει login πουθενά στο site.
+      if (!auth()->check()) {
+        $notification = array(
+          'message' => 'Only loggedin Customers can like this!',
+          'alert-type' => 'warning'
+        );
+        return redirect()->back()->with($notification);
+      }
+      if (method_exists(auth()->user(), 'hasRole')
+          && auth()->user()->hasRole(['Super-Admin', 'Admin'])) {
         $notification = array(
           'message' => 'Administrators cannot like!',
           'alert-type' => 'warning'
         );
         return redirect()->back()->with($notification);
       }
-      if (! Auth::guard('customer')->check()) {
-        $notification = array(
-          'message' => 'Only loggedin Customers can like this!',
-          'alert-type' => 'warning'
-        );
-        return redirect()->back()->with($notification);
-      } else{
 
+      // Παλιό/σύντομο όνομα -> κανονικό, μόνο whitelist τύποι.
+      // Το user_id έρχεται πάντα από το session, ποτέ από τη φόρμα.
+      $request->merge(['likeable_type' => MorphType::normalize($request->input('likeable_type'))]);
       $this->validate($request, array(
-        'customer_id' => 'integer|Auth::guard()->user()->id',
-        'likeable_id' => 'integer',
-        'likeable_type' => '',
+        'likeable_id' => 'required|integer|min:1',
+        'likeable_type' => 'required|in:' . implode(',', MorphType::ALLOWED),
       ));
+      if (!MorphType::targetExists($request->likeable_type, $request->likeable_id)) {
+          throw ValidationException::withMessages(['likeable_id' => __('validation.exists', ['attribute' => 'likeable_id'])]);
+      }
 
-      $like = new Like;
-
-      $like->customer_id = Auth::guard('customer')->user()->id;
-      $like->likeable_id = $request->input('likeable_id');
-      $like->likeable_type = $request->input('likeable_type');
-
-      $like->save();
+      $attributes = [
+          'user_id' => auth()->id(),
+          'likeable_id' => (int) $request->input('likeable_id'),
+          'likeable_type' => $request->input('likeable_type'),
+      ];
+      try {
+          // Ένα like ανά χρήστη/αντικείμενο: διπλό πάτημα δεν μετράει ξανά.
+          // Υπάρχει και unique index στη βάση (migration) για ταυτόχρονες αιτήσεις.
+          $like = Like::firstOrCreate($attributes);
+      } catch (QueryException $e) {
+          if (!Like::where($attributes)->exists()) {
+              throw $e;
+          }
+          $like = Like::where($attributes)->first();
+      }
 
       $notification = array(
-      	'message' => 'Like success!',
+      	'message' => $like->wasRecentlyCreated ? 'Like success!' : 'You already liked this!',
       	'alert-type' => 'info'
       );
       return back()->with($notification);
-    }
-    // return redirect()->back();
     }
 
     /**

@@ -8,7 +8,7 @@
     <h1>
       Role : {{$role->name}}
       @can ('update_roles', App\Models\Role::class)
-        <small><a class="btn btn-primary" href="{{route('roles.edit', $role->id)}}">{{ __('panel.edit') }}</a></small>
+        <small><a class="btn btn-primary" href="{{route('admin.roles.edit', $role->id)}}">{{ __('panel.edit') }}</a></small>
       @endcan
     </h1>
   </section>

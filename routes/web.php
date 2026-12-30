@@ -46,21 +46,24 @@ Route::post('logout', 'Auth\LoginController@logout')->name('logout');
 // EMAIL RESEND ROUTES
 Route::get('email/resend', 'Auth\VerificationController@resend')->name('verification.resend');
 
-Route::post('subscribers', 'Client\SubscriberController@store')->name('subscribers.store');
+Route::post('subscribers', 'Client\SubscriberController@store')->name('subscribers.store')->middleware('throttle:5,1');
+// Διαγραφή newsletter μόνο με signed σύνδεσμο (από email/admin).
+Route::get('newsletters/unsubscribe/{newsletter}', 'Client\NewsletterController@unsubscribeConfirm')
+    ->name('newsletters.unsubscribe')->middleware(['signed', 'throttle:10,1']);
+Route::post('newsletters/unsubscribe/{newsletter}', 'Client\NewsletterController@unsubscribe')
+    ->name('newsletters.unsubscribe.confirm')->middleware(['signed', 'throttle:10,1']);
 
 Route::resource('comment', 'Client\CommentController');
 Route::resource('like', 'Client\LikeController');
 Route::resource('cart', CartController::class);
 Route::post('clean-cart', 'Client\CartController@clean')->name('cart.clean');
 
-Route::resource('order', 'Client\OrderController');
-
-Route::resource('/checkout', 'Client\CheckoutController');
+Route::get('/checkout', 'Client\CheckoutController@index')->name('checkout.index');
+Route::post('/checkout', 'Client\CheckoutController@store')->name('checkout.store')->middleware('throttle:10,1');
 Route::get('/guestcheckout', 'Client\CheckoutController@index')->name('guestcheckout.index')->middleware('guest');
 Route::get('/thankyou', 'Client\ConfirmationController@index')->name('confirmation.index');
 
 Route::get('/rooms/available-dates', [CalendarController::class, 'getAvailableDates'])->name('available.rooms');
-Route::post('fullcalendar/action', [CalendarController::class, 'action']);
 
 //---------------------------------------------------
 Route::as('front.')->group(function () {
@@ -77,8 +80,13 @@ Route::as('front.')->group(function () {
 
     Route::redirect('/rooms/{room}/book', 'Client\BookingController@create')->name('bookings.create');
 
-    Route::post('/rooms/{room}/book', [BookingController::class, 'store'])->name('bookings.store');
+    Route::post('/rooms/{room}/book', [BookingController::class, 'store'])->name('bookings.store')->middleware('throttle:5,1');
     Route::get('/rooms/{room}/quote', [BookingController::class, 'quote'])->name('bookings.quote');
+    Route::get('/rooms/{room}/blocked-dates', [BookingController::class, 'blockedDates'])->name('bookings.blocked-dates');
+    Route::get('my-bookings', [BookingController::class, 'myBookings'])->middleware('auth')->name('my-bookings');
+    Route::post('my-bookings/{booking}/cancel', [BookingController::class, 'cancelMine'])->middleware('auth')->name('my-bookings.cancel');
+    Route::get('my-orders', [\App\Http\Controllers\Client\OrderController::class, 'myOrders'])->middleware('auth')->name('my-orders');
+    Route::post('my-orders/{order}/cancel', [\App\Http\Controllers\Client\OrderController::class, 'cancelMine'])->middleware('auth')->name('my-orders.cancel');
 
     Route::get('accommodations/{accommodationId}/rooms/{room}', 'RoomController@show')->name('accommodation.room.show');
 

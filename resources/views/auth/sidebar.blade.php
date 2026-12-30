@@ -25,13 +25,16 @@
 <li>
     <a href="{{ route('owner.products.create') }}"><i class="fas fa-shopping-bag"></i> <span>{{ __('panel.create_product') }}</span></a>
 </li>
+<li><a href="{{ route('owner.orders.index') }}"><i class="fas fa-shopping-cart"></i> <span>{{ __('panel.orders') }}</span></a></li>
 
 <li>
     <a href="{{ route('owner.attributes.index') }}"><i class="fas fa-shopping-bag"></i> <span>{{ __('panel.attributes_list') }}</span></a>
 </li>
+@hasanyrole('Super-Admin|Admin')
 <li>
     <a href="{{ route('owner.attributes.create') }}"><i class="fas fa-shopping-bag"></i> <span>{{ __('panel.create_attribute') }}</span></a>
 </li>
+@endhasanyrole
 
 @endrole
 @role('Accommodation/Rooms Owner')
@@ -46,12 +49,16 @@
 
 <li><a href="{{ route('owner.bookings.index') }}"><i class="fas fa-calendar-check"></i> <span>{{ __('panel.bookings') }}</span></a></li>
 <li><a href="{{ route('owner.room-types.index') }}"><i class="fas fa-shopping-bag"></i> <span>{{ __('panel.room_types_list') }}</span></a></li>
+@hasanyrole('Super-Admin|Admin')
 <li><a href="{{ route('owner.room-types.create') }}"><i class="fas fa-shopping-bag"></i> <span>{{ __('panel.create_room_type') }}</span></a>
 </li>
+@endhasanyrole
 
 <li><a href="{{ route('owner.amenities.index') }}"><i class="fas fa-shopping-bag"></i> <span>{{ __('panel.amenities_list') }}</span></a></li>
+@hasanyrole('Super-Admin|Admin')
 <li><a href="{{ route('owner.amenities.create') }}"><i class="fas fa-shopping-bag"></i> <span>{{ __('panel.create_amenity') }}</span></a>
 </li>
+@endhasanyrole
 
 @endrole
 

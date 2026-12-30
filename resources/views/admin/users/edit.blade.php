@@ -15,7 +15,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form action="{{route('users.update', $user->id)}}" method="POST" role="form">
+      <form action="{{route('admin.users.update', $user->id)}}" method="POST" role="form">
         {{ csrf_field() }}
         @method('PUT')
         <div class="box-body">
@@ -65,7 +65,7 @@
 
         <div class="box-footer">
           <button type="submit" class="btn btn-primary">{{ __('front.submit') }}</button>
-          <a href='{{ route('users.index') }}' class="btn btn-warning">{{ __('panel.back') }}</a>
+          <a href='{{ route('admin.users.index') }}' class="btn btn-warning">{{ __('panel.back') }}</a>
         </div>
       </form>
     </div>

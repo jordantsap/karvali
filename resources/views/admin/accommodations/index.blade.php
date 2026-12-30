@@ -7,7 +7,7 @@
             <h1>
                 {{ __('panel.your_accommodations') }}
 {{--                @can ('create_companies', App\Company::class)--}}
-                    <small><a class="btn btn-primary" href="{{route('owner.accommodation.create')}}">{{ __('front.new') }}</a></small>
+                    <small><a class="btn btn-primary" href="{{route('admin.accommodations.create')}}">{{ __('front.new') }}</a></small>
 {{--                @endcan--}}
             </h1>
         </section>

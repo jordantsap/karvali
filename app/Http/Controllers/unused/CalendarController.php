@@ -37,39 +37,5 @@ class CalendarController extends Controller
         }
         return view('auth.rooms.show');
     }
-    public function action(Request $request)
-    {
-        if($request->ajax())
-        {
-            if($request->type == 'add')
-            {
-                $event = Room::create([
-                    'title'		=>	$request->title,
-                    'start'		=>	$request->start,
-                    'end'		=>	$request->end
-                ]);
-
-                return response()->json($event);
-            }
-
-            if($request->type == 'update')
-            {
-                $event = Room::find($request->id)->update([
-                    'title'		=>	$request->title,
-                    'start'		=>	$request->start,
-                    'end'		=>	$request->end
-                ]);
-
-                return response()->json($event);
-            }
-
-            if($request->type == 'delete')
-            {
-                $event = Room::find($request->id)->delete();
-
-                return response()->json($event);
-            }
-        }
-    }
 
 }

@@ -74,9 +74,8 @@ class CartController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // return $request->all();
-        // Product::find($product->id);
-        Cart::instance('default')->update($id, $request->quantity);
+        $request->validate(['quantity' => 'required|integer|min:1']);
+        Cart::instance('default')->update($id, max(1, (int) $request->quantity));
 
         // $notification = array(
         //   'message' => 'Η ποσότητα του προϊόντος ανανεώθηκε!',

@@ -7,7 +7,7 @@
   </section>
   <section class="content">
     <div class="box">
-      <form method="post" action="{{ route('adverts.store') }}" enctype="multipart/form-data">
+      <form method="post" action="{{ route('admin.adverts.store') }}" enctype="multipart/form-data">
         @csrf
 
 

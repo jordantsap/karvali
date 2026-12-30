@@ -12,7 +12,7 @@
                           <img class="" width="100%" height="250px" src="{{ asset('images/posts/'.$post->image) }}" alt="{{ $post->title }}">
                       </a>
                       <h2><a class="" style="color:#000;" href="{{ route('front.news.show',$post->slug) }}">{{ Str::limit($post->title, 18) }}</a></h2>
-                      <h3 class="">{!! Str::limit($post->description, 40) !!}</h3>
+                      <h3 class="">{{ Str::limit(strip_tags($post->description ?? ''), 40) }}</h3>
                   </div>
             @endforeach
         @endforeach

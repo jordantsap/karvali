@@ -8,8 +8,11 @@ use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Room;
 use App\Services\EventService;
+use App\Services\SafeMailer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
@@ -26,76 +29,160 @@ class BookingController extends Controller
 
     public function store(Request $request, $roomId)
     {
+        $room = Room::findOrFail($roomId);
 
-//        if (!auth()->user()) {
-//
-//            toastr()
-//                ->persistent()
-////                ->closeButton()
-//                ->addError(__('alerts.bookunauth'));
-//
-//            return redirect()->back();
-//        }
-        $room = Room::findOrFail($roomId); // Assuming you have a Room model
-
-        // Validate the form data
-        $request->validate([
-            'name' => 'nullable',
+        $data = $request->validate([
+            'name' => 'nullable|string|max:255',
             'check_in_date' => 'required|date|after_or_equal:today',
             'check_out_date' => 'required|date|after:check_in_date',
-            'adults' => 'required|integer|min:1',
-            'children' => 'nullable|integer|min:0',
-            'email' => 'nullable|email',
+            'adults' => 'required|integer|min:1|max:100',
+            'children' => 'nullable|integer|min:0|max:100',
+            'email' => 'nullable|email|max:255',
             'payment_method' => 'nullable|in:cash_on_arrival,bank_transfer,deposit_transfer',
         ]);
 
-        // Check room availability for the specified dates
-        $checkInDate = $request->input('check_in_date');
-        $checkOutDate = $request->input('check_out_date');
-        $isRoomAvailable = $room->isAvailable($checkInDate, $checkOutDate);
-
-        if (!$isRoomAvailable) {
-            return redirect()->back()->withInput()->withErrors(['availability' => 'The room is not available for the selected dates.']);
+        $checkInDate = $data['check_in_date'];
+        $checkOutDate = $data['check_out_date'];
+        $adults = (int) $data['adults'];
+        $children = (int) ($data['children'] ?? 0);
+        $nights = Carbon::parse($checkInDate)->diffInDays(Carbon::parse($checkOutDate));
+        $maxNights = max(1, (int) config('booking.max_nights', 365));
+        if ($nights > $maxNights) {
+            throw ValidationException::withMessages([
+                'check_out_date' => __('front.booking_too_long', ['nights' => $maxNights]),
+            ]);
         }
-        else{
-            $nights = Carbon::parse($checkInDate)->diffInDays(Carbon::parse($checkOutDate));
+        $paymentMethod = $data['payment_method'] ?? 'cash_on_arrival';
+
+        // Έλεγχος διαθεσιμότητας + δημιουργία ατομικά: κλειδώνουμε τη γραμμή
+        // του δωματίου (και τις επικαλυπτόμενες κρατήσεις), ώστε δύο
+        // ταυτόχρονα αιτήματα για τις ίδιες ημερομηνίες να μην περάσουν και
+        // τα δύο. Το δεύτερο περιμένει, ξαναελέγχει και απορρίπτεται.
+        $booking = DB::transaction(function () use (
+            $room, $data, $checkInDate, $checkOutDate, $adults, $children, $nights, $paymentMethod
+        ) {
+            $lockedRoom = Room::whereKey($room->getKey())->lockForUpdate()->firstOrFail();
+
+            if ((int) $lockedRoom->active !== 1) {
+                throw ValidationException::withMessages([
+                    'availability' => __('front.room_not_available'),
+                ]);
+            }
+            $this->assertCapacity($lockedRoom, $adults, $children);
+
+            $overlaps = $lockedRoom->bookings()
+                ->whereIn('status', [Status::PENDING, Status::CONFIRMED])
+                ->where('check_in_date', '<', $checkOutDate)
+                ->where('check_out_date', '>', $checkInDate)
+                ->lockForUpdate()
+                ->exists();
+            if ($overlaps) {
+                throw ValidationException::withMessages([
+                    'availability' => __('front.room_not_available'),
+                ]);
+            }
+
             $booking = Booking::create([
-                'room_id' => $room->id,
+                'room_id' => $lockedRoom->id,
                 'user_id' => auth()->id(),
-                'name' => $request->input('name'),
-                'email' => $request->input('email') ?? auth()->user()?->email,
+                'name' => $data['name'] ?? null,
+                'email' => $data['email'] ?? auth()->user()?->email,
                 'check_in_date' => $checkInDate,
                 'check_out_date' => $checkOutDate,
-                'adults' => $request->input('adults'),
-                'children' => $request->input('children') ?? 0,
+                'adults' => $adults,
+                'children' => $children,
                 'status' => Status::PENDING,
                 'nights' => $nights,
-                'total_price' => $nights * $room->price,
-                'payment_method' => $request->input('payment_method', 'cash_on_arrival'),
-                'payment_status' => $request->input('payment_method', 'cash_on_arrival') === 'cash_on_arrival'
+                'total_price' => $nights * $lockedRoom->price,
+                'payment_method' => $paymentMethod,
+                'payment_status' => $paymentMethod === 'cash_on_arrival'
                     ? 'unpaid' : 'awaiting_transfer',
-                'deposit_amount' => $request->input('payment_method') === 'deposit_transfer'
-                    ? round($nights * $room->price * config('booking.deposit_percent') / 100, 2) : 0,
+                'deposit_amount' => $paymentMethod === 'deposit_transfer'
+                    ? round($nights * $lockedRoom->price * config('booking.deposit_percent') / 100, 2) : 0,
             ]);
+            $booking->setRelation('room', $lockedRoom);
+            return $booking;
+        });
 
-            // Email σε επισκέπτη και ιδιοκτήτη (αν υπάρχει διεύθυνση).
-            $recipients = array_filter([
-                $booking->email,
-                $room->accommodation?->user?->email,
-                $room->accommodation?->email,
-            ]);
-            foreach (array_unique($recipients) as $recipient) {
-                \Illuminate\Support\Facades\Mail::to($recipient)
-                    ->send(new \App\Mail\BookingCreated($booking));
-            }
-            toastr()
-                ->persistent()
-//                ->closeButton()
-                ->addSuccess('Booking created successfully!');
-
-            return redirect()->back();
+        // Email σε επισκέπτη και ιδιοκτήτη (αν υπάρχει διεύθυνση), μετά το
+        // commit: αποτυχία email δεν πρέπει να ακυρώσει την κράτηση.
+        $recipients = array_filter([
+            $booking->email,
+            $booking->room?->accommodation?->user?->email,
+            $booking->room?->accommodation?->email,
+        ]);
+        foreach (array_unique($recipients) as $recipient) {
+            SafeMailer::sendTo($recipient, new \App\Mail\BookingCreated($booking),
+                ['booking_id' => $booking->id]);
         }
+        toastr()
+            ->persistent()
+            ->addSuccess('Booking created successfully!');
 
+        return redirect()->back();
+    }
+
+    // Χωρητικότητα: σύνολο επισκεπτών έναντι capacity, και χωριστά όρια
+    // adults/kids όταν είναι αριθμητικά συμπληρωμένα (kids=0 = χωρίς παιδιά).
+    // capacity=0/κενό θεωρείται «δεν ορίστηκε» και δεν μπλοκάρει.
+    private function assertCapacity(Room $room, int $adults, int $children): void
+    {
+        $exceeded = ((int) $room->capacity > 0 && $adults + $children > (int) $room->capacity)
+            || (is_numeric($room->adults) && (int) $room->adults > 0 && $adults > (int) $room->adults)
+            || (is_numeric($room->kids) && $children > (int) $room->kids);
+        if ($exceeded) {
+            throw ValidationException::withMessages([
+                'capacity' => __('front.booking_capacity_exceeded'),
+            ]);
+        }
+    }
+
+
+    // JSON: κλεισμένες ημερομηνίες δωματίου (μόνο Pending/Confirmed).
+    public function blockedDates($roomId)
+    {
+        $room = Room::findOrFail($roomId);
+        $ranges = $room->bookings()
+            ->whereIn('status', [Status::PENDING, Status::CONFIRMED])
+            ->where('check_out_date', '>=', now()->toDateString())
+            ->orderBy('check_in_date')
+            ->get(['check_in_date', 'check_out_date'])
+            ->map(fn ($b) => [
+                'start' => \Carbon\Carbon::parse($b->check_in_date)->toDateString(),
+                'end' => \Carbon\Carbon::parse($b->check_out_date)->toDateString(),
+            ])->values();
+        return response()->json(['blocked' => $ranges]);
+    }
+
+    // Οι κρατήσεις μου: μόνο του συνδεδεμένου χρήστη.
+    public function myBookings()
+    {
+        $bookings = Booking::with('room.accommodation')
+            ->where('user_id', auth()->id())
+            ->latest('check_in_date')->paginate(20);
+        return view('front.my-bookings', compact('bookings'));
+    }
+
+    // Ακύρωση από τον πελάτη: μόνο δική του, Pending/Confirmed, πριν το check-in.
+    public function cancelMine(Booking $booking)
+    {
+        abort_unless((int) $booking->user_id === (int) auth()->id(), 403);
+        if (!in_array($booking->status, [Status::PENDING, Status::CONFIRMED], true)
+            || \Carbon\Carbon::parse($booking->check_in_date)->isPast()) {
+            return back()->withErrors(['cancel' => __('front.cannot_cancel_booking')]);
+        }
+        if (!$booking->applyStatus(Status::CANCELEDBYUSER)) {
+            return back()->withErrors(['cancel' => __('front.cannot_cancel_booking')]);
+        }
+        $recipients = array_filter([
+            $booking->room?->accommodation?->user?->email,
+            $booking->room?->accommodation?->email,
+        ]);
+        foreach (array_unique($recipients) as $recipient) {
+            SafeMailer::sendTo($recipient, new \App\Mail\BookingCancelled($booking),
+                ['booking_id' => $booking->id]);
+        }
+        return back()->with('success', __('front.booking_cancelled'));
     }
 
     // JSON για το JavaScript: τιμή και διαθεσιμότητα, πάντα από τον server.
@@ -110,7 +197,9 @@ class BookingController extends Controller
         $nights = Carbon::parse($data['check_in_date'])->diffInDays(Carbon::parse($data['check_out_date']));
         $total = $nights * $room->price;
         return response()->json([
-            'available' => $room->isAvailable($data['check_in_date'], $data['check_out_date']),
+            'available' => (int) $room->active === 1
+                && $nights <= max(1, (int) config('booking.max_nights', 365))
+                && $room->isAvailable($data['check_in_date'], $data['check_out_date']),
             'nights' => $nights,
             'total_price' => number_format($total, 2, '.', ''),
             'deposit_amount' => ($data['payment_method'] ?? null) === 'deposit_transfer'

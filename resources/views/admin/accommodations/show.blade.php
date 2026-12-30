@@ -8,7 +8,7 @@
             <h1>
                 Company : {{$company->title}}
                 @can ('update_companies', App\Models\Company::class)
-                    <small><a class="btn btn-primary" href="{{route('companies.edit', $company->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
+                    <small><a class="btn btn-primary" href="{{route('admin.accommodations.edit', $company->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
                 @endcan
             </h1>
         </section>

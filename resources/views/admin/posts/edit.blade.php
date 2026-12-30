@@ -16,7 +16,7 @@
 
     <!-- Default box -->
     <div class="box">
-      <form method="post" action="{{ route('posts.update', $post->id) }}" enctype="multipart/form-data">
+      <form method="post" action="{{ route('admin.posts.update', $post->id) }}" enctype="multipart/form-data">
         @method('PATCH')
         @csrf
         <div class="box-body">

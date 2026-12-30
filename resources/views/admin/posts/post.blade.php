@@ -8,7 +8,7 @@
     <h1>
       Post : {{$post->title}}
       @can ('update_posts', App\Models\Post::class)
-        <small><a class="btn btn-primary" href="{{route('posts.edit', $post->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
+        <small><a class="btn btn-primary" href="{{route('admin.posts.edit', $post->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
       @endcan
     </h1>
   </section>

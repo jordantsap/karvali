@@ -33,7 +33,7 @@
       </div>
 
       <div class="col-xs-12">
-        {{-- <br> --}}
+        
         <div class="col-xs-4" style="margin-bottom: 10px;">
           <h3>{{__('single.opinion')}}</h3>
           <div id="buttonlink" class="col-xs-6">
@@ -85,7 +85,6 @@
       </div>
     </div>
 
-
     <div class="row"><br>
       <div class="col-xs-4">
         <a data-lightbox="event" data-title="{{$event->title}}" data-alt="{{$event->title}}"
@@ -118,7 +117,7 @@
             <h3 class="panel-title"><p class="bold">{{__('single.description')}}</p>
     						</div>
     						<div class="panel-body">
-    							{!! $event->description !!}
+    							{!! \App\Services\HtmlSanitizer::clean($event->description) !!}
     						</div>
     					</div>
     				</div>
@@ -148,7 +147,7 @@
                     <form action="{{ route('comment.store') }}" method="post" role="form">
                       {{ csrf_field() }}
                       <input type="hidden" name="commentable_id" value="{{$event->id}}">
-                      <input type="hidden" name="commentable_type" value="App\Event">
+                      <input type="hidden" name="commentable_type" value="App\Models\Event">
                       <div class="form-group">
                         <label for="email">{{ __('front.email') }}</label>
                         @if (Auth::user())

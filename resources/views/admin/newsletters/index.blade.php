@@ -7,7 +7,7 @@
       <h1>
         {{ __('panel.newsletters') }}
         @can ('create_newsletters', App\Models\Newsletter::class)
-          <small><a class="btn btn-primary" href="{{route('newsletters.create')}}">{{ __('front.new') }}</a></small>
+          <small><a class="btn btn-primary" href="{{route('admin.newsletters.create')}}">{{ __('front.new') }}</a></small>
         @endcan
       </h1>
     </section>
@@ -38,10 +38,10 @@
                     <td>{{$newsletter->email}}</td>
                     <td>{{$newsletter->created_at}}</td>
                     <td>@can ('update_newsletters', App\Models\Newsletter::class)
-                      <a class="btn btn-primary" href="{{route('newsletters.edit', $newsletter->id)}}">{{ __('panel.edit') }}</a> -
+                      <a class="btn btn-primary" href="{{route('admin.newsletters.edit', $newsletter->id)}}">{{ __('panel.edit') }}</a> -
                     @endcan
                     @can ('view_newsletters', App\Models\Newsletter::class)
-                      <a class="btn btn-primary" href="{{route('newsletters.show', $newsletter->id)}}">{{ __('panel.view') }}</a>
+                      <a class="btn btn-primary" href="{{route('admin.newsletters.show', $newsletter->id)}}">{{ __('panel.view') }}</a>
                       @endcan
                     </td>
                   </tr>

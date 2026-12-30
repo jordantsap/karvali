@@ -23,4 +23,8 @@ return [
     'register' => 'User Register',
     'adminregister' => 'Admin Register',
     'user' => 'USER',
+    'newsletter_subscribed' => 'Thank you for subscribing to our list! To unsubscribe: :url',
+    'newsletter_unsubscribe' => 'Unsubscribe from notifications',
+    'newsletter_unsubscribe_text' => 'Do you want to unsubscribe :email from our notifications?',
+    'newsletter_unsubscribed' => 'You have been unsubscribed from our notifications.',
 ];
