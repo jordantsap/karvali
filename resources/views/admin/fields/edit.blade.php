@@ -4,8 +4,8 @@
 <div class="content-wrapper">
   <section class="content-header">
     <h1>
-        {{__('Edit field')}}: <small>{{$field->title}}</small>
-      <a class="btn btn-warning" href="javascript:history.back()">Go Back</a>
+        {{__('panel.edit_field')}}: <small>{{$field->title}}</small>
+      <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
     </h1>
   </section>
 
@@ -17,13 +17,13 @@
         <div class="box-body">
           <div class="row">
               <div class="col-xs-4 form-group{{ $errors->has('companytype') ? ' has-error' : '' }}">
-                  <label for="company_type">Κατηγορία Καταστήματος</label>
+                  <label for="company_type">{{ __('panel.store_category') }}</label>
                   @if ($errors->has('company_type'))
                       <strong class="text-danger">{{ $errors->first('company_type') }}</strong>
                   @endif
                   <div class="input-group">
                       <select id="product_type_id" name="product_type_id" class="form-control" >
-                          <option value="">Επιλέξτε</option>
+                          <option value="">{{ __('front.select') }}</option>
                           @foreach ($productTypes as $category)
                               <option value="{{$category->id}}" @if( $field->productType->id == $category->id){{'selected'}}
                               @else None

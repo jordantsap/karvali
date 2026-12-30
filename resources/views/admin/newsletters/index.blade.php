@@ -5,9 +5,9 @@
     <!-- Content Header (Page header) -->
     <section class="content-header">
       <h1>
-        Newsletters
+        {{ __('panel.newsletters') }}
         @can ('create_newsletters', App\Models\Newsletter::class)
-          <small><a class="btn btn-primary" href="{{route('newsletters.create')}}">New</a></small>
+          <small><a class="btn btn-primary" href="{{route('newsletters.create')}}">{{ __('front.new') }}</a></small>
         @endcan
       </h1>
     </section>
@@ -22,11 +22,11 @@
                 <thead>
                 <tr>
                   <th>id</th>
-                  <th>Name</th>
-                  <th>E-mail</th>
-                  <th>Created At</th>
+                  <th>{{ __('front.name') }}</th>
+                  <th>{{ __('panel.e_mail_3') }}</th>
+                  <th>{{ __('panel.created_at') }}</th>
                   @can ('view_newsletters','update_newsletters', App\Models\Newsletter::class)
-                    <th>Actions</th>
+                    <th>{{ __('front.actions') }}</th>
                   @endcan
                 </tr>
                 </thead>
@@ -38,10 +38,10 @@
                     <td>{{$newsletter->email}}</td>
                     <td>{{$newsletter->created_at}}</td>
                     <td>@can ('update_newsletters', App\Models\Newsletter::class)
-                      <a class="btn btn-primary" href="{{route('newsletters.edit', $newsletter->id)}}">Edit</a> -
+                      <a class="btn btn-primary" href="{{route('newsletters.edit', $newsletter->id)}}">{{ __('panel.edit') }}</a> -
                     @endcan
                     @can ('view_newsletters', App\Models\Newsletter::class)
-                      <a class="btn btn-primary" href="{{route('newsletters.show', $newsletter->id)}}">View</a>
+                      <a class="btn btn-primary" href="{{route('newsletters.show', $newsletter->id)}}">{{ __('panel.view') }}</a>
                       @endcan
                     </td>
                   </tr>
@@ -50,11 +50,11 @@
                 <tfoot>
                   <tr>
                     <th>id</th>
-                    <th>Name</th>
-                    <th>E-Mail</th>
-                    <th>Created At</th>
+                    <th>{{ __('front.name') }}</th>
+                    <th>{{ __('panel.e_mail') }}</th>
+                    <th>{{ __('panel.created_at') }}</th>
                     @can ('view_newsletters','update_newsletters', App\Models\Newsletter::class)
-                      <th>Actions</th>
+                      <th>{{ __('front.actions') }}</th>
                     @endcan
                   </tr>
                 </tfoot>

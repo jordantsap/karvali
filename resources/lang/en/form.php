@@ -54,4 +54,10 @@ return [
     'metakeywords' => 'Meta Keyword S.E.O.',
     'managername' => 'Manager Name',
     'delivery' => 'Delivery',
+    'adults' => 'Adults',
+    'amenity' => 'Amenity',
+    'cartconfirm' => 'The product was added to the cart',
+    'group' => 'Group',
+    'kids' => 'Kids',
+    'venue' => 'Venue',
 ];

@@ -6,10 +6,10 @@
         <!-- Content Header (Page header) -->
         <section class="content-header">
             <h1>
-                Amenity : {{$amenity->title}}
+                {{ __('panel.amenity') }} {{$amenity->title}}
 {{--                @can ('update-amenities', App\Models\Amenity::class)--}}
-                    <small><a class="btn btn-primary" href="{{route('owner.amenities.edit', $amenity->id)}}">Edit</a>
-                        - <a class="btn btn-warning" href="javascript:history.back()">Go Back</a></small>
+                    <small><a class="btn btn-primary" href="{{route('owner.amenities.edit', $amenity->id)}}">{{ __('panel.edit') }}</a>
+                        - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
 {{--                @endcan--}}
             </h1>
         </section>

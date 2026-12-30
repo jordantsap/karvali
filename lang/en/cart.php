@@ -41,4 +41,7 @@ return [
     'yourorder' => '',
     'confirmemailsend' => 'We have sent your order to the email you indicated on the form',
     'gotohomepage' => 'Home',
+    'cleantitle' => 'Clear cart',
+    'noproductincart' => 'No products in the cart',
+    'totalcart' => 'Cart total',
 ];

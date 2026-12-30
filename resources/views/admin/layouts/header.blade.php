@@ -13,7 +13,7 @@
     <!-- Sidebar toggle button-->
     <a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
       <i class="fas fa-bars"></i>
-      <span class="sr-only">Toggle navigation</span>
+      <span class="sr-only">{{ __('panel.toggle_navigation') }}</span>
     </a>
 {{--      <ul class="">--}}
       <div class="navbar-brand">
@@ -44,7 +44,7 @@
             <span class="label label-success">4</span>
           </a>
           <ul class="dropdown-menu">
-            <li class="header">You have 4 messages</li>
+            <li class="header">{{ __('panel.you_have_4_messages') }}</li>
             <li>
               <!-- inner menu: contains the messages -->
               <ul class="menu">
@@ -52,22 +52,22 @@
                   <a href="#">
                     <div class="pull-left">
                       <!-- User Image -->
-                      <img src="{{asset('admin/dist/img/user2-160x160.jpg')}}" class="img-circle" alt="User Image">
+                      <img src="{{asset('admin/dist/img/user2-160x160.jpg')}}" class="img-circle" alt="{{ __('panel.user_image') }}">
                     </div>
                     <!-- Message title and timestamp -->
                     <h4>
-                      Support Team
-                      <small><i class="fa fa-clock-o"></i> 5 mins</small>
+                      {{ __('panel.support_team') }}
+                      <small><i class="fa fa-clock-o"></i> {{ __('panel.5_mins') }}</small>
                     </h4>
                     <!-- The message -->
-                    <p>Why not buy a new awesome theme?</p>
+                    <p>{{ __('panel.why_not_buy_a_new_awesome_theme') }}</p>
                   </a>
                 </li>
                 <!-- end message -->
               </ul>
               <!-- /.menu -->
             </li>
-            <li class="footer"><a href="#">See All Messages</a></li>
+            <li class="footer"><a href="#">{{ __('panel.see_all_messages') }}</a></li>
           </ul>
         </li>
         <!-- /.messages-menu -->
@@ -80,19 +80,19 @@
             <span class="label label-warning">10</span>
           </a>
           <ul class="dropdown-menu">
-            <li class="header">You have 10 notifications</li>
+            <li class="header">{{ __('panel.you_have_10_notifications') }}</li>
             <li>
               <!-- Inner Menu: contains the notifications -->
               <ul class="menu">
                 <li><!-- start notification -->
                   <a href="#">
-                    <i class="fa fa-users text-aqua"></i> 5 new members joined today
+                    <i class="fa fa-users text-aqua"></i> {{ __('panel.5_new_members_joined_today') }}
                   </a>
                 </li>
                 <!-- end notification -->
               </ul>
             </li>
-            <li class="footer"><a href="#">View all</a></li>
+            <li class="footer"><a href="#">{{ __('panel.view_all') }}</a></li>
           </ul>
         </li>
         <!-- Notifications Menu -->
@@ -105,7 +105,7 @@
             <span class="label label-danger">9</span>
           </a>
           <ul class="dropdown-menu">
-            <li class="header">You have 9 tasks</li>
+            <li class="header">{{ __('panel.you_have_9_tasks') }}</li>
             <li>
               <!-- Inner menu: contains the tasks -->
               <ul class="menu">
@@ -113,14 +113,14 @@
                   <a href="#">
                     <!-- Task title and progress text -->
                     <h3>
-                      Design some buttons
+                      {{ __('panel.design_some_buttons') }}
                       <small class="pull-right">20%</small>
                     </h3>
                     <!-- The progress bar -->
                     <div class="progress xs">
                       <!-- Change the css width attribute to simulate progress -->
                       <div class="progress-bar progress-bar-aqua" style="width: 20%" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
-                        <span class="sr-only">20% Complete</span>
+                        <span class="sr-only">{{ __('panel.20_complete') }}</span>
                       </div>
                     </div>
                   </a>
@@ -129,7 +129,7 @@
               </ul>
             </li>
             <li class="footer">
-              <a href="#">View all tasks</a>
+              <a href="#">{{ __('panel.view_all_tasks') }}</a>
             </li>
           </ul>
         </li>
@@ -147,7 +147,7 @@
              <li class="user-header">
               <img src="{{asset('images/unsplash2.jpg')}}" class="user-image" alt="">
               <p>{{Auth::user()->username}} <br>
-                <small>Member since <br>
+                <small>{{ __('panel.member_since') }} <br>
                   {{Auth::user()->created_at}}
                 </small>
               </p>
@@ -156,13 +156,13 @@
              <li class="user-body">
               <div class="row">
                 <div class="col-xs-4 text-center">
-                  <a href="#">Followers</a>
+                  <a href="#">{{ __('panel.followers') }}</a>
                 </div>
                 <div class="col-xs-4 text-center">
-                  <a href="#">Sales</a>
+                  <a href="#">{{ __('panel.sales') }}</a>
                 </div>
                 <div class="col-xs-4 text-center">
-                  <a href="#">Friends</a>
+                  <a href="#">{{ __('panel.friends') }}</a>
                 </div>
               </div>
               <!-- /.row -->
@@ -174,7 +174,7 @@
               </div>
               <div class="pull-right">
                 <a href="{{ route('logout') }}" class="btn btn-default btn-flat" onclick="event.preventDefault();
-                document.getElementById('logout-form').submit();">Logout</a>
+                document.getElementById('logout-form').submit();">{{ __('front.logout') }}</a>
               <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
                 {{ csrf_field() }}
               </form>

@@ -6,8 +6,8 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      Create Permission
-      {{-- <small>it all starts here</small> --}}
+      {{ __('panel.create_permission') }}
+      {{-- <small>{{ __('panel.it_all_starts_here') }}</small> --}}
     </h1>
   </section>
 
@@ -20,14 +20,14 @@
         @csrf
         <div class="box-body">
           <div class="form-group">
-            <label for="name">Permission Name</label>
-            <input type="text" class="form-control" name="name" id="name" placeholder="Enter Name" required>
+            <label for="name">{{ __('panel.permission_name') }}</label>
+            <input type="text" class="form-control" name="name" id="name" placeholder="{{ __('panel.enter_name') }}" required>
           </div>
         </div>
         <!-- /.box-body -->
 
         <div class="box-footer">
-          <button type="submit" class="btn btn-primary">Submit</button>
+          <button type="submit" class="btn btn-primary">{{ __('front.submit') }}</button>
         </div>
       </form>
     </div>

@@ -6,7 +6,7 @@
       @include('auth.sidebar')
         <div class="col-xs-10">
             <div class="card">
-                <div class="card-header">Dashboard</div>
+                <div class="card-header">{{ __('panel.dashboard') }}</div>
 
                 <div class="card-body">
                     @if (session('status'))

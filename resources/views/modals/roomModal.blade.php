@@ -3,8 +3,8 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Booking of a room</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <h5 class="modal-title">{{ __('front.room_booking') }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('front.close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -55,7 +55,7 @@
                             <span class="help-block">{{ trans('form.kids') }}</span>
                         </div>
                         <div class="form-group">
-                            <label for="check_in_date">Checkin date</label>
+                            <label for="check_in_date">{{ __('front.checkin_date') }}</label>
                             <input class="form-control date {{ $errors->has('check_in_date') ? 'is-invalid' : '' }}" type="date" name="check_in_date" id="check_in_date" value="{{ old('check_in_date') }}">
                             @if($errors->has('check_in_date'))
                                 <div class="invalid-feedback">
@@ -64,7 +64,7 @@
                             @endif
                         </div>
                         <div class="form-group">
-                            <label for="check_out_date">Checkout date</label>
+                            <label for="check_out_date">{{ __('front.checkout_date') }}</label>
                             <input class="form-control date {{ $errors->has('check_out_date') ? 'is-invalid' : '' }}" type="date" name="check_out_date" id="check_out_date" value="{{ old('check_out_date') }}">
                             @if($errors->has('check_out_date'))
                                 <div class="invalid-feedback">
@@ -73,7 +73,7 @@
                             @endif
                         </div>
                         <div class="form-group">
-                            <label for="recurring_until">Recurring until</label>
+                            <label for="recurring_until">{{ __('front.recurring_until') }}</label>
                             <input class="form-control date {{ $errors->has('recurring_until') ? 'is-invalid' : '' }}" type="text" name="recurring_until" id="recurring_until" value="{{ old('recurring_until') }}">
                             @if($errors->has('recurring_until'))
                                 <div class="invalid-feedback">
@@ -85,8 +85,8 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" id="submitBooking">Submit</button>
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="submitBooking">{{ __('front.submit') }}</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('front.close') }}</button>
                 </div>
             </div>
         </div>

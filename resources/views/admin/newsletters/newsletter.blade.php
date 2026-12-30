@@ -8,7 +8,7 @@
     <h1>
       Newsletter : {{$newsletter->email}}
       @can ('update_newsletters', App\Models\Newsletter::class)
-        <small><a class="btn btn-primary" href="{{route('newsletters.edit', $newsletter->id)}}">Edit</a> - <a class="btn btn-warning" href="javascript:history.back()">Go Back</a></small>
+        <small><a class="btn btn-primary" href="{{route('newsletters.edit', $newsletter->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
       @endcan
     </h1>
   </section>
@@ -20,7 +20,7 @@
     <div class="box">
       <div class="box-body">
         <div class="form-group">
-          <label for="title">User Name</label>
+          <label for="title">{{ __('panel.user_name') }}</label>
           <input type="text" class="form-control" id="title" placeholder="{{$newsletter->name}}" value="{{$newsletter->name}}" readonly>
         </div>
       </div>

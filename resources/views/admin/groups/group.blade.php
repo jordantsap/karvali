@@ -8,7 +8,7 @@
     <h1>
       Group : {{$group->title}}
       @can ('update_groups', App\Models\Group::class)
-        <small><a class="btn btn-primary" href="{{route('teams.edit', $group->id)}}">Edit</a> - <a class="btn btn-warning" href="javascript:history.back()">Go Back</a></small>
+        <small><a class="btn btn-primary" href="{{route('teams.edit', $group->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
       @endcan
     </h1>
   </section>
@@ -22,10 +22,10 @@
       <div class="row">
         <div class="col-xs-9">
           <div class="form-group">
-            <label for="title">Ονομασία Συλλόγου</label>
+            <label for="title">{{ __('panel.association_name') }}</label>
             <div class="input-group">
               <input type="text" value="{{ $group->title }}" class="form-control" name="title"
-                id="title" placeholder="Enter Name" required>
+                id="title" placeholder="{{ __('panel.enter_name') }}" required>
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-home"></span>
               </span>
@@ -34,7 +34,7 @@
         </div>
         <div class="col-xs-3">
           <div class="form-group">
-            <label for="category">Category</label>
+            <label for="category">{{ __('front.category') }}</label>
             <div class="form-control" name="category" id="category">
               {{-- @if( ! empty($group->category)){{ $group->category->name }}
                   @else Null
@@ -45,7 +45,7 @@
       </div>
 
       <div class="form-group">
-        <label for="meta_description">Meta Description</label>
+        <label for="meta_description">{{ __('panel.meta_description') }}</label>
         <div class="input-group">
           <input type="text" value="{{ $group->meta_description }}" class="form-control" name="meta_description"
             id="meta_description" placeholder="meta_description" required>
@@ -56,7 +56,7 @@
       </div>
 
       <div class="form-group">
-        <label for="meta_keywords">Meta Keywords</label>
+        <label for="meta_keywords">{{ __('panel.meta_keywords') }}</label>
         <div class="input-group">
           <input type="text" value="{{ $group->meta_keywords }}" class="form-control" name="meta_keywords"
             id="meta_keywords" placeholder="meta_keywords" required>
@@ -68,7 +68,7 @@
 
       <div class="row">
         <div class="col-xs-2 form-group">
-          <label for="active"> Active
+          <label for="active"> {{ __('panel.active') }}
             <input type="checkbox" name="active" value="1" @if ($group->active == 1)
               {{'checked'}}
             @endif>
@@ -76,10 +76,10 @@
         </div>
         <div class="col-xs-7">
           <div class="form-group">
-            <label for="manager">Όνομα Υπευθύνου</label>
+            <label for="manager">{{ __('panel.name_of_responsible_person') }}</label>
             <div class="input-group">
               <input type="text" value="{{ $group->manager }}" class="form-control" id="manager"
-                name="manager" placeholder="Για περαιτέρω διευκρινήσεις" required>
+                name="manager" placeholder="{{ __('panel.for_further_clarifications') }}" required>
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-user"></span>
               </span>
@@ -89,10 +89,10 @@
 
         <div class="col-xs-3">
           <div class="form-group">
-            <label for="telephone">Τηλέφωνο</label>
+            <label for="telephone">{{ __('panel.phone') }}</label>
             <div class="input-group">
               <input type="text" value="{{ $group->telephone }}" class="form-control" id="telephone"
-                name="telephone" placeholder="Κινητό ή Σταθερό" required>
+                name="telephone" placeholder="{{ __('panel.mobile_or_landline') }}" required>
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-earphone"></span>
               </span>
@@ -104,7 +104,7 @@
       <!--2cond row-->
 
       <div class="form-group">
-        <label for="header">header</label>
+        <label for="header">{{ __('panel.header') }}</label>
         <div class="input-group">
           <img width="100%" height="200px" src="{{ asset('images/venues/'.$group->header) }}" alt="">
         </div>
@@ -113,7 +113,7 @@
       <div class="row">
         <div class="col-xs-3">
           <div class="form-group">
-            <label for="logo">Λογότυπο</label>
+            <label for="logo">{{ __('front.logo') }}</label>
             <div class="input-group">
               <img width="100%" height="200px" src="{{ asset('images/venues/'.$group->logo) }}" alt="">
             </div>
@@ -121,7 +121,7 @@
         </div>
         <div class="col-xs-3">
           <div class="form-group">
-            <label for="image1">Εικόνα Αρχικης</label>
+            <label for="image1">{{ __('panel.homepage_image_2') }}</label>
             <div class="input-group">
               <img width="100%" height="200px" src="{{ asset('images/venues/'.$group->image1) }}" alt="">
             </div>
@@ -129,7 +129,7 @@
         </div>
         <div class="col-xs-3">
           <div class="form-group">
-            <label for="image2">Εικόνα Λίστας Συλλόγων</label>
+            <label for="image2">{{ __('panel.association_list_image') }}</label>
             <div class="input-group">
               <img width="100%" height="200px" src="{{ asset('images/venues/'.$group->image2) }}" alt="">
             </div>
@@ -137,7 +137,7 @@
         </div>
         <div class="col-xs-3">
           <div class="form-group">
-            <label for="image3">Εικόνες Σελίδας Συλλόγου</label>
+            <label for="image3">{{ __('panel.association_page_images') }}</label>
             <div class="input-group">
               <img width="100%" height="200px" src="{{ asset('images/venues/'.$group->image3) }}" alt="">
             </div>
@@ -149,10 +149,10 @@
       <div class="row">
         <div class="col-xs-6">
           <div class="form-group">
-            <label for="email">E-Mail</label>
+            <label for="email">{{ __('panel.e_mail') }}</label>
             <div class="input-group">
               <input type="text" value="{{ $group->email }}" class="form-control" id="email" name="email"
-                placeholder="E-Mail" required>
+                placeholder="{{ __('panel.e_mail') }}" required>
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-envelope"></span>
               </span>
@@ -161,10 +161,10 @@
         </div>
         <div class="col-xs-6">
           <div class="form-group">
-            <label for="website">Ιστοσελίδα</label>
+            <label for="website">{{ __('panel.website') }}</label>
             <div class="input-group">
               <input type="text" value="{{ $group->website }}" class="form-control" id="website"
-                name="website" placeholder="Website">
+                name="website" placeholder="{{ __('panel.website') }}">
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-globe"></span>
               </span>
@@ -179,7 +179,7 @@
             <label for="facebook">Facebook</label>
             <div class="input-group">
               <input type="text" value="{{ $group->facebook }}" class="form-control" name="facebook"
-                id="facebook" placeholder="Facebook url">
+                id="facebook" placeholder="{{ __('panel.facebook_url') }}">
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-thumbs-up"></span>
               </span>
@@ -191,7 +191,7 @@
             <label for="twitter">Twitter</label>
             <div class="input-group">
               <input type="text" value="{{ $group->twitter }}" class="form-control" id="twitter"
-                name="twitter" placeholder="Twitter url">
+                name="twitter" placeholder="{{ __('panel.twitter_url') }}">
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-heart"></span>
               </span>
@@ -203,7 +203,7 @@
       <div class="row">
         <div class="col-xs-12">
           <div class="form-group">
-            <label for="description">Περιγραφή</label>
+            <label for="description">{{ __('front.description') }}</label>
             <div class="input-group">
               <textarea name="description" id="description" class="form-control" rows="5" required>{{ $group->description }}</textarea>
               <span class="input-group-addon">

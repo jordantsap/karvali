@@ -80,18 +80,11 @@ class Room extends Model implements TranslatableContract
     // usage on bookingController line 38
     public function isAvailable($checkInDate, $checkOutDate): bool
     {
-        $existingBookings = $this->bookings()
-            ->where(function ($query) use ($checkInDate, $checkOutDate) {
-                $query->whereBetween('check_in_date', [$checkInDate, $checkOutDate])
-                    ->orWhereBetween('check_out_date', [$checkInDate, $checkOutDate])
-                    ->orWhere(function ($subquery) use ($checkInDate, $checkOutDate) {
-                        $subquery->where('check_in_date', '<', $checkInDate)
-                            ->where('check_out_date', '>', $checkOutDate);
-                    });
-            })
-            ->count();
-
-        return $existingBookings === 0;
+        return !$this->bookings()
+            ->whereIn('status', [\App\Enums\Status::PENDING, \App\Enums\Status::CONFIRMED])
+            ->where('check_in_date', '<', $checkOutDate)
+            ->where('check_out_date', '>', $checkInDate)
+            ->exists();
     }
     //usage on view::accommodation.show line 208
     public function getAvailableDates(): array

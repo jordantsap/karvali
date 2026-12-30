@@ -5,9 +5,9 @@
     <!-- Content Header (Page header) -->
     <section class="content-header">
       <h1>
-        Roles
+        {{ __('panel.roles') }}
         @can ('create_roles', App\Role::class)
-          <small><a class="btn btn-primary" href="{{route('roles.create')}}">Create</a></small>
+          <small><a class="btn btn-primary" href="{{route('roles.create')}}">{{ __('panel.create') }}</a></small>
         @endcan
       </h1>
 
@@ -21,9 +21,9 @@
                 <thead>
                 <tr>
                   <th>id</th>
-                  <th>Title</th>
+                  <th>{{ __('front.title') }}</th>
                   @can ('view_roles','update_roles', App\User::class)
-                    <th>Actions</th>
+                    <th>{{ __('front.actions') }}</th>
                   @endcan
                 </tr>
                 </thead>
@@ -34,10 +34,10 @@
                     <td>{{$role->name}}</td>
                     <td>
                     @can ('update_users', App\Role::class)
-                        <a class="btn btn-primary" href="{{route('roles.edit', $role->id)}}">Edit</a> -
+                        <a class="btn btn-primary" href="{{route('roles.edit', $role->id)}}">{{ __('panel.edit') }}</a> -
                       @endcan
                       @can ('view_users', App\Role::class)
-                        <a class="btn btn-primary" href="{{route('roles.show', $role->id)}}">View</a>
+                        <a class="btn btn-primary" href="{{route('roles.show', $role->id)}}">{{ __('panel.view') }}</a>
                       @endcan
                     </td>
                   </tr>
@@ -46,8 +46,8 @@
                 <tfoot>
                   <tr>
                     <th>#</th>
-                    <th>Title</th>
-                    <th>Actions</th>
+                    <th>{{ __('front.title') }}</th>
+                    <th>{{ __('front.actions') }}</th>
                   </tr>
                 </tfoot>
               </table>

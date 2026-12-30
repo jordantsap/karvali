@@ -6,8 +6,8 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      Create New Album
-      {{-- <small>it all starts here</small> --}}
+      {{ __('panel.create_new_album') }}
+      {{-- <small>{{ __('panel.it_all_starts_here') }}</small> --}}
     </h1>
   </section>
 
@@ -31,7 +31,7 @@
           </div>
 
           <div class="form-group{{ $errors->has('meta_description') ? ' has-error' : '' }}">
-              <label for="meta_description" class="control-label">{{ __('Meta Description') }}</label>
+              <label for="meta_description" class="control-label">{{ __('panel.meta_description') }}</label>
                   <input id="meta_description" type="text" class="form-control" name="meta_description" value="{{ old('meta_description') }}" required>
 
                   @if ($errors->has('meta_description'))
@@ -42,7 +42,7 @@
           </div>
 
           <div class="form-group{{ $errors->has('meta_keywords') ? ' has-error' : '' }}">
-              <label for="meta_keywords" class="control-label">{{ __('Meta Keywords') }}</label>
+              <label for="meta_keywords" class="control-label">{{ __('panel.meta_keywords') }}</label>
                   <input id="meta_keywords" type="text" class="form-control" name="meta_keywords" value="{{ old('meta_keywords') }}" required>
 
                   @if ($errors->has('meta_keywords'))
@@ -54,7 +54,7 @@
 
           <div class="row">
             <div class="col-xs-5 form-group{{ $errors->has('cover_image') ? ' has-error' : '' }}">
-              <label for="photos">Εικόνα</label>
+              <label for="photos">{{ __('panel.image') }}</label>
               @if ($errors->has('cover_image'))
                 <strong class="text-danger">{{ $errors->first('cover_image') }}</strong>
               @endif
@@ -67,7 +67,7 @@
             </div>
 
             <div class="col-xs-7 form-group{{ $errors->has('alt') ? ' has-error' : '' }}">
-                <label for="alt" class="control-label">{{ __('Εναλλακτικό κείμενο φωτογραφίας') }}</label>
+                <label for="alt" class="control-label">{{ __('panel.alternative_photo_text') }}</label>
                     <input id="alt" type="text" class="form-control" name="alt" value="{{ old('alt') }}" required>
 
                     @if ($errors->has('alt'))
@@ -79,11 +79,11 @@
           </div>
 
           <div class="form-group">
-            <label for="description">Description</label>
-            <textarea class="textarea" name="description" placeholder="Place some text here" style="width: 100%; height:150px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;" required>{{old('description')}}</textarea>
+            <label for="description">{{ __('front.description') }}</label>
+            <textarea class="textarea" name="description" placeholder="{{ __('panel.place_some_text_here') }}" style="width: 100%; height:150px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;" required>{{old('description')}}</textarea>
           </div>
         <div class="form-group">
-          <button type="submit" class="btn btn-primary">Submit</button>
+          <button type="submit" class="btn btn-primary">{{ __('front.submit') }}</button>
         </div>
       </div>
         <!-- /.box-body -->

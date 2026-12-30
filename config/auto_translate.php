@@ -1,0 +1,16 @@
+<?php
+return [
+    'enabled' => env('AUTO_TRANSLATE', true),
+    // MyMemory: δωρεάν, χωρίς κλειδί. Email προαιρετικό για μεγαλύτερο όριο.
+    'email' => env('AUTO_TRANSLATE_EMAIL'),
+    'models' => [
+        App\Models\Venue::class, App\Models\Event::class, App\Models\Company::class,
+        App\Models\Product::class, App\Models\Accommodation::class, App\Models\Room::class,
+        App\Models\Group::class, App\Models\Post::class,
+        App\Models\AccommodationType::class, App\Models\RoomType::class,
+        App\Models\CompanyType::class, App\Models\ProductType::class,
+        App\Models\GroupType::class, App\Models\PostType::class,
+        App\Models\Amenity::class, App\Models\Attribute::class,
+        App\Models\Plan::class,
+    ],
+];

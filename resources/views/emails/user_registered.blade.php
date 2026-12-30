@@ -3,17 +3,17 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>New User Registered</title>
+    <title>{{ __('front.new_user_registered') }}</title>
 </head>
 <body>
-<h1>Hello Admin,</h1>
-<p>A new user has registered on our website:</p>
-<p>Name: {{ $user->fullname }}</p>
-<p>Name: {{ $user->username }}</p>
-<p>Email: {{ $user->email }}</p>
-<p>Role: {{ $user->getRoleNames() }}</p>
+<h1>{{ __('front.hello_admin') }}</h1>
+<p>{{ __('front.new_user_text') }}</p>
+<p>{{ __('front.name') }}: {{ $user->fullname }}</p>
+<p>{{ __('front.name') }}: {{ $user->username }}</p>
+<p>{{ __('front.email') }}: {{ $user->email }}</p>
+<p>{{ __('front.role') }}: {{ $user->getRoleNames() }}</p>
 
 
-<p>Thank you!</p>
+<p>{{ __('front.thank_you') }}</p>
 </body>
 </html>

@@ -134,17 +134,17 @@
                   </li>
                   <li class="list-group-item"><img src="{{ asset('images/hotels/'.$hotel->logo) }}" width="100%" height="100px" alt="{{$hotel->title}}" title"{{$hotel->title}}"></li>
                   {{-- <li class="list-group-item bold">Κατηγορία: <a href="{{ route('products-category', $hotel->producttype->id)}}">{{ $hotel->producttype->name }}</a></li> --}}
-                  <li class="list-group-item"><h3>Τιμή: {{ $hotel->price }}</h3></li>
+                  <li class="list-group-item"><h3>{{ __('front.price') }}: {{ $hotel->price }}</h3></li>
           <li class="list-group-item">
             <h3>{{ $hotel->description }}</h3>
           </li>
           <li class="list-group-item">
-            <a href="{{route('product', $hotel->slug) }}" class="btn btn-default btn-block">Show</a>
+            <a href="{{route('product', $hotel->slug) }}" class="btn btn-default btn-block">{{ __('front.show') }}</a>
           </li>
           </ul>
         </div>
         @endforeach @else
-        <p class="text-center">No published products</p>
+        <p class="text-center">{{ __('front.no_published_products') }}</p>
         @endif
 
       </div>
@@ -176,7 +176,7 @@
             <input type="hidden" name="commentable_id" value="{{$hotel->id}}">
             <input type="hidden" name="commentable_type" value="App\Company">
             <div class="form-group">
-              <label for="email">Email</label>
+              <label for="email">{{ __('front.email') }}</label>
               @if (Auth::user())
               <input type="email" class="form-control" id="email" name="email" value="{{auth()->user()->email }}"
                 required readonly> @elseif (Auth::guard('customer')->user())

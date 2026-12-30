@@ -20,7 +20,7 @@
 {{--                    <div class="row nav navbar-nav collapse navbar-collapse" id="companytype-collapse">--}}
 {{--                        <form class="form-inline" action="" method="get">--}}
 {{--                            <div class="form-group">--}}
-{{--                                <select class="col-sm-2 form-control" aria-label="Default select example">--}}
+{{--                                <select class="col-sm-2 form-control" aria-label="{{ __('front.select_example') }}">--}}
 {{--                                    <option selected>Accommodation Types</option>--}}
 {{--                                    @foreach($accommodationTypes as $accommodationType)--}}
 {{--                                        <option value="{{$accommodationType->id}}">{{$accommodationType->title}}</option>--}}
@@ -29,21 +29,21 @@
 {{--                            </div>--}}
 {{--                            <div class="form-group">--}}
 {{--                                <label for="exampleInputEmail1">Chechin</label>--}}
-{{--                                <input type="date" class="form-control" id="checkindate" placeholder="checkindate">--}}
+{{--                                <input type="date" class="form-control" id="checkindate" placeholder="{{ __('front.checkindate_ph') }}">--}}
 {{--                            </div>--}}
 {{--                            <div class="form-group">--}}
 {{--                                <label for="exampleInputEmail1">Chechout</label>--}}
-{{--                                <input type="date" class="form-control" id="checkoutdate" placeholder="checkoutdate">--}}
+{{--                                <input type="date" class="form-control" id="checkoutdate" placeholder="{{ __('front.checkoutdate_ph') }}">--}}
 {{--                            </div>--}}
 {{--                            <div class="form-group">--}}
 {{--                                <label for="exampleInputEmail1">Adults</label>--}}
-{{--                                <input type="number" class="form-control" id="adults" placeholder="adults">--}}
+{{--                                <input type="number" class="form-control" id="adults" placeholder="{{ __('front.adults') }}">--}}
 {{--                            </div>--}}
 {{--                            <div class="form-group">--}}
 {{--                                <label for="exampleInputEmail1">Children</label>--}}
-{{--                                <input type="number" class="form-control" id="children" placeholder="children">--}}
+{{--                                <input type="number" class="form-control" id="children" placeholder="{{ __('front.children') }}">--}}
 {{--                            </div>--}}
-{{--                                <button type="submit" class="btn btn-default">Submit</button>--}}
+{{--                                <button type="submit" class="btn btn-default">{{ __('front.submit') }}</button>--}}
 {{--                        </form>--}}
 {{--                    </div>--}}
                     <div class="row">
@@ -82,7 +82,7 @@
                                         <a href="{{ route('front.accommodation.show', $accommodation->slug) }}">{{ Str::limit($accommodation->title, 20) }}</a>
                                     </h2>
                                     <div class="">
-                                        {{__('Rooms: ') .$accommodation->rooms->count()}}
+                                        {{__('front.rooms_label') .$accommodation->rooms->count()}}
                                     </div>
                                     <div class="row" id="likecomment">
                                         <div class="col-xs-6 text-center">

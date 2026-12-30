@@ -7,7 +7,7 @@
       <h1>
         Groups
         @can ('create-groups', App\Models\Group::class)
-          <small><a class="btn btn-primary" href="{{route('owner.groups.create')}}">New Group</a></small>
+          <small><a class="btn btn-primary" href="{{route('owner.groups.create')}}">{{ __('panel.new_group') }}</a></small>
         @endcan
       </h1>
     </section>
@@ -22,13 +22,13 @@
                 <thead>
                 <tr>
                   <th>id</th>
-                  <th>Active</th>
-                  <th>Category</th>
-                  <th>Title</th>
-                  <th>Logo</th>
-                  <th>Description</th>
+                  <th>{{ __('panel.active') }}</th>
+                  <th>{{ __('front.category') }}</th>
+                  <th>{{ __('front.title') }}</th>
+                  <th>{{ __('front.logo') }}</th>
+                  <th>{{ __('front.description') }}</th>
                   @can ('view_groups','update_groups', App\Group::class)
-                    <th>Actions</th>
+                    <th>{{ __('front.actions') }}</th>
                   @endcan
                 </tr>
                 </thead>
@@ -47,10 +47,10 @@
                     <td>{{Str::limit($group->description, 20)}}</td>
                     <td>
                     @can ('update_groups', App\Group::class)
-                        <a class="btn btn-primary" href="{{route('teams.edit', $group->id)}}">Edit</a> -
+                        <a class="btn btn-primary" href="{{route('teams.edit', $group->id)}}">{{ __('panel.edit') }}</a> -
                       @endcan
                       @can ('view_groups', App\Group::class)
-                        <a class="btn btn-primary" href="{{route('teams.show', $group->id)}}">View</a>
+                        <a class="btn btn-primary" href="{{route('teams.show', $group->id)}}">{{ __('panel.view') }}</a>
                       @endcan
                         @can ('delete_groups', App\Models\Group::class)
                             <form action="{{ route('teams.destroy', $group->id) }}"
@@ -58,7 +58,7 @@
                                 {{ csrf_field() }}
                                 {{ method_field('DELETE') }}
                                 <br>
-                                <button type="submit" class="btn btn-primary">Delete</button>
+                                <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
                             </form>
                         @endcan
                     </td>
@@ -68,12 +68,12 @@
                 <tfoot>
                   <tr>
                     <th>id</th>
-                    <th>Active</th>
-                    <th>Title</th>
-                    <th>Image</th>
-                    <th>Description</th>
+                    <th>{{ __('panel.active') }}</th>
+                    <th>{{ __('front.title') }}</th>
+                    <th>{{ __('panel.image') }}</th>
+                    <th>{{ __('front.description') }}</th>
                     @can ('view_groups','update_groups', App\Group::class)
-                      <th>Actions</th>
+                      <th>{{ __('front.actions') }}</th>
                     @endcan
                   </tr>
                 </tfoot>

@@ -6,7 +6,7 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      Edit User {{$user->username}}
+      {{ __('panel.edit_user') }} {{$user->username}}
     </h1>
   </section>
 
@@ -20,31 +20,31 @@
         @method('PUT')
         <div class="box-body">
           <div class="form-group">
-            <label for="username">UserName</label>
-            <input type="text" name="username" value="{{$user->username}}" class="form-control" id="username" placeholder="Enter UserName">
+            <label for="username">{{ __('panel.username') }}</label>
+            <input type="text" name="username" value="{{$user->username}}" class="form-control" id="username" placeholder="{{ __('panel.enter_username') }}">
           </div>
           <div class="form-group">
-            <label for="fullname">FullName</label>
-            <input type="text" name="fullname" value="{{$user->fullname}}" class="form-control" id="fullname" placeholder="FullName">
-          </div>
-
-          <div class="form-group">
-            <label for="email">E-Mail</label>
-            <input type="email" name="email" class="form-control" value="{{$user->email}}" id="email" placeholder="Email">
+            <label for="fullname">{{ __('panel.full_name') }}</label>
+            <input type="text" name="fullname" value="{{$user->fullname}}" class="form-control" id="fullname" placeholder="{{ __('panel.full_name') }}">
           </div>
 
           <div class="form-group">
-            <label for="tel">Τηλέφωνο</label>
-            <input type="text" name="tel" value="{{$user->tel}}" class="form-control" id="tel" placeholder="Enter UserName">
+            <label for="email">{{ __('panel.e_mail') }}</label>
+            <input type="email" name="email" class="form-control" value="{{$user->email}}" id="email" placeholder="{{ __('front.email') }}">
           </div>
 
           <div class="form-group">
-            <label for="mobile">Κινητό τηλ</label>
-            <input type="text" name="mobile" value="{{$user->mobile}}" class="form-control" id="mobile" placeholder="Enter Mobile">
+            <label for="tel">{{ __('panel.phone') }}</label>
+            <input type="text" name="tel" value="{{$user->tel}}" class="form-control" id="tel" placeholder="{{ __('panel.enter_username') }}">
           </div>
 
           <div class="form-group">
-            <label for="roles">User Roles</label>
+            <label for="mobile">{{ __('panel.mobile_phone') }}</label>
+            <input type="text" name="mobile" value="{{$user->mobile}}" class="form-control" id="mobile" placeholder="{{ __('panel.enter_mobile') }}">
+          </div>
+
+          <div class="form-group">
+            <label for="roles">{{ __('panel.user_roles') }}</label>
             @foreach ($roles->chunk(4) as $chunk)
               <div class="row">
                   @foreach ($chunk as $role)
@@ -64,8 +64,8 @@
         <!-- /.box-body -->
 
         <div class="box-footer">
-          <button type="submit" class="btn btn-primary">Submit</button>
-          <a href='{{ route('users.index') }}' class="btn btn-warning">Back</a>
+          <button type="submit" class="btn btn-primary">{{ __('front.submit') }}</button>
+          <a href='{{ route('users.index') }}' class="btn btn-warning">{{ __('panel.back') }}</a>
         </div>
       </form>
     </div>

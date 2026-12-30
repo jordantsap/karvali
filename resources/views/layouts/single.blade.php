@@ -11,7 +11,7 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title') Karvali Community - City Guide for visitors and travelers</title>
+    <title>@yield('title') {{ __('front.site_tagline') }}</title>
 
 <!-- Global site tag (gtag.js) - Google Analytics -->
 {{-- <script async src="https://www.googletagmanager.com/gtag/js?id=UA-129494448-1"></script>

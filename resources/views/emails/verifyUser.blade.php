@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Welcome Email</title>
+<title>{{ __('front.welcome_email') }}</title>
 </head>
 <body>
-<h2>Welcome to the site {{$user['name']}}</h2>
+<h2>{{ __('front.welcome_site') }} {{$user['name']}}</h2>
 <br/>
-Your registered email is {{$user['email']}} , Please click on the below link to verify your email account
+{{ __('front.verify_text') }} {{$user['email']}}
 <br/>
-<a href="{{url('verify', $user->verifyUser->token)}}">Verify Email</a>
+<a href="{{url('verify', $user->verifyUser->token)}}">{{ __('front.verify_email') }}</a>
 </body>
 </html>

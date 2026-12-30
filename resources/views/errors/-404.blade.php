@@ -5,7 +5,7 @@
     <div class="row justify-content-center">
       {{-- @include('auth.sidebar') --}}
         <div class="center-block">
-          error 404 page go <a id="btn" href="/">Home</a> or <a href="javascript:history.back()">Go Back</a>
+          {{ __('front.error_404_text') }} <a id="btn" href="/">{{ __('front.home') }}</a> {{ __('front.or') }} <a href="javascript:history.back()">{{ __('front.go_back') }}</a>
         </div>
     </div>
 </div>

@@ -17,7 +17,7 @@
         </div>
         <div class="row col-xs-12 col-sm-4 text-center">
           <div class="col-xs-12"><h2>{{__('single.category')}} @if( ! empty($post->category)){{ $post->category->name }}
-          @else Uncategorised
+          @else {{ __('front.uncategorised') }}
           @endif</h2></div>
           <div id="social-links">
             <h2 class="col-xs-12">{{__('page.shareit')}}: </h2>

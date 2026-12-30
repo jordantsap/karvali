@@ -8,7 +8,7 @@
     <h1>
       Post : {{$post->title}}
       @can ('update_posts', App\Models\Post::class)
-        <small><a class="btn btn-primary" href="{{route('posts.edit', $post->id)}}">Edit</a> - <a class="btn btn-warning" href="javascript:history.back()">Go Back</a></small>
+        <small><a class="btn btn-primary" href="{{route('posts.edit', $post->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
       @endcan
     </h1>
   </section>
@@ -20,27 +20,27 @@
     <div class="box">
         <div class="box-body">
           <div class="form-group">
-            <label for="title">Title</label>
-            <input type="text" value="{{$post->title}}" class="form-control" id="title" placeholder="Enter Title" disabled>
+            <label for="title">{{ __('front.title') }}</label>
+            <input type="text" value="{{$post->title}}" class="form-control" id="title" placeholder="{{ __('panel.enter_title') }}" disabled>
           </div>
           <div class="form-group">
-            <label for="title">Meta Description</label>
+            <label for="title">{{ __('panel.meta_description') }}</label>
             <input type="text" value="{{$post->meta_description}}" class="form-control" id="meta_description" disabled>
           </div>
           <div class="form-group">
-            <label for="title">Meta Keywords</label>
+            <label for="title">{{ __('panel.meta_keywords') }}</label>
             <input type="text" value="{{$post->meta_keywords}}" class="form-control" id="meta_keywords" disabled>
           </div>
           <div class="checkbox">
             <label>
               <input type="checkbox" name="active" value="{{$post->active?1 == 'checked':''}}" @if ($post->active == 1)
                 {{'checked'}}
-              @endif> Active
+              @endif> {{ __('panel.active') }}
             </label>
           </div>
           <div class="row">
             <div class="form-group col-xs-6">
-              <label for="category">Category</label>
+              <label for="category">{{ __('front.category') }}</label>
               <div class="form-control" name="category" id="category" disabled>
                 @if( ! empty($post->category)){{ $post->category->name }}
                     @else Null
@@ -48,15 +48,15 @@
               </div>
             </div>
             <div class="form-group col-xs-6">
-              <label for="image">Image</label>
+              <label for="image">{{ __('panel.image') }}</label>
               <br>
               <img width="150" height="150" src="{{asset('images/posts/'.$post->image)}}" alt="{{$post->title}}">
             </div>
           </div>
 
           <div class="form-group">
-            <label for="description">Description</label>
-            <textarea id="editor" class="textarea" name="description" placeholder="Place some text here" style="width: 100%; height:150px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;" disabled>{{$post->description}}</textarea>
+            <label for="description">{{ __('front.description') }}</label>
+            <textarea id="editor" class="textarea" name="description" placeholder="{{ __('panel.place_some_text_here') }}" style="width: 100%; height:150px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;" disabled>{{$post->description}}</textarea>
           </div>
         </div>
         <!-- /.box-body -->

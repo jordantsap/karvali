@@ -28,16 +28,16 @@
     <div class="container">
       <div class="">
         <div id="followus" class="col-xs-6" style="padding-top: 6px;padding-right: 6px;">
-            <a href="https://www.facebook.com/NeaKarvaliGuide/" title="Follow us on Facebook" target="_blank"><i class="fab fa-2x fa-facebook-square"></i></a> |
-            <a href="https://twitter.com/nea_karvali_gr" title="Follow us on Twitter" target="_blank"><i class="fab fa-2x fa-twitter"></i></a>
-            <a href="https://www.linkedin.com/in/neakarvalicityguide/" title="Follow us on Linkedin" target="_blank"><i class="fab fa-2x fa-linkedin"></i></a> |
-            <a href="https://www.instagram.com/nea_karvali_gr/" title="Follow us on Instagram" target="_blank"><i class="fab fa-2x fa-instagram"></i></a> |
+            <a href="https://www.facebook.com/NeaKarvaliGuide/" title="{{ __('front.follow_facebook') }}" target="_blank"><i class="fab fa-2x fa-facebook-square"></i></a> |
+            <a href="https://twitter.com/nea_karvali_gr" title="{{ __('front.follow_twitter') }}" target="_blank"><i class="fab fa-2x fa-twitter"></i></a>
+            <a href="https://www.linkedin.com/in/neakarvalicityguide/" title="{{ __('front.follow_linkedin') }}" target="_blank"><i class="fab fa-2x fa-linkedin"></i></a> |
+            <a href="https://www.instagram.com/nea_karvali_gr/" title="{{ __('front.follow_instagram') }}" target="_blank"><i class="fab fa-2x fa-instagram"></i></a> |
         </div>
         {{-- <div class="col-xs-2" style="padding-top:6px;padding-left:5px;">
-          <a class="" title="help" id="click" onclick="show('top')" name="click"> <i class="fas fa-2x fa-question-circle"></i></a>
+          <a class="" title="{{ __('front.help') }}" id="click" onclick="show('top')" name="click"> <i class="fas fa-2x fa-question-circle"></i></a>
         </div> --}}
         {{-- <div class="col-xs-1" style="padding-top:6px;">
-          <a class="" title="New" data-toggle="modal" data-target="#newmodal" title="new"><i class="fas fa-2x fa-plus-circle"></i></a>
+          <a class="" title="{{ __('front.new') }}" data-toggle="modal" data-target="#newmodal" title="{{ __('front.new') }}"><i class="fas fa-2x fa-plus-circle"></i></a>
         </div> --}}
         <div class="col-xs-4" style="padding-top: 6px;">
           <div class="dropdown">

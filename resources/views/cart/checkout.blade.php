@@ -20,7 +20,7 @@
           <h2>{{__('cart.orderdetails')}}</h2>
 
           <div class="form-group{{ $errors->has('email') ? ' has-error' : '' }}">
-            <label for="email">Email</label>
+            <label for="email">{{ __('front.email') }}</label>
             @if (Auth::guard('customer')->user())
             <input type="email" class="form-control" id="email" name="email" value="{{ auth('customer')->user()->email }}"  required readonly>
             @else
@@ -127,7 +127,7 @@
           @foreach (Cart::content() as $item)
           <div class="col-xs-12">
             <div class="col-xs-6">
-              <img src="{{ asset($item->model->logo) }}" class="img-responsive" alt="item">
+              <img src="{{ asset($item->model->logo) }}" class="img-responsive" alt="{{ __('front.item_alt') }}">
               <div class=""><br>
                 <b>{{__('cart.productdescription')}}:</b></br>{{ Str::limit($item->model->description, 100) }}</div>
             </div>
@@ -170,7 +170,7 @@
               <form action="{{ route('cart.destroy', $item->rowId)}}" method="post">
                 {{ csrf_field() }}
                 {{ method_field('DELETE') }}
-                <button type="submit" onclick="this.disabled=true;this.value='Sending, please wait...';this.form.submit();" class="btn btn-danger btn-block" value="Remove">{{__('cart.remove')}}</button>
+                <button type="submit" onclick="this.disabled=true;this.value='Sending, please wait...';this.form.submit();" class="btn btn-danger btn-block" value="{{ __('front.remove') }}">{{__('cart.remove')}}</button>
               </form>
             </div>
           </div>

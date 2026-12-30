@@ -42,7 +42,7 @@
               </a>
       </div>
       @endforeach @else
-      <p class="text-center">No published photos</p>
+      <p class="text-center">{{ __('front.no_published_photos') }}</p>
       @endif
 
     </div>

@@ -6,8 +6,8 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      New Club
-      {{-- <small>it all starts here</small> --}}
+      {{ __('panel.new_club') }}
+      {{-- <small>{{ __('panel.it_all_starts_here') }}</small> --}}
     </h1>
   </section>
 
@@ -21,8 +21,7 @@
           <div class="box-body">
 
               <div class="col-xs-2 form-group">
-                  <label for="active">Publish
-                      &nbsp<input type="checkbox" name="active" value="1" class="minimal">
+                  <label for="active">{{ __('panel.publish_nbsp') }}<input type="checkbox" name="active" value="1" class="minimal">
                   </label>
               </div>
 
@@ -34,7 +33,7 @@
                       @endif
                       <div class="input-group">
                           <select name="group_type" id="group_type" class="form-control" >
-                              <option value="">Επιλέξτε Τύπο</option>
+                              <option value="">{{ __('panel.select_type') }}</option>
                               @foreach ($grouptypes as $grouptype)
                                   <option value="{{ $grouptype->id }}">{{ $grouptype->title }}</option>
                               @endforeach
@@ -47,12 +46,12 @@
               </div>
               <div class="col-xs-3">
                   <div class="form-group{{ $errors->has('telephone') ? ' has-error' : '' }}">
-                      <label for="telephone">Τηλέφωνο</label>
+                      <label for="telephone">{{ __('panel.phone') }}</label>
                       @if ($errors->has('telephone'))
                           <strong class="text-danger">{{ $errors->first('telephone') }}</strong>
                       @endif
                       <div class="input-group">
-                          <input type="text" class="form-control" id="telephone" name="telephone" placeholder="Κινητό ή Σταθερό" >
+                          <input type="text" class="form-control" id="telephone" name="telephone" placeholder="{{ __('panel.mobile_or_landline') }}" >
                           <span class="input-group-addon">
                       <span class="glyphicon glyphicon-earphone"></span>
                     </span>
@@ -63,12 +62,12 @@
               <div class="row">
                   <div class="col-xs-6">
                       <div class="form-group{{ $errors->has('website') ? ' has-error' : '' }}">
-                          <label for="website">Ιστοσελίδα</label>
+                          <label for="website">{{ __('panel.website') }}</label>
                           @if ($errors->has('website'))
                               <strong class="text-danger">{{ $errors->first('website') }}</strong>
                           @endif
                           <div class="input-group">
-                              <input type="text" class="form-control" id="website" name="website" placeholder="Website">
+                              <input type="text" class="form-control" id="website" name="website" placeholder="{{ __('panel.website') }}">
                               <span class="input-group-addon">
                         <span class="glyphicon glyphicon-globe"></span>
                       </span>
@@ -77,12 +76,12 @@
                   </div>
                   <div class="col-xs-6">
                       <div class="form-group{{ $errors->has('email') ? ' has-error' : '' }}">
-                          <label for="email">E-Mail</label>
+                          <label for="email">{{ __('panel.e_mail') }}</label>
                           @if ($errors->has('email'))
                               <strong class="text-danger">{{ $errors->first('email') }}</strong>
                           @endif
                           <div class="input-group">
-                              <input type="text" class="form-control" id="email" name="email" placeholder="E-Mail" >
+                              <input type="text" class="form-control" id="email" name="email" placeholder="{{ __('panel.e_mail') }}" >
                               <span class="input-group-addon">
                         <span class="glyphicon glyphicon-envelope"></span>
                       </span>
@@ -100,7 +99,7 @@
                           @endif
                           <div class="input-group">
                               <input type="text" class="form-control" name="facebook" id="facebook" value=""
-                                     placeholder="Facebook url">
+                                     placeholder="{{ __('panel.facebook_url') }}">
                               <span class="input-group-addon">
                         <span class="glyphicon glyphicon-thumbs-up"></span>
                       </span>
@@ -114,7 +113,7 @@
                               <strong class="text-danger">{{ $errors->first('twitter') }}</strong>
                           @endif
                           <div class="input-group">
-                              <input type="text" class="form-control" id="twitter" name="twitter" placeholder="Twitter url">
+                              <input type="text" class="form-control" id="twitter" name="twitter" placeholder="{{ __('panel.twitter_url') }}">
                               <span class="input-group-addon">
                         <span class="glyphicon glyphicon-heart"></span>
                       </span>
@@ -133,7 +132,7 @@
                                   <strong class="text-danger">{{ $errors->first('title') }}</strong>
                               @endif
                               <div class="input-group">
-                                  <input type="text" value="{{old('title')}}" class="form-control" name="{{$locale}}[title]" id="title" placeholder="Enter Name" >
+                                  <input type="text" value="{{old('title')}}" class="form-control" name="{{$locale}}[title]" id="title" placeholder="{{ __('panel.enter_name') }}" >
                                   <span class="input-group-addon">
                       <span class="glyphicon glyphicon-home"></span>
                     </span>
@@ -147,7 +146,7 @@
                                   <strong class="text-danger">{{ $errors->first('manager') }}</strong>
                               @endif
                               <div class="input-group">
-                                  <input type="text" class="form-control" id="manager" name="{{$locale}}[manager]" placeholder="Για περαιτέρω διευκρινήσεις" >
+                                  <input type="text" class="form-control" id="manager" name="{{$locale}}[manager]" placeholder="{{ __('panel.for_further_clarifications') }}" >
                                   <span class="input-group-addon">
                       <span class="glyphicon glyphicon-user"></span>
                     </span>
@@ -158,7 +157,7 @@
                   </div>
 
                   <div class="col-xs-6 form-group{{ $errors->has('meta_description') ? ' has-error' : '' }}">
-                      <label for="meta_description">Meta Description</label>
+                      <label for="meta_description">{{ __('panel.meta_description') }}</label>
                       @if ($errors->has('meta_description'))
                           <strong class="text-danger">{{ $errors->first('meta_description') }}</strong>
                       @endif
@@ -171,7 +170,7 @@
                   </div>
 
                   <div class="col-xs-6 form-group{{ $errors->has('meta_keywords') ? ' has-error' : '' }}">
-                      <label for="meta_keywords">Meta Keywords</label>
+                      <label for="meta_keywords">{{ __('panel.meta_keywords') }}</label>
                       @if ($errors->has('meta_keywords'))
                           <strong class="text-danger">{{ $errors->first('meta_keywords') }}</strong>
                       @endif
@@ -184,7 +183,7 @@
                   </div>
 
                   <div class="form-group{{ $errors->has('description') ? ' has-error' : '' }}">
-                      <label for="description">Περιγραφή</label>
+                      <label for="description">{{ __('front.description') }}</label>
                       @if ($errors->has('description'))
                           <strong class="text-danger">{{ $errors->first('description') }}</strong>
                       @endif
@@ -198,62 +197,62 @@
 
               @endforeach
               <div class="form-group{{ $errors->has('header') ? ' has-error' : '' }}">
-                  <label for="header">header</label>
+                  <label for="header">{{ __('panel.header') }}</label>
                   @if ($errors->has('header'))
                       <strong class="text-danger">{{ $errors->first('header') }}</strong>
                   @endif
                   <div class="input-group">
                       <input type="file" name="header">
-                      <p class="help-block">Επιτρέπονται όλα τα είδη εικόνων.</p>
+                      <p class="help-block">{{ __('panel.all_image_types_are_allowed') }}</p>
                   </div>
               </div>
 
               <div class="row">
                   <div class="col-xs-3">
                       <div class="form-group{{ $errors->has('logo') ? ' has-error' : '' }}">
-                          <label for="logo">Λογότυπο</label>
+                          <label for="logo">{{ __('front.logo') }}</label>
                           @if ($errors->has('logo'))
                               <strong class="text-danger">{{ $errors->first('logo') }}</strong>
                           @endif
                           <div class="input-group">
                               <input type="file" name="logo">
-                              <p class="help-block">Επιτρέπονται όλα τα είδη εικόνων.</p>
+                              <p class="help-block">{{ __('panel.all_image_types_are_allowed') }}</p>
                           </div>
                       </div>
                   </div>
                   <div class="col-xs-3">
                       <div class="form-group{{ $errors->has('image1') ? ' has-error' : '' }}">
-                          <label for="image1">Εικονα Αρχικης</label>
+                          <label for="image1">{{ __('panel.homepage_image_2') }}</label>
                           @if ($errors->has('image1'))
                               <strong class="text-danger">{{ $errors->first('image1') }}</strong>
                           @endif
                           <div class="input-group">
                               <input type="file" name="image1">
-                              <p class="help-block">Επιτρέπονται όλα τα είδη εικόνων.</p>
+                              <p class="help-block">{{ __('panel.all_image_types_are_allowed') }}</p>
                           </div>
                       </div>
                   </div>
                   <div class="col-xs-3">
                       <div class="form-group{{ $errors->has('image2') ? ' has-error' : '' }}">
-                          <label for="image2">Εικόνα Λίστας Συλλόγων</label>
+                          <label for="image2">{{ __('panel.association_list_image') }}</label>
                           @if ($errors->has('image2'))
                               <strong class="text-danger">{{ $errors->first('image2') }}</strong>
                           @endif
                           <div class="input-group">
                               <input type="file" name="image2">
-                              <p class="help-block">Επιτρέπονται όλα τα είδη εικόνων.</p>
+                              <p class="help-block">{{ __('panel.all_image_types_are_allowed') }}</p>
                           </div>
                       </div>
                   </div>
                   <div class="col-xs-3">
                       <div class="form-group{{ $errors->has('image3') ? ' has-error' : '' }}">
-                          <label for="image3">Εικόνες Σελίδας Συλλόγου</label>
+                          <label for="image3">{{ __('panel.association_page_images') }}</label>
                           @if ($errors->has('image3'))
                               <strong class="text-danger">{{ $errors->first('image3') }}</strong>
                           @endif
                           <div class="input-group">
                               <input type="file" name="image3">
-                              <p class="help-block">Επιτρέπονται όλα τα είδη εικόνων.</p>
+                              <p class="help-block">{{ __('panel.all_image_types_are_allowed') }}</p>
                           </div>
                       </div>
                   </div>
@@ -261,7 +260,7 @@
 
     </div>
 
-          <input type="submit" name="submit" id="submit" value="Submit" class="btn btn-info btn-block">
+          <input type="submit" name="submit" id="submit" value="{{ __('front.submit') }}" class="btn btn-info btn-block">
       </form>
   </div>
     <!-- /.box -->

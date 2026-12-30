@@ -1,34 +1,34 @@
 @component('mail::message')
-# Λάβαμε την παραγγελία σας, ευχαριστούμε!
+# {{ __('front.order_received') }}
 
-**Κωδικός παραγγελίας:** {{ $order->id }}
+**{{ __('front.order_code') }}** {{ $order->id }}
 
-**Μέιλ παραγγελίας:** {{ $order->billing_email }}
+**{{ __('front.order_email') }}** {{ $order->billing_email }}
 
-**Όνομα Παραγγελίας:** {{ $order->billing_name }}
+**{{ __('front.order_name') }}** {{ $order->billing_name }}
 
-**Μερικό ποσό:** ${{ round($order->billing_subtotal, 2) }}
+**{{ __('front.subtotal') }}** ${{ round($order->billing_subtotal, 2) }}
 
-**Τελικό ποσό:** ${{ number_format($order->billing_total, 2) }}
+**{{ __('front.order_total') }}** ${{ number_format($order->billing_total, 2) }}
 <hr>
-**Προϊόντα στην παραγγελία**
+**{{ __('front.order_products') }}**
 <hr>
 @foreach ($order->products as $product)
-Προϊόν: {{ $product->title }} <br>
-Καταστημα: {{ $product->company->title}} <br>
-Τιμή: ${{ round($product->price, 2)}}<br>
-Ποσότητα: {{ $product->pivot->quantity }} <br>
+{{ __('front.product_label') }} {{ $product->title }} <br>
+{{ __('front.shop_label') }} {{ $product->company->title}} <br>
+{{ __('front.price_label') }} ${{ round($product->price, 2)}}<br>
+{{ __('front.quantity_label') }} {{ $product->pivot->quantity }} <br>
 <hr>
 @endforeach
 
-Περαιτέρω λεπτομέρειες στην ιστοσελίδα μας.
+{{ __('front.more_details_site') }}
 
 @component('mail::button', ['url' => config('app.url'), 'color' => 'green'])
-Προς την στοσελίδα
+{{ __('front.to_website') }}
 @endcomponent
 
-Ευχαριστούμε ξανά για την προτίμησή σας.
+{{ __('front.thanks_again') }}
 
-Με εκτίμηση,<br>
+{{ __('front.kind_regards') }}<br>
 {{ config('app.name') }}
 @endcomponent

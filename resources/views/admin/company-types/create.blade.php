@@ -6,8 +6,8 @@
         <!-- Content Header (Page header) -->
         <section class="content-header">
             <h1>
-                Create New Company Type
-                {{-- <small>it all starts here</small> --}}
+                {{ __('panel.create_new_company_type') }}
+                {{-- <small>{{ __('panel.it_all_starts_here') }}</small> --}}
             </h1>
         </section>
         @include('partials.alerts')
@@ -37,7 +37,7 @@
                         @endforeach
 
                         <div class="form-group">
-                            <button type="submit" class="btn btn-primary">Submit</button>
+                            <button type="submit" class="btn btn-primary">{{ __('front.submit') }}</button>
                         </div>
                     </div>
                     <!-- /.box-body -->

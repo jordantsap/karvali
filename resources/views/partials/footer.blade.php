@@ -2,8 +2,8 @@
 	<div class="container">
 		<div class="row">
 			<div class="col-xs-8" id="copyright">
-			<p>This website is a ownership of... <a href="https://www.facebook.com/NeaKarvaliGuide/" target="_blank">Nea Karvali Community!</a></p>
-			<p>{{ config('app.name')}} - Copyright All rights reserved!</p>
+			<p>{{ __('front.website_ownership') }} <a href="https://www.facebook.com/NeaKarvaliGuide/" target="_blank">{{ __('front.nea_karvali_community') }}</a></p>
+			<p>{{ config('app.name')}} {{ __('front.copyright') }}</p>
 			</div>
 			<div class="pull-right" id="totop">
 					<button onclick='window.scrollTo({top: 0, behavior: "smooth"});' id="topbtn" title="{{ __('page.gototop') }}">{{ __('page.gototop') }}</button>
@@ -58,7 +58,7 @@ switch(type){
         toastr.error("{{ Session::get('message') }}");
         break;
     case 'danger':
-        toastr.warning('We do have the Kapua suite available.', 'Turtle Bay Resort', 'dghsdfhsdhgd');
+        toastr.warning(@json(__('front.kapua_suite')), 'Turtle Bay Resort', 'dghsdfhsdhgd');
         break;
 
 }

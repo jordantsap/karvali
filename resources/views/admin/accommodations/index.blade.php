@@ -5,9 +5,9 @@
         <!-- Content Header (Page header) -->
         <section class="content-header">
             <h1>
-                Your Accommodations
+                {{ __('panel.your_accommodations') }}
 {{--                @can ('create_companies', App\Company::class)--}}
-                    <small><a class="btn btn-primary" href="{{route('owner.accommodation.create')}}">New</a></small>
+                    <small><a class="btn btn-primary" href="{{route('owner.accommodation.create')}}">{{ __('front.new') }}</a></small>
 {{--                @endcan--}}
             </h1>
         </section>
@@ -22,13 +22,13 @@
                                 <thead>
                                 <tr>
                                     <th>id</th>
-                                    <th>Active</th>
-                                    <th>Category</th>
-                                    <th>Title</th>
-                                    <th>Manager</th>
-                                    <th>Logo</th>
+                                    <th>{{ __('panel.active') }}</th>
+                                    <th>{{ __('front.category') }}</th>
+                                    <th>{{ __('front.title') }}</th>
+                                    <th>{{ __('panel.manager') }}</th>
+                                    <th>{{ __('front.logo') }}</th>
 {{--                                    @can ('view_companies','update_companies', App\Company::class)--}}
-                                        <th>Actions</th>
+                                        <th>{{ __('front.actions') }}</th>
 {{--                                    @endcan--}}
                                 </tr>
                                 </thead>
@@ -47,10 +47,10 @@
                                         <td><img width="150px" height="150px" src="{{asset('images/accommodations/'.$accommodation->logo)}}" alt="{{$accommodation->title}}"></td>
                                         <td>
 {{--                                            @can ('update_companies', App\Company::class)--}}
-                                                <a class="btn btn-primary" href="{{route('admin.accommodations.edit', $accommodation->id)}}">Edit</a> -
+                                                <a class="btn btn-primary" href="{{route('admin.accommodations.edit', $accommodation->id)}}">{{ __('panel.edit') }}</a> -
 {{--                                            @endcan--}}
 {{--                                            @can ('view_companies', App\Company::class)--}}
-                                                <a class="btn btn-primary" href="{{route('admin.accommodations.show', $accommodation->id)}}">View</a>
+                                                <a class="btn btn-primary" href="{{route('admin.accommodations.show', $accommodation->id)}}">{{ __('panel.view') }}</a>
 {{--                                            @endcan--}}
 {{--                                            @can ('delete_companies', App\Models\Company::class)--}}
                                                 <form action="{{ route('admin.accommodations.destroy', $accommodation->id) }}"
@@ -58,7 +58,7 @@
                                                     {{ csrf_field() }}
                                                     {{ method_field('DELETE') }}
                                                     <br>
-                                                    <button type="submit" class="btn btn-primary">Delete</button>
+                                                    <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
                                                 </form>
 {{--                                            @endcan--}}
                                         </td>
@@ -68,11 +68,11 @@
                                 <tfoot>
                                 <tr>
                                     <th>id</th>
-                                    <th>Active</th>
-                                    <th>Title</th>
-                                    <th>Image</th>
+                                    <th>{{ __('panel.active') }}</th>
+                                    <th>{{ __('front.title') }}</th>
+                                    <th>{{ __('panel.image') }}</th>
 {{--                                    @can ('view_companies','update_companies', App\Company::class)--}}
-                                        <th>Actions</th>
+                                        <th>{{ __('front.actions') }}</th>
 {{--                                    @endcan--}}
                                 </tr>
                                 </tfoot>

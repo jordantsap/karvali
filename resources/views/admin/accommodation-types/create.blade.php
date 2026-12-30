@@ -6,8 +6,8 @@
         <!-- Content Header (Page header) -->
         <section class="content-header">
             <h1>
-                Create New Accommodation Type
-                {{-- <small>it all starts here</small> --}}
+                {{ __('panel.create_new_accommodation_type') }}
+                {{-- <small>{{ __('panel.it_all_starts_here') }}</small> --}}
             </h1>
         </section>
         @include('partials.alerts')
@@ -35,8 +35,8 @@
                             </div>
 
                             <div class="form-group{{ $errors->has('meta_description') ? ' has-error' : '' }}">
-                                <label for="meta_description" class="control-label">{{ __('Meta Description') }} ({{$lang}})</label>
-                                <input id="meta_description" type="text" class="form-control" name="{{$locale}}[meta_description]" value="{{ old('meta_description') }}" placeholder="Max 160 Characters" required>
+                                <label for="meta_description" class="control-label">{{ __('panel.meta_description') }} ({{$lang}})</label>
+                                <input id="meta_description" type="text" class="form-control" name="{{$locale}}[meta_description]" value="{{ old('meta_description') }}" placeholder="{{ __('panel.max_160_characters') }}" required>
 
                                 @if ($errors->has('meta_description'))
                                     <span class="help-block">
@@ -46,8 +46,8 @@
                             </div>
 
                             <div class="form-group{{ $errors->has('meta_keywords') ? ' has-error' : '' }}">
-                                <label for="meta_keywords" class="control-label">{{ __('Meta Keywords') }} ({{$lang}})</label>
-                                <input id="meta_keywords" type="text" class="form-control" name="{{$locale}}[meta_keywords]" value="{{ old('meta_keywords') }}" placeholder="Comma separated" required>
+                                <label for="meta_keywords" class="control-label">{{ __('panel.meta_keywords') }} ({{$lang}})</label>
+                                <input id="meta_keywords" type="text" class="form-control" name="{{$locale}}[meta_keywords]" value="{{ old('meta_keywords') }}" placeholder="{{ __('panel.comma_separated') }}" required>
 
                                 @if ($errors->has('meta_keywords'))
                                     <span class="help-block">
@@ -59,7 +59,7 @@
                         @endforeach
 
                         <div class="form-group">
-                            <button type="submit" class="btn btn-primary">Submit</button>
+                            <button type="submit" class="btn btn-primary">{{ __('front.submit') }}</button>
                         </div>
                     </div>
                     <!-- /.box-body -->

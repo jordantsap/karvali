@@ -59,11 +59,11 @@
         <br>
 					<div class="form-group">
 						<label for="name">{{ __('form.name') }}</label>
-						<input type="text" class="form-control" name="name" id="subname" placeholder="Name" required>
+						<input type="text" class="form-control" name="name" id="subname" placeholder="{{ __('front.name') }}" required>
 					</div>
 					<div class="form-group">
 						<label for="email">{{ __('form.email') }}</label>
-						<input type="email" class="form-control" name="email" id="subemail" placeholder="Email" required>
+						<input type="email" class="form-control" name="email" id="subemail" placeholder="{{ __('front.email') }}" required>
 					</div>
           <br>
 					<button id="btn" type="submit" class="btn btn-info btn-block">{{ __('bottom.newslettersubscribe') }}</button>

@@ -10,7 +10,7 @@
                     <button type="button" class="navbar-toggle collapsed" data-toggle="collapse"
                             data-target="#app-navbar-collapse"
                             aria-expanded="false">
-                        <span class="sr-only">Toggle Navigation</span>
+                        <span class="sr-only">{{ __('front.toggle_navigation') }}</span>
                         <span class="icon-bar"></span>
                         <span class="icon-bar"></span>
                         <span class="icon-bar"></span>
@@ -32,7 +32,7 @@
                         </li>
                         <li>
                             <a href="{{ route('front.companies') }}">{{ __('header.companies') }}
-                                <span class="sr-only">(current)</span>
+                                <span class="sr-only">{{ __('front.current') }}</span>
                             </a>
                         </li>
                         <li>
@@ -42,7 +42,7 @@
                             <a href="{{ route('front.venues') }}">{{ __('header.venues') }}</a>
                         </li>
                         <li>
-                            <a href="{{ route('front.rooms') }}">{{ __('Rooms') }}</a>
+                            <a href="{{ route('front.rooms') }}">{{ __('room_labels.rooms') }}</a>
                         </li>
                         <li>
                             <a href="{{ route('front.events.index') }}">{{ __('header.events') }}</a>
@@ -54,7 +54,7 @@
                             <a href="{{ route('front.groups') }}">{{ __('header.groups') }}</a>
                         </li>
                         <li>
-                            <a title="Camera Views" href="{{ route('online-cameras') }}">
+                            <a title="{{ __('front.camera_views') }}" href="{{ route('online-cameras') }}">
                                 <span class="glyphicon glyphicon-camera" style="font-size:19px;"
                                       aria-hidden="true"></span>
                             </a>
@@ -141,15 +141,15 @@
                                     </li>
                                     <li role="separator" class="divider"></li>
                                     <li>
-                                        <a href="{{ route('help') }}">Οδηγίες</a>
+                                        <a href="{{ route('help') }}">{{ __('front.guides') }}</a>
                                     </li>
                                     <li>
-                                        <a href="{{ route('termsofuse') }}">Όροι</a>
+                                        <a href="{{ route('termsofuse') }}">{{ __('front.terms') }}</a>
                                     </li>
                                     <li role="separator" class="divider"></li>
                                     <li>
                                         <a href="{{ route('logout') }}" onclick="event.preventDefault();
-            																					 document.getElementById('logout-form').submit();">Αποσύνδεση
+            																					 document.getElementById('logout-form').submit();">{{ __('front.logout') }}
                                         </a>
 
                                         <form id="logout-form" action="{{ route('logout') }}" method="POST"
@@ -173,15 +173,15 @@
                                 </li>
                                 @endguest @auth('customer')
                                     <li>
-                                      <a href="{{ route('customer.index') }}">Λογαριασμός</a>
+                                      <a href="{{ route('customer.index') }}">{{ __('front.account') }}</a>
                                     </li>
                                     <li>
-                                      <a href="{{ route('customer.edit') }}">Προφίλ</a>
+                                      <a href="{{ route('customer.edit') }}">{{ __('front.profile') }}</a>
                                     </li>
                                     <li role="separator" class="divider"></li>
                                     <li>
                                       <a href="{{ route('customer.logout') }}" onclick="event.preventDefault();
-                                                                     document.getElementById('logout-form').submit();">Αποσύνδεση
+                                                                     document.getElementById('logout-form').submit();">{{ __('front.logout') }}
                                       </a>
 
                                       <form id="logout-form" action="{{ route('customer.logout') }}" method="POST" style="display: none;">
@@ -211,7 +211,7 @@
                                         <form action="{{ route('cart.clean')}}" method="post">
                                             {{ csrf_field() }}
                                             <button title="{{__('cart.cleantitle')}}" type="submit"
-                                                    class="btn btn-danger" value="Remove">{{__('cart.clean')}}</button>
+                                                    class="btn btn-danger" value="{{ __('front.remove') }}">{{__('cart.clean')}}</button>
                                         </form>
                                     </li>
                                 @elseif(Cart::count() > 1)
@@ -223,7 +223,7 @@
                                         <form action="{{ route('cart.clean')}}" method="post">
                                             {{ csrf_field() }}
                                             <button title="{{__('cart.cleantitle')}}" type="submit"
-                                                    class="btn btn-danger" value="Remove">{{__('cart.clean')}}</button>
+                                                    class="btn btn-danger" value="{{ __('front.remove') }}">{{__('cart.clean')}}</button>
                                         </form>
                                     </li>
                                 @else

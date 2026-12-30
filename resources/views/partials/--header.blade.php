@@ -7,7 +7,7 @@
         <!-- Collapsed Hamburger -->
         <a type="button" class="btn navbar-toggle collapsed" data-toggle="collapse" data-target="#app-navbar-collapse"
           aria-expanded="false">
-          <span class="sr-only">Toggle Navigation</span>
+          <span class="sr-only">{{ __('front.toggle_navigation') }}</span>
           <span class="icon-bar"></span>
           <span class="icon-bar"></span>
           <span class="icon-bar"></span>
@@ -25,7 +25,7 @@
         <ul class="nav navbar-nav navbar-right">
           <li>
             <a href="{{ url('companies') }}">{{ __('header.companies') }}
-              <span class="sr-only">(current)</span>
+              <span class="sr-only">{{ __('front.current') }}</span>
             </a>
           </li>
           <li>
@@ -48,8 +48,8 @@
 
         <ul class="nav navbar-nav navbar-center" style="margin-top:7px;"> --}} {{--
           <li>
-            <a class="btn btn-info" title="Add new" data-toggle="modal" data-target="#newmodal"
-              title="new">{{ __('header.addnew') }} <i class="fas fa-lg fa-plus-circle"></i></a>
+            <a class="btn btn-info" title="{{ __('front.add_new') }}" data-toggle="modal" data-target="#newmodal"
+              title="{{ __('front.new') }}">{{ __('header.addnew') }} <i class="fas fa-lg fa-plus-circle"></i></a>
           </li>
           --}} {{-- </ul>
 
@@ -58,12 +58,12 @@
           <!-- Authentication Links -->
           @guest
           <li>
-            <a href="{{ route('login') }}"><i title="Login" class="fas fa-lg fa-sign-in-alt"></i></a>
+            <a href="{{ route('login') }}"><i title="{{ __('front.login') }}" class="fas fa-lg fa-sign-in-alt"></i></a>
           </li>
 
           <li>
-            <a href="{{ route('register') }}" title="Register">
-				Register
+            <a href="{{ route('register') }}" title="{{ __('front.register') }}">
+				{{ __('front.register') }}
 				{{--<i class="fas fa-lg fa-user"></i>--}}
 				</a>
           </li>
@@ -108,11 +108,11 @@
           </li>
           @endguest
             <li class="hidden-xs">
-              <a class="" title="New" data-toggle="modal" data-target="#newmodal" title="new">
+              <a class="" title="{{ __('front.new') }}" data-toggle="modal" data-target="#newmodal" title="{{ __('front.new') }}">
                 <i class="fas fa-lg fa-plus-circle"></i></a>
             </li>
             {{-- <li class="hidden-xs">
-              <a class="" title="How to" id="click" onclick="show('top')" name="click">
+              <a class="" title="{{ __('front.how_to') }}" id="click" onclick="show('top')" name="click">
               <i class="fas fa-lg fa-question-circle"></i></a>
             </li> --}}
             <li class="hidden-xs dropdown">

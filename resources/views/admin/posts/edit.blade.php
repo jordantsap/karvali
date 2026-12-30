@@ -6,8 +6,8 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      Edit Post : {{$post->title}}
-      <a class="btn btn-primary" href="javascript:history.back()">Go Back</a>
+      {{ __('panel.edit_post') }} {{$post->title}}
+      <a class="btn btn-primary" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
     </h1>
   </section>
 
@@ -32,7 +32,7 @@
           </div>
 
           <div class="form-group{{ $errors->has('meta_description') ? ' has-error' : '' }}">
-              <label for="meta_description" class="control-label">{{ __('Meta Description') }}</label>
+              <label for="meta_description" class="control-label">{{ __('panel.meta_description') }}</label>
                   <input id="meta_description" type="text" class="form-control" name="meta_description" value="{{ $post->meta_description}}" required>
 
                   @if ($errors->has('meta_description'))
@@ -43,7 +43,7 @@
           </div>
 
           <div class="form-group{{ $errors->has('meta_keywords') ? ' has-error' : '' }}">
-              <label for="meta_keywords" class="control-label">{{ __('Meta Keywords') }}</label>
+              <label for="meta_keywords" class="control-label">{{ __('panel.meta_keywords') }}</label>
                   <input id="meta_keywords" type="text" class="form-control" name="meta_keywords" value="{{ $post->meta_keywords}}" required>
 
                   @if ($errors->has('meta_keywords'))
@@ -57,15 +57,15 @@
             <label>
               <input type="checkbox" name="active" value="1" @if ($post->active == 1)
                 {{'checked'}}
-              @endif> Active
+              @endif> {{ __('panel.active') }}
             </label>
           </div>
 
           <div class="row">
             <div class="form-group col-xs-6">
-              <label for="post_type">Category</label>
+              <label for="post_type">{{ __('front.category') }}</label>
               <select class="form-control" name="post_type" id="post_type">
-                <option value="">Choose</option>
+                <option value="">{{ __('panel.choose') }}</option>
                 @foreach ($categories as $category)
                   <option value="{{$category->id}}" @if( $post->post_type == $category->id){{'selected'}}
                   @else None
@@ -75,28 +75,28 @@
             </div>
 
             <div class="form-group col-xs-6">
-              <label for="image">Image</label><br>
+              <label for="image">{{ __('panel.image') }}</label><br>
               <img width="150" height="150" src="{{asset('images/posts/'.$post->image)}}" alt="{{$post->title}}">
               <br>
-              <label for="image">Update Image</label>
+              <label for="image">{{ __('panel.update_image') }}</label>
               <input type="file" id="image" name="image" value="{{asset('images/posts/'.$post->image)}}">
-              <p class="help-block">Example block-level help text here.</p>
+              <p class="help-block">{{ __('panel.example_block_level_help_text_here') }}</p>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="description">Description</label>
-            <textarea id="editor" class="textarea" name="description" placeholder="Place some text here" style="width: 100%; height:150px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;">{{$post->description}}</textarea>
+            <label for="description">{{ __('front.description') }}</label>
+            <textarea id="editor" class="textarea" name="description" placeholder="{{ __('panel.place_some_text_here') }}" style="width: 100%; height:150px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;">{{$post->description}}</textarea>
           </div>
         </div>
         <!-- /.box-body -->
 
         <div class="row">
           <div class="col-xs-6">
-            <button type="submit" class="btn btn-primary btn-block">Submit</button>
+            <button type="submit" class="btn btn-primary btn-block">{{ __('front.submit') }}</button>
           </div>
           <div class="col-xs-6">
-            <a class="btn btn-default btn-block" href="javascript:history.back()">Go Back</a>
+            <a class="btn btn-default btn-block" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
           </div>
         </div>
       </form>

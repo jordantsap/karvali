@@ -6,7 +6,7 @@
             <h1>
                 Adverts
                 @can ('create_adverts', App\Advert::class)
-                    <small><a class="btn btn-primary" href="{{route('adverts.create')}}">New</a></small>
+                    <small><a class="btn btn-primary" href="{{route('adverts.create')}}">{{ __('front.new') }}</a></small>
                 @endcan
             </h1>
         </section>
@@ -20,16 +20,16 @@
 
                                 @if(!count($adverts))
                                     <div class="col-xs-12 noresults">
-                                        <h1><b>Δεν υπάρχει τίποτα εδώ ακόμα!</b></h1>
+                                        <h1><b>{{ __('panel.there_s_nothing_here_yet') }}</b></h1>
                                     </div>
                                 @else
                                     <thead>
                                     <tr>
                                         <th>id</th>
-                                        <th>Active</th>
-                                        <th>Banner</th>
+                                        <th>{{ __('panel.active') }}</th>
+                                        <th>{{ __('panel.banner') }}</th>
                                         @can ('view_adverts','update_adverts', App\Advert::class)
-                                            <th>Actions</th>
+                                            <th>{{ __('front.actions') }}</th>
                                         @endcan
                                     </tr>
                                     </thead>
@@ -44,11 +44,11 @@
                                             <td>
                                                 @can ('update_adverts', App\Advert::class)
                                                     <a class="btn btn-primary"
-                                                       href="{{route('adverts.edit', $advert->id)}}">Edit</a> -
+                                                       href="{{route('adverts.edit', $advert->id)}}">{{ __('panel.edit') }}</a> -
                                                 @endcan
                                                 @can ('view_adverts', App\Advert::class)
                                                     <a class="btn btn-primary"
-                                                       href="{{route('adverts.show', $advert->id)}}">View</a>
+                                                       href="{{route('adverts.show', $advert->id)}}">{{ __('panel.view') }}</a>
                                                 @endcan
                                                 @can ('delete_adverts', \App\Models\unused\Advert::class)
                                                     <form action="{{ route('adverts.destroy', $advert->id) }}"
@@ -56,7 +56,7 @@
                                                         {{ csrf_field() }}
                                                         {{ method_field('DELETE') }}
                                                         <br>
-                                                        <button type="submit" class="btn btn-primary">Delete</button>
+                                                        <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
                                                     </form>
                                                 @endcan
                                             </td>
@@ -67,10 +67,10 @@
                                 <tfoot>
                                 <tr>
                                     <th>id</th>
-                                    <th>Active</th>
-                                    <th>Banner</th>
+                                    <th>{{ __('panel.active') }}</th>
+                                    <th>{{ __('panel.banner') }}</th>
                                     @can ('view_adverts','update_adverts', App\Advert::class)
-                                        <th>Actions</th>
+                                        <th>{{ __('front.actions') }}</th>
                                     @endcan
                                 </tr>
                                 </tfoot>

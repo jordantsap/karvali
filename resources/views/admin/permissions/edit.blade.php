@@ -6,8 +6,8 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-     Edit Permission
-      {{-- <small>it all starts here</small> --}}
+     {{ __('panel.edit_permission') }}
+      {{-- <small>{{ __('panel.it_all_starts_here') }}</small> --}}
     </h1>
   </section>
 
@@ -21,18 +21,18 @@
         @csrf
         <div class="box-body">
           <div class="form-group">
-            <label for="permissionname">Permission Name</label>
-            <input type="text" name="name" value="{{$permission->name}}" class="form-control" id="permissionname" placeholder="Enter Name">
+            <label for="permissionname">{{ __('panel.permission_name') }}</label>
+            <input type="text" name="name" value="{{$permission->name}}" class="form-control" id="permissionname" placeholder="{{ __('panel.enter_name') }}">
           </div>
         </div>
         <!-- /.box-body -->
 
         <div class="row">
           <div class="col-xs-6">
-            <button type="submit" class="btn btn-primary btn-block">Submit</button>
+            <button type="submit" class="btn btn-primary btn-block">{{ __('front.submit') }}</button>
           </div>
           <div class="col-xs-6">
-            <a class="btn btn-default btn-block" href="javascript:history.back()">Go Back</a>
+            <a class="btn btn-default btn-block" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
           </div>
         </div>
       </form>

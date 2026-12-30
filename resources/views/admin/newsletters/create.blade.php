@@ -4,7 +4,7 @@
     <div class="content-wrapper">
         <section class="content-header">
             <h1>
-                New Newsletter
+                {{ __('panel.new_newsletter') }}
             </h1>
         </section>
 
@@ -18,26 +18,26 @@
                     <div class="box-body">
 
                         <div class="form-group{{ $errors->has('name') ? ' has-error' : '' }}">
-                            <label for="email">Name</label>
+                            <label for="email">{{ __('front.name') }}</label>
                             @if ($errors->has('name'))
                                 <strong class="text-danger">{{ $errors->first('name') }}</strong>
                             @endif
                             <div class="input-group">
                                 <input type="text" value="{{ old('name') }}" class="form-control" id="name" name="name"
-                                       placeholder="Name" required>
+                                       placeholder="{{ __('front.name') }}" required>
                                 <span class="input-group-addon">
                                     <span class="glyphicon glyphicon-envelope"></span>
                                   </span>
                             </div>
                         </div>
                         <div class="form-group{{ $errors->has('email') ? ' has-error' : '' }}">
-                            <label for="email">E-Mail</label>
+                            <label for="email">{{ __('panel.e_mail') }}</label>
                             @if ($errors->has('email'))
                                 <strong class="text-danger">{{ $errors->first('email') }}</strong>
                             @endif
                             <div class="input-group">
                                 <input type="text" value="{{ old('email') }}" class="form-control" id="email"
-                                       name="email" placeholder="E-Mail" required>
+                                       name="email" placeholder="{{ __('panel.e_mail') }}" required>
                                 <span class="input-group-addon">
                                     <span class="glyphicon glyphicon-envelope"></span>
                                   </span>
@@ -45,7 +45,7 @@
                         </div>
 
                         <div class="form-group">
-                            <button type="submit" class="btn btn-primary">Submit</button>
+                            <button type="submit" class="btn btn-primary">{{ __('front.submit') }}</button>
                         </div>
                         <!-- /.box-body -->
 

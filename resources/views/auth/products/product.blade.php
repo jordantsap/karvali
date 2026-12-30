@@ -8,9 +8,9 @@
             <h1>
                 Product : {{$product->title}}
                 @can ('update-products', App\Models\Product::class)
-                    <small><a class="btn btn-primary" href="{{route('owner.products.edit', $product->id)}}">Edit</a>
+                    <small><a class="btn btn-primary" href="{{route('owner.products.edit', $product->id)}}">{{ __('panel.edit') }}</a>
                         @endcan
-                        - <a class="btn btn-warning" href="javascript:history.back()">Go Back</a></small>
+                        - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
             </h1>
         </section>
 
@@ -23,7 +23,7 @@
                     <div class="row">
                         <div class="col-xs-8">
                             <div class="form-group{{ $errors->has('title') ? ' has-error' : '' }}">
-                                <label for="title">Ονομασία:</label>
+                                <label for="title">{{ __('panel.name') }}</label>
                                 <div class="input-group">
                                     <input type="text" value="{{ $product->title }}" class="form-control" name="title" placeholder="{{ $product->title }}">
                                     <span class="input-group-addon">
@@ -33,7 +33,7 @@
                             </div>
                         </div>
                         <div class="form-group col-xs-4">
-                            <label for="category">Category</label>
+                            <label for="category">{{ __('front.category') }}</label>
                             <div class="form-control" name="category" id="category" disabled>
                                 @if( ! empty($product->category))
                                     {{ $product->category->title }}
@@ -44,12 +44,12 @@
                         </div>
                         @if ($product->attributes)
                             <div class="col-xs-12">
-                                <h2>Attributes</h2>
+                                <h2>{{ __('panel.attributes') }}</h2>
 
                                 @foreach ($product->attributes as $attribute)
                                     <div class="row">
                                         <div class="col-xs-6">
-                                            <label for="category">Product attribute</label>
+                                            <label for="category">{{ __('panel.product_attribute') }}</label>
                                             <input class="form-control" type="text" placeholder="{{ $attribute->title }}" readonly>
                                         </div>
 
@@ -63,14 +63,14 @@
                                 <hr>
                             </div>
                         @else
-                            <p>No fields available for this product.</p>
+                            <p>{{ __('panel.no_fields_available_for_this_product') }}</p>
                         @endif
 
                     </div>
 
                     <div class="row">
                         <div class="col-xs-2 form-group">
-                            <label for="active"> Active
+                            <label for="active"> {{ __('panel.active') }}
                                 <input type="checkbox" name="active" @if ($product->active == 1)
                                     {{'checked'}}
                                     @endif>
@@ -78,10 +78,10 @@
                         </div>
                         <div class="col-xs-3">
                             <div class="form-group{{ $errors->has('sku') ? ' has-error' : '' }}">
-                                <label for="sku">Κωδικός προϊόντος</label>
+                                <label for="sku">{{ __('panel.product_code_2') }}</label>
                                 <div class="input-group">
                                     <input type="text" value="{{ $product->sku }}" class="form-control" name="sku"
-                                           placeholder="Τιμή" required>
+                                           placeholder="{{ __('front.price') }}" required>
                                     <span class="input-group-addon">
                 <span class="glyphicon glyphicon-euro"></span>
               </span>
@@ -90,10 +90,10 @@
                         </div>
                         <div class="col-xs-3">
                             <div class="form-group{{ $errors->has('price') ? ' has-error' : '' }}">
-                                <label for="price">Τιμή</label>
+                                <label for="price">{{ __('front.price') }}</label>
                                 <div class="input-group">
                                     <input type="text" value="{{ $product->price }}" class="form-control" name="price"
-                                           placeholder="Τιμή" required>
+                                           placeholder="{{ __('front.price') }}" required>
                                     <span class="input-group-addon">
                 <span class="glyphicon glyphicon-euro"></span>
               </span>
@@ -103,14 +103,14 @@
 
                         <div class="col-xs-4">
                             <div class="form-group{{ $errors->has('company_id') ? ' has-error' : '' }}">
-                                <label for="company_id">Εταιρεία</label>
+                                <label for="company_id">{{ __('panel.company') }}</label>
                                 @if ($errors->has('company_id'))
                                     <strong class="text-danger">{{ $errors->first('company_id') }}</strong>
                                 @endif
                                 <div class="input-group">
                                     <select id="company_id" value="{{ $product->company_id }}" name="company_id"
                                             class="form-control" required>
-                                        <option value="">Επιλέξτε</option>
+                                        <option value="">{{ __('front.select') }}</option>
                                         @foreach(auth()->user()->companies as $company)
                                             <option value="{{ $company->id }}" {{$product->company_id == $company->id? "selected" : ''}}>{{ $company->title }}</option>
                                         @endforeach
@@ -121,7 +121,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="header">header</label>
+                        <label for="header">{{ __('panel.header') }}</label>
                         <div class="input-group">
                             <img width="100%" height="200" src="{{asset($product->header)}}" alt="{{$product->title}}">
                         </div>
@@ -129,27 +129,27 @@
 
                     <div class="row">
                         <div class="col-xs-3 form-group">
-                            <label for="logo">Λογότυπο</label>
+                            <label for="logo">{{ __('front.logo') }}</label>
                             <div class="input-group">
                                 <img width="200" height="200" src="{{asset($product->logo)}}" alt="{{$product->title}}">
                             </div>
                         </div>
                         <div class="col-xs-3 form-group">
-                            <label for="image1">Εικόνα Αρχικης Σελίδας</label>
+                            <label for="image1">{{ __('panel.homepage_image') }}</label>
                             <div class="input-group">
                                 <img width="200" height="200" src="{{asset($product->image1)}}"
                                      alt="{{$product->title}}">
                             </div>
                         </div>
                         <div class="col-xs-3 form-group">
-                            <label for="image2">Εικόνα 2</label>
+                            <label for="image2">{{ __('panel.image_2') }}</label>
                             <div class="col-xs-3 input-group">
                                 <img width="200" height="200" src="{{asset($product->image2)}}"
                                      alt="{{$product->title}}">
                             </div>
                         </div>
                         <div class="col-xs-3 form-group">
-                            <label for="image3">Εικόνες 3</label>
+                            <label for="image3">{{ __('panel.images_3') }}</label>
                             <div class="input-group">
                                 <img width="200" height="200" src="{{asset($product->image3)}}"
                                      alt="{{$product->title}}">
@@ -159,7 +159,7 @@
                             <div class="container-fluid">
                                 <div class="row">
                                     <div class="col-xs-12">
-                                        <label for="image3"><h1>{{__('Λοιπές Εικόνες')}}</h1></label>
+                                        <label for="image3"><h1>{{__('front.other_images')}}</h1></label>
                                     </div>
                                     @foreach($product->images as $upload)
                                         <div class="col-xs-1 col-md-3">
@@ -179,7 +179,7 @@
                     <div class="row">
                         <div class="col-xs-12">
                             <div class="form-group{{ $errors->has('description') ? ' has-error' : '' }}">
-                                <label for="description">Περιγραφή</label>
+                                <label for="description">{{ __('front.description') }}</label>
                                 <div class="input-group">
               <textarea name="description" id="description" class="form-control"
                         rows="5" required>{{ $product->description }}</textarea>

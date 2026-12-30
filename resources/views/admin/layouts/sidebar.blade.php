@@ -47,64 +47,64 @@
 
         @hasrole('Super-Admin')
           <li><a href="{{ route('admin.roles.index') }}">
-            <i class="fas fa-users-cog"></i> <span>Roles</span></a>
+            <i class="fas fa-users-cog"></i> <span>{{ __('panel.roles') }}</span></a>
           </li>
 
           <li><a href="{{ route('admin.permissions.index') }}">
-            <i class="fas fa-user-plus"></i> <span>Permissions</span></a></li>
+            <i class="fas fa-user-plus"></i> <span>{{ __('panel.permissions') }}</span></a></li>
 
         @endhasrole
 
           <li><a href="{{ route('admin.users.index') }}">
-            <i class="fas fa-user"></i> <span>Users</span></a></li>
+            <i class="fas fa-user"></i> <span>{{ __('panel.users') }}</span></a></li>
 
-        <li><a href="{{ route('admin.newsletters.index') }}"><i class="fas fa-book"></i> <span>Newsletters</span></a></li>
+        <li><a href="{{ route('admin.newsletters.index') }}"><i class="fas fa-book"></i> <span>{{ __('panel.newsletters') }}</span></a></li>
 
-        <li><a href="{{ route('admin.accommodations.index') }}"><i class="fas fa-book"></i> <span>Accommodations</span></a></li>
+        <li><a href="{{ route('admin.accommodations.index') }}"><i class="fas fa-book"></i> <span>{{ __('panel.accommodations') }}</span></a></li>
 
-        <li><a href="{{ route('admin.accommodation-types.index') }}"><i class="fas fa-book"></i> <span>Accommodation Types</span></a></li>
+        <li><a href="{{ route('admin.accommodation-types.index') }}"><i class="fas fa-book"></i> <span>{{ __('panel.accommodation_types') }}</span></a></li>
 
         <li><a href="{{ route('admin.posts.index') }}">
-          <i class="fas fa-newspaper"></i> <span>Posts</span></a></li>
+          <i class="fas fa-newspaper"></i> <span>{{ __('panel.posts') }}</span></a></li>
 
         <li><a href="{{ route('admin.companies.index') }}">
-          <i class="fas fa-shopping-bag"></i> <span>Companies</span></a></li>
+          <i class="fas fa-shopping-bag"></i> <span>{{ __('panel.companies') }}</span></a></li>
 
         <li><a href="{{ route('admin.company-types.index') }}">
-                <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>Company Types</span></a></li>
+                <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>{{ __('panel.company_types') }}</span></a></li>
 
 
           <li><a href="{{ route('admin.products.index') }}">
-            <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>Products</span></a></li>
+            <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>{{ __('front.products') }}</span></a></li>
 
         <li><a href="{{ route('admin.product-types.index') }}">
-                <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>Product Types</span></a></li>
+                <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>{{ __('panel.product_types') }}</span></a></li>
 
         <li><a href="{{ route('admin.attributes.index') }}">
-                <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>Attributes</span></a></li>
+                <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>{{ __('panel.attributes') }}</span></a></li>
 
             <li><a href="{{ route('admin.teams.index') }}">
-                    <i class="fas fa-users" aria-hidden="true"></i> <span>Groups/Teams</span></a></li>
+                    <i class="fas fa-users" aria-hidden="true"></i> <span>{{ __('panel.groups_teams') }}</span></a></li>
 
           <li><a href="{{ route('admin.events.index') }}">
-            <i class="fas fa-calendar" aria-hidden="true"></i> <span>Events</span></a></li>
+            <i class="fas fa-calendar" aria-hidden="true"></i> <span>{{ __('front.events') }}</span></a></li>
         @endhasanyrole
 
 
         @hasrole('Blogger')
           <li><a href="{{ route('admin.posts.index') }}">
-            <i class="fas fa-newspaper"></i> <span>Posts</span></a></li>
+            <i class="fas fa-newspaper"></i> <span>{{ __('panel.posts') }}</span></a></li>
           <li><a href="{{ route('admin.posts.create') }}">
-            <i class="fas fa-pen"></i> <span>Create Post</span></a></li>
+            <i class="fas fa-pen"></i> <span>{{ __('panel.create_post') }}</span></a></li>
         @endhasrole
 
         @hasrole('Customer')
           <li><a href="{{ route('front.accommodations') }}">
-            <i class="fas fa-bed"></i> <span>Accommodations</span></a></li>
+            <i class="fas fa-bed"></i> <span>{{ __('panel.accommodations') }}</span></a></li>
           <li><a href="{{ route('front.companies') }}">
-            <i class="fas fa-shopping-bag"></i> <span>Markets</span></a></li>
+            <i class="fas fa-shopping-bag"></i> <span>{{ __('panel.markets') }}</span></a></li>
           <li><a href="{{ route('front.products') }}">
-            <i class="fas fa-shopping-cart"></i> <span>Products</span></a></li>
+            <i class="fas fa-shopping-cart"></i> <span>{{ __('front.products') }}</span></a></li>
         @endhasrole
 
         @include('auth.sidebar')

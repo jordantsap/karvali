@@ -18,18 +18,18 @@
         {{--
         <div class="col-xs-6">
           <div class="panel panel-default">
-            <div class="panel-heading"><h1>Sea View</h1></div>
+            <div class="panel-heading"><h1>{{ __('info.cameras_1') }}</h1></div>
             <div class="panel-body">
-              <h1>See Camera View</h1>
+              <h1>{{ __('info.cameras_2') }}</h1>
             </div>
           </div>
         </div>
 
         <div class="col-xs-6">
           <div class="panel panel-default">
-            <div class="panel-heading"><h1>Panoramic View</h1></div>
+            <div class="panel-heading"><h1>{{ __('info.cameras_3') }}</h1></div>
             <div class="panel-body">
-              <h1>Panoramic Camera View</h1>
+              <h1>{{ __('info.cameras_4') }}</h1>
             </div>
           </div>
         </div> --}}

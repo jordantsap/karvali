@@ -41,17 +41,17 @@
               <div class="item active">
                 <div class="col-xs-4">
                   <a href="" title="">
-                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="no image alt">
+                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="{{ __('front.no_image_alt') }}">
                   </a>
                 </div>
                 <div class="col-xs-4">
                   <a href="" title="">
-                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="no image alt">
+                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="{{ __('front.no_image_alt') }}">
                   </a>
                 </div>
                 <div class="col-xs-4">
                   <a href="" title="">
-                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="no image alt">
+                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="{{ __('front.no_image_alt') }}">
                   </a>
                 </div>
               </div>
@@ -59,34 +59,34 @@
               <div class="item">
                 <div class="col-xs-4">
                   <a href="">
-                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="no image alt">
+                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="{{ __('front.no_image_alt') }}">
                   </a>
                 </div>
                 <div class="col-xs-4">
                   <a href="">
-                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="no image alt">
+                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="{{ __('front.no_image_alt') }}">
                   </a>
                 </div>
                 <div class="col-xs-4">
                   <a href="">
-                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="no image alt">
+                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="{{ __('front.no_image_alt') }}">
                   </a>
                 </div>
               </div>
               <div class="item">
                 <div class="col-xs-4">
                   <a href="">
-                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="no image alt">
+                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="{{ __('front.no_image_alt') }}">
                   </a>
                 </div>
                 <div class="col-xs-4">
                   <a href="">
-                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="no image alt">
+                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="{{ __('front.no_image_alt') }}">
                   </a>
                 </div>
                 <div class="col-xs-4">
                   <a href="">
-                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="no image alt">
+                    <img width="100%" height="300px" src="{{asset('images/noimage.jpg')}}" alt="{{ __('front.no_image_alt') }}">
                   </a>
                 </div>
               </div>

@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', 'Επικοινωνία με το διαχειριστή της σελίδας')
+@section('title', '{{ __('front.contact_admin_title') }}')
 @section('keywords')
 @section('description')
 @section('content')
@@ -14,11 +14,11 @@
             {{ csrf_field() }}
             <div class="form-group">
               <label for="firstname">{{ __('page.contactname') }}</label>
-              <input type="text" name="firstname" class="form-control" id="firstname" placeholder="Όνομα">
+              <input type="text" name="firstname" class="form-control" id="firstname" placeholder="{{ __('front.name') }}">
             </div>
             <div class="form-group">
               <label for="lastname">{{ __('page.contactlastname') }}</label>
-              <input type="text" name="lastname" class="form-control" id="lastname" placeholder="Επίθετο">
+              <input type="text" name="lastname" class="form-control" id="lastname" placeholder="{{ __('front.lastname') }}">
             </div>
             <div class="form-group">
               <label for="message">{{ __('page.contactmessage') }}</label>

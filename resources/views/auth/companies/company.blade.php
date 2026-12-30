@@ -8,8 +8,8 @@
             <h1>
                 Company : {{$company->title}}
                 @can ('update-companies', App\Models\Company::class)
-                    <small><a class="btn btn-primary" href="{{route('owner.companies.edit', $company->id)}}">Edit</a> -
-                        <a class="btn btn-warning" href="javascript:history.back()">Go Back</a></small>
+                    <small><a class="btn btn-primary" href="{{route('owner.companies.edit', $company->id)}}">{{ __('panel.edit') }}</a> -
+                        <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
                 @endcan
             </h1>
         </section>
@@ -23,19 +23,19 @@
                     <div class="row">
 {{--                        <div class="row">--}}
                             <div class="col-xs-2 form-group">
-                                <label for="active"> Active
+                                <label for="active"> {{ __('panel.active') }}
                                     <input type="checkbox" name="active" value="1" @if ($company->active == 1)
                                         {{'checked'}}
                                         @endif>
                                 </label>
                             </div>
                             <div class="col-xs-4 form-group">
-                                <label for="telephone">Τηλέφωνο</label>
+                                <label for="telephone">{{ __('panel.phone') }}</label>
                                 <input type="text" class="form-control" id="telephone" placeholder="{{$company->telephone}}"
                                        value="{{$company->telephone}}" readonly>
                             </div>
                             <div class="form-group col-xs-4">
-                                <label for="category">Category</label>
+                                <label for="category">{{ __('front.category') }}</label>
                                 <div class="form-control" name="category" id="category" disabled>
                                     @if( ! empty($company->category))
                                         {{ $company->category->title }}
@@ -46,13 +46,13 @@
                             </div>
 {{--                        </div>--}}
                         <div class="col-xs-8 form-group">
-                            <label for="title">Επωνυμία</label>
+                            <label for="title">{{ __('panel.business_name') }}</label>
                             <input type="text" class="form-control" id="title" placeholder="{{$company->title}}"
                                    value="{{$company->title}}" readonly>
                         </div>
 
                         <div class="col-xs-4 form-group">
-                            <label for="title">Όνομα Υπευθύνου</label>
+                            <label for="title">{{ __('panel.name_of_responsible_person') }}</label>
                             <input type="text" class="form-control" id="manager" placeholder="{{$company->manager}}"
                                    value="{{$company->manager}}"readonly>
                         </div>
@@ -60,26 +60,26 @@
                     </div>
                     <div class="row">
                         <div class="col-xs-6 form-group">
-                            <label for="meta_description">Meta Description</label>
+                            <label for="meta_description">{{ __('panel.meta_description') }}</label>
                             <input type="text" class="form-control" id="meta_description"
                                    placeholder="{{$company->meta_description}}" value="{{$company->meta_description}}"readonly>
                         </div>
                         <div class="col-xs-6 form-group">
-                            <label for="meta_keywords">Meta Keywords</label>
+                            <label for="meta_keywords">{{ __('panel.meta_keywords') }}</label>
                             <input type="text" class="form-control" id="meta_keywords"
                                    placeholder="{{$company->meta_keywords}}" value="{{$company->meta_keywords}}" readonly>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="description">Description</label>
-                        <textarea id="editor" class="textarea" name="description" placeholder="Place some text here"
+                        <label for="description">{{ __('front.description') }}</label>
+                        <textarea id="editor" class="textarea" name="description" placeholder="{{ __('panel.place_some_text_here') }}"
                                   style="width: 100%; height:150px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;">{{$company->description}}</textarea>
                     </div>
 
                             {{--<div class="row">
                                 <div class="col-xs-6 text-center">
-                                    <label for="days" class="bold">Ημερες εργασιας</label>
+                                    <label for="days" class="bold">{{ __('panel.working_days') }}</label>
                                     <br>
                                     <table class="table table-bordered">
                                         <thead>
@@ -114,10 +114,10 @@
                     <div class="row">
                         <div class="col-xs-6">
                             <div class="form-group">
-                                <label for="website">Ιστοσελίδα</label>
+                                <label for="website">{{ __('panel.website') }}</label>
                                 <div class="input-group">
                                     <input type="text" class="form-control" value="{{ $company->website }}" id="website"
-                                           name="website" placeholder="Website" required>
+                                           name="website" placeholder="{{ __('panel.website') }}" required>
                                     <span class="input-group-addon">
                   <span class="glyphicon glyphicon-globe"></span>
                 </span>
@@ -127,10 +127,10 @@
 
                         <div class="col-xs-6">
                             <div class="form-group">
-                                <label for="email">E-Mail</label>
+                                <label for="email">{{ __('panel.e_mail') }}</label>
                                 <div class="input-group">
                                     <input type="text" value="{{ $company->email }}" class="form-control" id="email"
-                                           name="email" placeholder="E-Mail" required>
+                                           name="email" placeholder="{{ __('panel.e_mail') }}" required>
                                     <span class="input-group-addon">
                     <span class="glyphicon glyphicon-envelope"></span>
                   </span>
@@ -172,7 +172,7 @@
 {{--                    <div class="row">--}}
 
                         {{--            <div class="col-xs-6 form-group text-center">--}}
-                        {{--              <label for="creditcard" class="bold">Χρεωστικές Κάρτες:</label>--}}
+                        {{--              <label for="creditcard" class="bold">{{ __('panel.debit_cards') }}</label>--}}
                         {{--              <br>--}}
                         {{--              <label class="checkbox-inline">--}}
                         {{--                <input type="checkbox" name="creditcard[]" value="Nocard"--}}
@@ -192,22 +192,22 @@
                         {{--              </label>--}}
                         {{--            </div>--}}
                         <div class="col-xs-3 form-group">
-                            <label for="delivery" class="bold">Delivery:</label>
+                            <label for="delivery" class="bold">{{ __('panel.delivery') }}</label>
                             <br>
                             <label class="radio-inline">
                                 <input type="radio" name="delivery" value="No"
-                                       {{ $company->delivery == 'No' ? 'checked' : ''}} required> No
+                                       {{ $company->delivery == 'No' ? 'checked' : ''}} required> {{ __('panel.no') }}
                             </label>
                             <label class="radio-inline">
                                 <input type="radio" name="delivery" value="Yes"
-                                       {{ $company->delivery == 'Yes' ? 'checked' : ''}} required> Yes
+                                       {{ $company->delivery == 'Yes' ? 'checked' : ''}} required> {{ __('panel.yes') }}
                             </label>
                         </div>
                     </div>
 
                     <div class="row">
                         <div class="col-xs-3 form-group">
-                            <label for="header">header</label>
+                            <label for="header">{{ __('panel.header') }}</label>
                             <div class="input-group">
                                 <img width="200" height="200" src="{{asset($company->header)}}"
                                      alt="{{$company->title}}">
@@ -215,28 +215,28 @@
                         </div>
 
                         <div class="col-xs-3 form-group">
-                            <label for="logo">Λογότυπο</label>
+                            <label for="logo">{{ __('front.logo') }}</label>
                             <div class="input-group">
                                 <img width="200" height="200" src="{{asset($company->logo)}}"
                                      alt="{{$company->title}}">
                             </div>
                         </div>
                         <div class="col-xs-3 form-group">
-                            <label for="image1">Εικόνα Αρχικης Σελίδας</label>
+                            <label for="image1">{{ __('panel.homepage_image') }}</label>
                             <div class="input-group">
                                 <img width="200" height="200" src="{{asset($company->image1)}}"
                                      alt="{{$company->title}}">
                             </div>
                         </div>
                         <div class="col-xs-3 form-group">
-                            <label for="image2">Εικόνα 2</label>
+                            <label for="image2">{{ __('panel.image_2') }}</label>
                             <div class="col-xs-3 input-group">
                                 <img width="200" height="200" src="{{asset($company->image2)}}"
                                      alt="{{$company->title}}">
                             </div>
                         </div>
                         <div class="col-xs-3 form-group">
-                            <label for="image3">Εικόνες 3</label>
+                            <label for="image3">{{ __('panel.images_3') }}</label>
                             <div class="input-group">
                                 <img width="200" height="200" src="{{asset($company->image3)}}"
                                      alt="{{$company->title}}">
@@ -247,7 +247,7 @@
                             <div class="container-fluid">
                                 <div class="row">
                                     <div class="col-xs-12">
-                                        <label for="image3"> <h1>{{__('Λοιπές Εικόνες')}}</h1></label>
+                                        <label for="image3"> <h1>{{__('front.other_images')}}</h1></label>
                                     </div>
                                     @foreach($company->images as $upload)
                                         <div class="col-xs-1 col-md-3">

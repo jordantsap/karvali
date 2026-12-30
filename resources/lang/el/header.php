@@ -20,6 +20,9 @@ return [
     'help' => 'Βοήθεια',
     'terms' => 'Οροι Χρήσης',
     'admin' => 'Διαχειριστής',
-    'register' => 'Εξουσιοδότηση τώρα',
-    'langswitch'=>'Language Switcher',
+    'register' => 'Εγγραφή',
+    'langswitch'=>'Αλλαγή Γλώσσας',
+    'blog' => 'Ιστολόγιο',
+    'payments' => 'Πληρωμές',
+    'profile' => 'Προφίλ',
 ];

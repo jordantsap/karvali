@@ -162,12 +162,12 @@
                         <thead>
                         <tr>
                             <th scope="col">#</th>
-                            <th scope="col">Title</th>
-                            <th scope="col">Category</th>
-                            <th scope="col">Logo</th>
-                            <th scope="col">Price</th>
-                            <th scope="col">Description</th>
-                            <th scope="col">Add to Cart</th>
+                            <th scope="col">{{ __('front.title') }}</th>
+                            <th scope="col">{{ __('front.category') }}</th>
+                            <th scope="col">{{ __('front.logo') }}</th>
+                            <th scope="col">{{ __('front.price') }}</th>
+                            <th scope="col">{{ __('front.description') }}</th>
+                            <th scope="col">{{ __('front.add_to_cart') }}</th>
                         </tr>
                         </thead>
                         @foreach($company->products->where('active',1) as $product)
@@ -200,7 +200,7 @@
                                         <div class="modal-header">
                                         <img width="100%" src="{{asset($product->logo)}}" alt="">
                                             <h5 class="modal-title" id="exampleModalLabel">{{$product->title}}</h5>
-                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('front.close') }}">
                                                 <span aria-hidden="true">&times;</span>
                                             </button>
                                         </div>
@@ -226,7 +226,7 @@
                                             </form>
                                         </div>
                                         <div class="modal-footer">
-                                            <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                                            <button type="button" class="btn btn-danger" data-dismiss="modal">{{ __('front.close') }}</button>
 {{--                                            <button type="button" class="btn btn-primary">Save changes</button>--}}
                                         </div>
                                     </div>
@@ -237,7 +237,7 @@
                         @endforeach
                     </table>
                 @else
-                    <p class="text-center">No published products</p>
+                    <p class="text-center">{{ __('front.no_published_products') }}</p>
                 @endif
 
             </div>
@@ -269,7 +269,7 @@
                         <input type="hidden" name="commentable_id" value="{{$company->products->pluck('id')}}">
                         <input type="hidden" name="commentable_type" value="App\Company">
                         <div class="form-group">
-                            <label for="email">Email</label>
+                            <label for="email">{{ __('front.email') }}</label>
                             @if (Auth::user())
                                 <input type="email" class="form-control" id="email" name="email"
                                        value="{{auth()->user()->email }}"

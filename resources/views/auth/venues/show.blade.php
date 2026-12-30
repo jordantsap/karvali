@@ -6,7 +6,7 @@
     <h1>
       Venue : {{$venue->title}}
       @can ('update-venues', App\Models\Venue::class)
-        <small><a class="btn btn-primary" href="{{route('owner.venues.edit', $venue->id)}}">Edit</a> - <a class="btn btn-warning" href="javascript:history.back()">Go Back</a></small>
+        <small><a class="btn btn-primary" href="{{route('owner.venues.edit', $venue->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
       @endcan
     </h1>
   </section>
@@ -16,14 +16,14 @@
       <div class="box-body">
           <div class="row">
               <div class="col-xs-2 form-group">
-                  <label for="active"> Active
+                  <label for="active"> {{ __('panel.active') }}
                       <input type="checkbox" name="active" value="1" @if ($venue->active == 1)
                           {{'checked'}}
                           @endif>
                   </label>
               </div>
               <div class="col-xs-5 form-group">
-                  <label for="price">Τιμή Εισόδου</label>
+                  <label for="price">{{ __('panel.entrance_price') }}</label>
                   <div class="input-group">
                       <input type="text" placeholder="{{ $venue->entrance }}" value="{{ $venue->entrance }}" class="form-control" id="entrance" name="entrance">
                       <span class="input-group-addon">
@@ -32,7 +32,7 @@
                   </div>
               </div>
               <div class="col-xs-5 form-group">
-                  <label for="telephone">Τηλέφωνο</label>
+                  <label for="telephone">{{ __('panel.phone') }}</label>
                   <div class="input-group">
                       <input type="text" class="form-control" id="telephone" name="telephone" placeholder="{{ $venue->telephone }}" disabled>
                       <span class="input-group-addon">
@@ -44,7 +44,7 @@
 
 {{--          <div class="row">--}}
 {{--              <div class="col-xs-3 form-group">--}}
-{{--                  <label for="start_date">Ημερομηνία Έναρξης</label>--}}
+{{--                  <label for="start_date">{{ __('panel.start_date') }}</label>--}}
 {{--                  <div class="input-group">--}}
 {{--                      <input type="date" value="{{ $venue->start_date }}" class="form-control" id="start_date" name="start_date">--}}
 {{--                      <span class="input-group-addon">--}}
@@ -54,7 +54,7 @@
 {{--              </div>--}}
 {{--              <div class="col-xs-3">--}}
 {{--                  <div class="form-group">--}}
-{{--                      <label for="start_time">Ώρα Έναρξης</label>--}}
+{{--                      <label for="start_time">{{ __('panel.start_time') }}</label>--}}
 {{--                      <div class="input-group">--}}
 {{--                          <input type="time" value="{{ $venue->start_time }}" class="form-control" id="start_time" name="start_time">--}}
 {{--                          <span class="input-group-addon">--}}
@@ -64,7 +64,7 @@
 {{--                  </div>--}}
 {{--              </div>--}}
 {{--              <div class="col-xs-3 form-group">--}}
-{{--                  <label for="start_date">Ημερομηνία Λήξης</label>--}}
+{{--                  <label for="start_date">{{ __('panel.end_date') }}</label>--}}
 {{--                  <div class="input-group">--}}
 {{--                      <input type="date" value="{{ $venue->end_date }}" class="form-control" id="end_date" name="end_date">--}}
 {{--                      <span class="input-group-addon">--}}
@@ -74,7 +74,7 @@
 {{--              </div>--}}
 {{--              <div class="col-xs-3">--}}
 {{--                  <div class="form-group">--}}
-{{--                      <label for="end_time">Ώρα Λήξης</label>--}}
+{{--                      <label for="end_time">{{ __('panel.end_time') }}</label>--}}
 {{--                      <div class="input-group">--}}
 {{--                          <input type="time" value="{{ $venue->end_time }}" class="form-control" id="end_time" name="end_time" disabled>--}}
 {{--                          <span class="input-group-addon">--}}
@@ -88,7 +88,7 @@
 
               <div class="col-xs-6">
                   <div class="form-group">
-                      <label for="website">Ιστοσελίδα</label>
+                      <label for="website">{{ __('panel.website') }}</label>
                       <div class="input-group">
                           <input type="text" class="form-control" id="website" name="website" placeholder="{{ $venue->website }}">
                           <span class="input-group-addon">
@@ -99,7 +99,7 @@
               </div>
               <div class="col-xs-6">
                   <div class="form-group">
-                      <label for="email">E-Mail</label>
+                      <label for="email">{{ __('panel.e_mail') }}</label>
                       <div class="input-group">
                           <input type="email" class="form-control" id="email" name="email" placeholder="{{ $venue->email }}">
                           <span class="input-group-addon">
@@ -135,9 +135,9 @@
           </div><!--row-->
 
           <div class="form-group">
-            <label for="title">Ονομασία Εκδήλωσης - Διοργανωτή</label>
+            <label for="title">{{ __('panel.event_organizer_name') }}</label>
             <div class="input-group">
-              <input type="text" value="{{ $venue->title }}" class="form-control" name="title" id="title" placeholder="Enter Name" disabled>
+              <input type="text" value="{{ $venue->title }}" class="form-control" name="title" id="title" placeholder="{{ __('panel.enter_name') }}" disabled>
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-home"></span>
               </span>
@@ -145,21 +145,21 @@
           </div>
 
           <div class="form-group">
-            <label for="meta_description">Meta Decription</label>
+            <label for="meta_description">{{ __('panel.meta_description') }}</label>
             <input type="text" value="{{$venue->meta_description}}" class="form-control" id="meta_description" placeholder="meta_description" disabled>
           </div>
 
           <div class="form-group">
-            <label for="meta_keywords">Meta Keywords</label>
+            <label for="meta_keywords">{{ __('panel.meta_keywords') }}</label>
             <input type="text" value="{{$venue->meta_keywords}}" class="form-control" id="meta_keywords" placeholder="meta_keywords" disabled>
           </div>
 
         <div class="row">
           <div class="col-xs-12">
             <div class="form-group">
-              <label for="description">Περιγραφή</label>
+              <label for="description">{{ __('front.description') }}</label>
               <div class="input-group">
-                <textarea name="description" placeholder="Description" id="description" class="form-control" rows="5" required>{{ $venue->description }}</textarea>
+                <textarea name="description" placeholder="{{ __('front.description') }}" id="description" class="form-control" rows="5" required>{{ $venue->description }}</textarea>
                 <span class="input-group-addon">
                   <span class="glyphicon glyphicon-info-sign"></span>
                 </span>
@@ -169,7 +169,7 @@
         </div>
           <div class="row">
               <div class="col-xs-3 form-group">
-                  <label for="header">Header</label>
+                  <label for="header">{{ __('panel.header_2') }}</label>
                   <div class="input-group">
                       <img width="100%" height="200px" src="{{ asset($venue->header) }}" alt="{{ $venue->title }}">
                   </div>
@@ -177,7 +177,7 @@
 
               <div class="col-xs-3">
                   <div class="form-group">
-                      <label for="logo">Λογότυπο</label>
+                      <label for="logo">{{ __('front.logo') }}</label>
                       <div class="input-group">
                           <img width="100%" height="200px" src="{{ asset($venue->logo) }}" alt="{{ $venue->title }}">
                       </div>
@@ -185,7 +185,7 @@
               </div>
               <div class="col-xs-3">
                   <div class="form-group">
-                      <label for="image1">Εικόνα Αρχικης</label>
+                      <label for="image1">{{ __('panel.homepage_image_2') }}</label>
                       <div class="input-group">
                           <img width="100%" height="200px" src="{{ asset($venue->image1) }}" alt="{{ $venue->title }}">
                       </div>
@@ -193,7 +193,7 @@
               </div>
               <div class="col-xs-3">
                   <div class="form-group">
-                      <label for="image2">Εικόνα Λίστας Συλλόγων</label>
+                      <label for="image2">{{ __('panel.association_list_image') }}</label>
                       <div class="input-group">
                           <img width="100%" height="200px" src="{{ asset($venue->image2)}}" alt="{{ $venue->title }}">
                       </div>
@@ -201,7 +201,7 @@
               </div>
               <div class="col-xs-3">
                   <div class="form-group">
-                      <label for="image3">Εικόνες Σελίδας</label>
+                      <label for="image3">{{ __('panel.page_images') }}</label>
                       <div class="input-group">
                           <img width="100%" height="200px" src="{{ asset($venue->image3) }}" alt="{{ $venue->title }}">
                       </div>
@@ -211,7 +211,7 @@
                   <div class="container-fluid">
                       <div class="row">
                           <div class="col-xs-12">
-                              <label for="image3"> <h1>{{__('Λοιπές Εικόνες')}}</h1></label>
+                              <label for="image3"> <h1>{{__('front.other_images')}}</h1></label>
                           </div>
                           @foreach($venue->images as $upload)
                               <div class="col-xs-1 col-md-3">

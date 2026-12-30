@@ -7,7 +7,7 @@
             <h1>
                 Albums
                 @can ('create_albums', App\Album::class)
-                    <small><a class="btn btn-primary" href="{{route('albums.create')}}">Add New</a></small>
+                    <small><a class="btn btn-primary" href="{{route('albums.create')}}">{{ __('panel.add_new') }}</a></small>
                 @endcan
             </h1>
         </section>
@@ -23,11 +23,11 @@
                                 <thead>
                                 <tr>
                                     <th>id</th>
-                                    <th>Title</th>
-                                    <th>Cover_Image</th>
-                                    <th>Description</th>
+                                    <th>{{ __('front.title') }}</th>
+                                    <th>{{ __('panel.cover_image') }}</th>
+                                    <th>{{ __('front.description') }}</th>
                                     @can ('view_albums','update_albums', App\Album::class)
-                                        <th>Actions</th>
+                                        <th>{{ __('front.actions') }}</th>
                                     @endcan
                                 </tr>
                                 </thead>
@@ -47,11 +47,11 @@
                                         <td>{{Str::limit($album->description, 20)}}</td>
                                         <td>
                                             @can ('update_albums', App\Album::class)
-                                                <a class="btn btn-primary" href="{{route('albums.edit', $album->id)}}">Edit</a>
+                                                <a class="btn btn-primary" href="{{route('albums.edit', $album->id)}}">{{ __('panel.edit') }}</a>
                                                 -
                                             @endcan
                                             @can ('view_albums', App\Album::class)
-                                                <a class="btn btn-primary" href="{{route('albums.show', $album->id)}}">View</a>
+                                                <a class="btn btn-primary" href="{{route('albums.show', $album->id)}}">{{ __('panel.view') }}</a>
                                             @endcan
                                             @can ('delete_albums', \App\Models\unused\Album::class)
                                                 <form action="{{ route('albums.destroy', $album->id) }}"
@@ -59,7 +59,7 @@
                                                     {{ csrf_field() }}
                                                     {{ method_field('DELETE') }}
                                                     <br>
-                                                    <button type="submit" class="btn btn-primary">Delete</button>
+                                                    <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
                                                 </form>
                                             @endcan
                                         </td>
@@ -69,11 +69,11 @@
                                 <tfoot>
                                 <tr>
                                     <th>id</th>
-                                    <th>Title</th>
-                                    <th>Cover_Image</th>
-                                    <th>Description</th>
+                                    <th>{{ __('front.title') }}</th>
+                                    <th>{{ __('panel.cover_image') }}</th>
+                                    <th>{{ __('front.description') }}</th>
                                     @can ('view_albums','update_albums', App\Album::class)
-                                        <th>Actions</th>
+                                        <th>{{ __('front.actions') }}</th>
                                     @endcan
                                 </tr>
                                 </tfoot>

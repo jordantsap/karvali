@@ -22,12 +22,13 @@ class Booking extends Model implements TranslatableContract
      * @var array
      */
     protected $casts = [
-        'check_in_date' => 'date:d-m-Y',
-        'check_out_date' => 'date:d-m-Y',
+        'check_in_date' => 'date:Y-m-d',
+        'check_out_date' => 'date:Y-m-d',
+        'total_price' => 'decimal:2',
 //        'check_out_time' => 'date:d-m-Y',
 //        'check_in_time' => 'date:d-m-Y',
     ];
-    protected $fillable = ['check_in_date', 'check_out_date','room_id','adults','children', 'status','email'];
+    protected $fillable = ['check_in_date', 'check_out_date','room_id','user_id','adults','children', 'status','email','total_price','nights','payment_method','payment_status','amount_paid','deposit_amount'];
 
     protected array $translatedAttributes = [
         'name',

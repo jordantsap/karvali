@@ -48,8 +48,8 @@ class DatabaseSeeder extends Seeder
         $this->call(CompanyTypeSeeder::class);
         $this->call(ProductTypeSeeder::class);
         $this->call(AmenitySeeder::class);
-        $this->call(MembershipSeeder::class);
         $this->call(PlanSeeder::class);
+        $this->call(MembershipSeeder::class);
         $this->call(GroupTypeSeeder::class);
 
         $this->call(AttributeTypeSeeder::class);
@@ -64,6 +64,7 @@ class DatabaseSeeder extends Seeder
        $this->call(ProductsTableSeeder::class);
 
        $this->call(GroupsTableSeeder::class);
+       $this->call(PostsTableSeeder::class);
 //
 //
 

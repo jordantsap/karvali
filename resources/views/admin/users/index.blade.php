@@ -5,9 +5,9 @@
     <!-- Content Header (Page header) -->
     <section class="content-header">
       <h1>
-        Users
+        {{ __('panel.users') }}
         @can ('create_users', App\User::class)
-          <small><a class="btn btn-primary" href="{{route('users.create')}}">New User</a></small>
+          <small><a class="btn btn-primary" href="{{route('users.create')}}">{{ __('panel.new_user') }}</a></small>
         @endcan
       </h1>
     </section>
@@ -21,15 +21,15 @@
                 <thead>
                 <tr>
                   <th>id</th>
-                  <th>Roles</th>
-                  <th>Active</th>
-                  <th>FullName</th>
-                  <th>UserName</th>
-                  <th>Email</th>
-                  <th>Created</th>
-                  <th>Verified</th>
+                  <th>{{ __('panel.roles') }}</th>
+                  <th>{{ __('panel.active') }}</th>
+                  <th>{{ __('panel.full_name') }}</th>
+                  <th>{{ __('panel.username') }}</th>
+                  <th>{{ __('front.email') }}</th>
+                  <th>{{ __('panel.created') }}</th>
+                  <th>{{ __('panel.verified') }}</th>
                   @can ('view_users','update_users', App\User::class)
-                    <th>Actions</th>
+                    <th>{{ __('front.actions') }}</th>
                   @endcan
                 </tr>
                 </thead>
@@ -50,10 +50,10 @@
                     <td>{{$user->email_verified_at}}</td>
                     <td>
                     @can ('update_users', App\User::class)
-                        <a class="btn btn-primary" href="{{route('users.edit', $user->id)}}">Edit</a> -
+                        <a class="btn btn-primary" href="{{route('users.edit', $user->id)}}">{{ __('panel.edit') }}</a> -
                       @endcan
                       @can ('view_users', App\Role::class)
-                        <a class="btn btn-primary" href="{{route('users.show', $user->id)}}">View</a>
+                        <a class="btn btn-primary" href="{{route('users.show', $user->id)}}">{{ __('panel.view') }}</a>
                       @endcan
                     </td>
                   </tr>
@@ -62,14 +62,14 @@
                 <tfoot>
                   <tr>
                     <th>id</th>
-                    <th>Active</th>
-                    <th>Created at</th>
-                    <th>Verified</th>
-                    <th>FullName</th>
-                    <th>UserName</th>
-                    <th>Email</th>
+                    <th>{{ __('panel.active') }}</th>
+                    <th>{{ __('panel.created_at_2') }}</th>
+                    <th>{{ __('panel.verified') }}</th>
+                    <th>{{ __('panel.full_name') }}</th>
+                    <th>{{ __('panel.username') }}</th>
+                    <th>{{ __('front.email') }}</th>
                     @can ('view_users','update_users', App\User::class)
-                      <th>Actions</th>
+                      <th>{{ __('front.actions') }}</th>
                     @endcan
                   </tr>
                 </tfoot>

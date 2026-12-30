@@ -1,6 +1,6 @@
 @extends('errors::illustrated-layout')
 
-@section('title', __('Too Many Requests'))
+@section('title', __('front.too_many_requests'))
 @section('code', '429')
-@section('message', __('Too Many Requests'))
+@section('message', __('front.too_many_requests'))
 @section('image', asset('images/errorpage.jpg'))

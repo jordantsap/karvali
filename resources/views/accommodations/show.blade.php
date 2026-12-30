@@ -150,7 +150,7 @@
                                 @endforeach
                             </div>
                             @if(count($room->images) > 0)
-                                    <h1>Main images</h1>
+                                    <h1>{{ __('room_labels.main_images') }}</h1>
                                 <div class="col-xs-2">
                                     @foreach($room->images as $upload)
                                         <a data-lightbox="room" data-title="{{$room->title}}" data-alt="{{$room->title}}"
@@ -160,24 +160,24 @@
                                     @endforeach
                                 </div>
                                     @else
-                                        <div class="col-xs-3">No general images</div>
+                                        <div class="col-xs-3">{{ __('room_labels.no_images') }}</div>
                                     @endif
                                 <div class="col-xs-3">
-                                    {{__('Room Type: ').$room->roomType->title}} <br>
+                                    {{__('room_labels.room_type').$room->roomType->title}} <br>
                                     {{--                                {{$availableDates}}--}}
-                                    {{__('Beds: ').$room->beds}}<br>
-                                    {{__('Adults: ').$room->adults}}<br>
-                                    {{__('Kids: ').$room->kids}}<br>
-                                    {{__('Capacity: ').$room->capacity}}<br>
-                                    {{__('Price: ').$room->price}}<br>
+                                    {{__('room_labels.beds').$room->beds}}<br>
+                                    {{__('room_labels.adults').$room->adults}}<br>
+                                    {{__('room_labels.kids').$room->kids}}<br>
+                                    {{__('room_labels.capacity').$room->capacity}}<br>
+                                    {{__('room_labels.price').$room->price}}<br>
                                     @if($room->amenities())
                                         @foreach($room->amenities as $amenity)
                                             {{$amenity->title}}<br>
                                         @endforeach
                                     @else
-                                    <h4>{{__('No amenities')}}</h4>
+                                    <h4>{{__('room_labels.no_amenities')}}</h4>
                                     @endif
-                                    {{ __('Description: ').Str::limit($room->description, 100) }}
+                                    {{ __('room_labels.description').Str::limit($room->description, 100) }}
                                 </div>
                                 <div class="col-xs-4">
                                     <h4 class="card-title"><a
@@ -188,38 +188,38 @@
                                     {{--                }} - {{ __('page.from') }}:{{ $room->start_time }} - {{ __('page.until')--}}
                                     {{--                }}: {{$room->end_time}}</p>--}}
                                     {{__('page.checkavailability')}}
-                                    <form method="POST" action="{{ route('front.bookings.store', $room->id) }}">
+                                    <form method="POST" data-booking-form data-quote-url="{{ route('front.bookings.quote', $room->id) }}" action="{{ route('front.bookings.store', $room->id) }}">
                                         @csrf
                                         <input type="hidden" id="room_id" name="room_id" value="{{ $room->id }}" required>
 {{--                                        <div class="form-group">--}}
 {{--                                            <label for="title">{{__('form.name')}}</label>--}}
 {{--                                            <input class="form-control" type="text" id="name" name="name"--}}
-{{--                                                   placeholder="Enter your name here" required>--}}
+{{--                                                   placeholder="{{ __('front.enter_name') }}" required>--}}
 {{--                                        </div>--}}
 {{--                                        @if(auth()->user())--}}
 {{--                                            <div class="form-group">--}}
 {{--                                                <label for="email">{{__('form.email')}}</label>--}}
 {{--                                                <input class="form-control" type="email" id="email" name="email"--}}
-{{--                                                       value="{{auth()->user()?->email}}" placeholder="Enter your email here">--}}
+{{--                                                       value="{{auth()->user()?->email}}" placeholder="{{ __('front.enter_email') }}">--}}
 {{--                                            </div>--}}
 {{--                                        @else--}}
-{{--                                            <a href="{{route('login')}}">Login</a> or--}}
+{{--                                            <a href="{{route('login')}}">{{ __('front.login') }}</a> or--}}
 {{--                                            <a href="{{route('register.customer')}}">register to make the booking</a>--}}
 {{--                                        @endif--}}
                                         <div class="row">
                                             <div class="col-xs-6 form-group">
-                                                <label for="check_in_date">Check in date</label>
+                                                <label for="check_in_date">{{ __('room_labels.check_in') }}</label>
                                                 <select name="check_in_date" class="form-control" id="check_in_date">
-                                                    <option value="">Select Check-in Date</option>
+                                                    <option value="">{{ __('room_labels.select_check_in') }}</option>
                                                     @foreach ($room->getAvailableDates() as $date)
                                                         <option value="{{ $date }}">{{ $date }}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
                                             <div class="col-xs-6 form-group">
-                                                <label for="check_out_date">Check out date</label>
+                                                <label for="check_out_date">{{ __('room_labels.check_out') }}</label>
                                                 <select name="check_out_date" class="form-control" id="check_out_date">
-                                                    <option value="">Select Check-Out Date</option>
+                                                    <option value="">{{ __('room_labels.select_check_out') }}</option>
                                                     @foreach ($room->getAvailableDates() as $date)
                                                         <option value="{{ $date }}">{{ $date }}</option>
                                                     @endforeach
@@ -229,32 +229,33 @@
                                         <div class="row">
                                             <div class="col-xs-6">
                                                 <div class="form-group">
-                                                    <label for="adults">adults</label>
+                                                    <label for="adults">{{ __('room_labels.adults_label') }}</label>
                                                     <input type="number" min="1" value="1" class="form-control" name="adults"
                                                            id="adults"
-                                                           placeholder="adults">
+                                                           placeholder="{{ __('front.adults') }}">
                                                 </div>
                                             </div>
                                             <div class="col-xs-6">
                                                 <div class="form-group">
-                                                    <label for="children">children</label>
+                                                    <label for="children">{{ __('room_labels.children_label') }}</label>
                                                     <input type="number" class="form-control" name="children" id="children"
-                                                           placeholder="children">
+                                                           placeholder="{{ __('front.children') }}">
                                                 </div>
                                             </div>
                                         </div>
-                                        <button type="submit" class="btn btn-primary">Submit</button>
-                                    </form>
+                                        <button type="submit" class="btn btn-primary">{{ __('room_labels.submit') }}</button>
+                                    @include('partials.booking-payment')
+</form>
                                 </div>
 
                                 @if(count($room->bookings))
                                     <div class="col-xs-12">
-                                        <h2>{{ $room->title }}'s Bookings</h2>
+                                        <h2>{{ $room->title }} — {{ __('room_labels.bookings') }}</h2>
                                         <ul class="list-group">
                                             @foreach($room->bookings as $booking)
-                                                <li class="list-group-item">{{__("Date from: "). \Carbon\Carbon::parse($booking->check_in_date)->format('d-M-Y') }}
+                                                <li class="list-group-item">{{__('front.date_from'). \Carbon\Carbon::parse($booking->check_in_date)->format('d-M-Y') }}
                                                     to {{ \Carbon\Carbon::parse($booking->check_out_date)->format('d-M-Y') }}
-                                                    {{ __("Time from: "). \Carbon\Carbon::parse($booking->check_in_time)->format('H:i A') }}
+                                                    {{ __('front.time_from'). \Carbon\Carbon::parse($booking->check_in_time)->format('H:i A') }}
                                                     to {{ \Carbon\Carbon::parse($booking->check_out_time)->format('H:i A') }}
                                                     -
                                                     {{$booking->status}}</li>
@@ -299,7 +300,7 @@
                         <input type="hidden" name="commentable_id" value="{{$accommodation->id}}">
                         <input type="hidden" name="commentable_type" value="App\Models\Accommodation">
                         <div class="form-group">
-                            <label for="email">Email</label>
+                            <label for="email">{{ __('front.email') }}</label>
                             @if (Auth::user())
                                 <input type="email" class="form-control" id="email" name="email"
                                        value="{{auth()->user()->email }}"
@@ -367,3 +368,5 @@
 
 {{--    </script>--}}
 {{--@endsection--}}
+
+<script src="{{ asset('js/booking.js') }}"></script>

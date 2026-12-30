@@ -5,9 +5,9 @@
         <!-- Content Header (Page header) -->
         <section class="content-header">
             <h1>
-                Attributes
+                {{ __('panel.attributes') }}
 {{--                @can ('create', App\Models\Attribute::class)--}}
-                    <small><a class="btn btn-primary" href="{{route('admin.attributes.create')}}">Add New</a></small>
+                    <small><a class="btn btn-primary" href="{{route('admin.attributes.create')}}">{{ __('panel.add_new') }}</a></small>
 {{--                @endcan--}}
             </h1>
         </section>
@@ -23,12 +23,12 @@
                                 <thead>
                                 <tr>
                                     <th>id</th>
-{{--                                    <th>Active</th>--}}
-                                    <th>Title</th>
-                                    <th>Slug</th>
-                                    <th>Product type</th>
+{{--                                    <th>{{ __('panel.active') }}</th>--}}
+                                    <th>{{ __('front.title') }}</th>
+                                    <th>{{ __('panel.slug') }}</th>
+                                    <th>{{ __('panel.product_type') }}</th>
 {{--                                    @can ('update', App\Models\AccommodationType::class)--}}
-                                        <th>Actions</th>
+                                        <th>{{ __('front.actions') }}</th>
 {{--                                    @endcan--}}
                                 </tr>
                                 </thead>
@@ -43,10 +43,10 @@
                                         <td>{{$attribute->productType->title}}</td>
                                         <td>
 {{--                                            @can ('update', App\Models\AccommodationType::class)--}}
-                                                <a class="btn btn-primary" href="{{route('admin.attributes.edit', $attribute->id)}}">Edit</a> -
+                                                <a class="btn btn-primary" href="{{route('admin.attributes.edit', $attribute->id)}}">{{ __('panel.edit') }}</a> -
 {{--                                            @endcan--}}
 {{--                                            @can ('view', App\Models\AccommodationType::class)--}}
-                                                <a class="btn btn-primary" href="{{route('admin.attributes.show', $attribute->id)}}">View</a>
+                                                <a class="btn btn-primary" href="{{route('admin.attributes.show', $attribute->id)}}">{{ __('panel.view') }}</a>
 {{--                                            @endcan--}}
 {{--                                            @can ('delete', [$attribute, App\Models\Attribute::class])--}}
                                                 <form action="{{ route('admin.attributes.destroy', $attribute->id) }}"
@@ -54,7 +54,7 @@
                                                     {{ csrf_field() }}
                                                     {{ method_field('DELETE') }}
                                                     <br>
-                                                    <button type="submit" class="btn btn-primary">Delete</button>
+                                                    <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
                                                 </form>
 {{--                                            @endcan--}}
                                         </td>
@@ -64,12 +64,12 @@
                                 <tfoot>
                                 <tr>
                                     <th>id</th>
-{{--                                    <th>Active</th>--}}
-                                    <th>Title</th>
-                                    <th>Slug</th>
-                                    <th>Product type</th>
+{{--                                    <th>{{ __('panel.active') }}</th>--}}
+                                    <th>{{ __('front.title') }}</th>
+                                    <th>{{ __('panel.slug') }}</th>
+                                    <th>{{ __('panel.product_type') }}</th>
 {{--                                    @can ('update', App\Models\AccommodationType::class)--}}
-                                        <th>Actions</th>
+                                        <th>{{ __('front.actions') }}</th>
 {{--                                    @endcan--}}
                                 </tr>
                                 </tfoot>

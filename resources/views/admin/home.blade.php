@@ -6,13 +6,13 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      Dashboard
-      <small>it all starts here</small>
+      {{ __('panel.dashboard') }}
+      <small>{{ __('panel.it_all_starts_here') }}</small>
     </h1>
      <ol class="breadcrumb">
-      <li><a href="#"><i class="fa fa-dashboard"></i> Home</a></li>
-      <li><a href="#">Examples</a></li>
-      <li class="active">Blank page</li>
+      <li><a href="#"><i class="fa fa-dashboard"></i> {{ __('front.home') }}</a></li>
+      <li><a href="#">{{ __('panel.examples') }}</a></li>
+      <li class="active">{{ __('panel.blank_page') }}</li>
     </ol>
   </section>
 
@@ -22,10 +22,10 @@
     <!-- Default box -->
     <div class="box">
       <div class="box-header with-border">
-        <h1 class="box-title"><b>Needs</b></h1>
+        <h1 class="box-title"><b>{{ __('panel.needs') }}</b></h1>
 
         <div class="box-tools pull-right">
-          <button type="button" class="btn btn-box-tool" data-widget="collapse" data-toggle="tooltip" title="Collapse">
+          <button type="button" class="btn btn-box-tool" data-widget="collapse" data-toggle="tooltip" title="{{ __('panel.collapse') }}">
             <i class="fa fa-minus"></i></button>
         </div>
       </div>
@@ -38,12 +38,12 @@
           @endif
           @else
           @if(auth()->user()->currentMembership && auth()->user()->currentMembership->end_date > now())
-              <p>You have an Active subscription.</p>
-              <p>Plan: {{ auth()->user()->currentMembership->plan->name }}</p>
-              <p>Start Date: {{ auth()->user()->currentMembership->start_date }}</p>
-              <p>End Date: {{ auth()->user()->currentMembership->end_date }}</p>
+              <p>{{ __('panel.you_have_an_active_subscription') }}</p>
+              <p>{{ __('panel.plan') }} {{ auth()->user()->currentMembership->plan->name }}</p>
+              <p>{{ __('panel.start_date_2') }} {{ auth()->user()->currentMembership->start_date }}</p>
+              <p>{{ __('panel.end_date_2') }} {{ auth()->user()->currentMembership->end_date }}</p>
           @else
-              <p>You do not have an active subscription.</p>
+              <p>{{ __('panel.you_do_not_have_an_active_subscription') }}</p>
           @endif
 
           @if(auth()->user()->companies()->count())
@@ -59,7 +59,7 @@
       </div>
       <!-- /.box-body -->
        <div class="box-footer">
-        Footer
+        {{ __('panel.footer') }}
       </div>
       <!-- /.box-footer-->
     </div>

@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', 'Πως Λειτουργεί')
+@section('title', __('info.howto_1'))
 @section('description', __('meta.howtopage'))
 @section('keywords', '')
 
@@ -8,7 +8,7 @@
    <div class="container">
      <div id="howto">
      <!-- Page Heading -->
-     <h1 class="text-center">Πως Λειτουργεί</h1>
+     <h1 class="text-center">{{ __('info.howto_1') }}</h1>
      <div class="divider"></div>
      <br>
      <!-- Project One -->

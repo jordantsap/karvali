@@ -7,11 +7,11 @@
 
 <div class="container">
     <div id="searchresultsheader">
-        <h1>Αναζήτηση για {{ $query }}</h1>
+        <h1>{{ __('front.search_for') }} {{ $query }}</h1>
         @include('home.form')
     </div>
     @if (!count($results))
-    <h1>No results here</h1>
+    <h1>{{ __('front.no_results') }}</h1>
     @include('home.categories')
     @else
     @foreach ($results as $result)

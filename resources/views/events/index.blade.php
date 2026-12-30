@@ -31,7 +31,7 @@
                 }}: {{$event->end_time}}</p>
               <p class="row" id="likecomment">
                 <span class="col-xs-4">
-                  <a id="btn" class="btn btn-lnik btn-block" href="{{ route('front.event.show',$event->slug) }}">View Project
+                  <a id="btn" class="btn btn-lnik btn-block" href="{{ route('front.event.show',$event->slug) }}">{{ __('front.view_project') }}
                   </a>
                 </span>
                 <span class="col-xs-4 social-button btn-link"><i class="fa fa-3x fa-thumbs-up"></i>
@@ -57,14 +57,14 @@
 
         <div class="col-xs-2">
           <div class="panel panel-primary">
-            <div class="panel-heading text-center">Κατηγορίες</div>
+            <div class="panel-heading text-center">{{ __('front.categories') }}</div>
             <!-- List group -->
             <ul class="list-group text-center">
-              <a href="{{route('front.pastevents')}}" class="list-group-item">Περασμένες Εκδηλώσεις</a>
-              <a href="{{route('front.todayevents')}}" class="list-group-item">Σημερινές Εκδηλώσεις</a>
-              <a href="{{route('front.weekevents')}}" class="list-group-item">Εκδηλώσεις Εβδομάδας</a>
-              <a href="{{route('front.monthevents')}}" class="list-group-item">Εκδηλώσεις του Μήνα</a>
-              <a href="{{route('front.upcomingevents')}}" class="list-group-item">Απερχόμενες Εκδηλώσεις</a>
+              <a href="{{route('front.pastevents')}}" class="list-group-item">{{ __('front.past_events') }}</a>
+              <a href="{{route('front.todayevents')}}" class="list-group-item">{{ __('front.today_events') }}</a>
+              <a href="{{route('front.weekevents')}}" class="list-group-item">{{ __('front.week_events') }}</a>
+              <a href="{{route('front.monthevents')}}" class="list-group-item">{{ __('front.month_events') }}</a>
+              <a href="{{route('front.upcomingevents')}}" class="list-group-item">{{ __('front.upcoming_events') }}</a>
             </ul>
           </div>
         </div>

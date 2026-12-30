@@ -1,0 +1,23 @@
+<?php
+return [
+    'title' => 'Advertising Packages',
+    'register' => 'Register',
+    'register_user' => 'User Registration',
+    'more_info' => 'More Information',
+    'free' => 'Free Package',
+    'free_headline' => 'Free Advertising for 30 days',
+    'free_month' => 'One month registration at no charge.',
+    'main' => 'Main Package',
+    'main_headline' => '30 days of advertising for €10/month',
+    'medium' => 'Medium Package',
+    'medium_headline' => '30 days of advertising for €20/month',
+    'big' => 'Big Package',
+    'big_headline' => '30 days of advertising for €30/month',
+    'renew_monthly' => 'Option to renew the package every month.',
+    'one_company' => 'Create one company.',
+    'unlimited_companies' => 'Create unlimited companies.',
+    'products' => 'Create products with sales and orders.',
+    'unlimited_products' => 'Create unlimited products with sales and orders.',
+    'fee' => 'Sales and orders with a :percent% fee per transaction.',
+    'no_fee' => 'Sales and orders with no extra fee.',
+];

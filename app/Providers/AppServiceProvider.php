@@ -31,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(Request $request): void
     {
         Schema::defaultStringLength(191);
+        // Αυτόματη συμπλήρωση γλώσσας που λείπει σε κάθε αποθήκευση.
+        foreach (config('auto_translate.models', []) as $modelClass) {
+            $modelClass::saved(fn ($model) => app(\App\Services\AutoTranslator::class)->fillMissing($model));
+        }
         if($request->segment(1)) {
             app()->setLocale($request->segment(1));
         }

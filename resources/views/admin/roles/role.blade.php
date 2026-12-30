@@ -8,7 +8,7 @@
     <h1>
       Role : {{$role->name}}
       @can ('update_roles', App\Models\Role::class)
-        <small><a class="btn btn-primary" href="{{route('roles.edit', $role->id)}}">Edit</a></small>
+        <small><a class="btn btn-primary" href="{{route('roles.edit', $role->id)}}">{{ __('panel.edit') }}</a></small>
       @endcan
     </h1>
   </section>
@@ -20,15 +20,15 @@
     <div class="box">
       <div class="box-body">
         <div class="form-group">
-          <label for="roleid">Role id</label>
-          <input type="text" value="{{$role->id}}" class="form-control" id="roleid" placeholder="Role id">
+          <label for="roleid">{{ __('panel.role_id') }}</label>
+          <input type="text" value="{{$role->id}}" class="form-control" id="roleid" placeholder="{{ __('panel.role_id') }}">
         </div>
         <div class="form-group">
-          <label for="rolename">Role Name</label>
-          <input type="text" class="form-control" value="{{$role->name}}" id="rolename" placeholder="Rokle Name">
+          <label for="rolename">{{ __('panel.role_name') }}</label>
+          <input type="text" class="form-control" value="{{$role->name}}" id="rolename" placeholder="{{ __('panel.role_name') }}">
         </div>
         <div class="form-group">
-          <label for="permissions">Permissions</label>
+          <label for="permissions">{{ __('panel.permissions') }}</label>
           @foreach ($permissions->chunk(4) as $chunk)
             <div class="row">
                 @foreach ($chunk as $permission)
@@ -48,7 +48,7 @@
       </div>
       <!-- /.box-body -->
       {{-- <div class="box-footer">
-        Footer
+        {{ __('panel.footer') }}
       </div> --}}
       <!-- /.box-footer-->
     </div>

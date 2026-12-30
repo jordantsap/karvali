@@ -49,7 +49,7 @@
                                         <a href="{{ route('front.accommodation.show', $accommodation->slug) }}">{{ Str::limit($accommodation->title, 20) }}</a>
                                     </h2>
                                     <div class="">
-                                        {{__('Rooms: ') .$accommodation->rooms->where('active',1)->count()}}
+                                        {{__('front.rooms_label') .$accommodation->rooms->where('active',1)->count()}}
                                     </div>
                                     <div class="row" id="likecomment">
                                         <div class="col-xs-6 text-center">

@@ -5,9 +5,9 @@
     <!-- Content Header (Page header) -->
     <section class="content-header">
       <h1>
-        Events
+        {{ __('front.events') }}
         @can ('create-events', App\Models\Event::class)
-          <small><a class="btn btn-primary" href="{{route('admin.events.create')}}">New</a></small>
+          <small><a class="btn btn-primary" href="{{route('admin.events.create')}}">{{ __('front.new') }}</a></small>
         @endcan
       </h1>
     </section>
@@ -22,12 +22,12 @@
                 <thead>
                 <tr>
                   <th>id</th>
-                  <th>Active</th>
-                  <th>Title</th>
-                  <th>Logo</th>
-                  <th>Description</th>
+                  <th>{{ __('panel.active') }}</th>
+                  <th>{{ __('front.title') }}</th>
+                  <th>{{ __('front.logo') }}</th>
+                  <th>{{ __('front.description') }}</th>
                   @can ('view-events','update-events', App\Models\Event::class)
-                    <th>Actions</th>
+                    <th>{{ __('front.actions') }}</th>
                   @endcan
                 </tr>
                 </thead>
@@ -41,10 +41,10 @@
                     <td>{{Str::limit($event->description, 20)}}</td>
                     <td>
                     @can ('update-events', App\Event::class)
-                        <a class="btn btn-primary" href="{{route('admin.events.edit', $event->id)}}">Edit</a> -
+                        <a class="btn btn-primary" href="{{route('admin.events.edit', $event->id)}}">{{ __('panel.edit') }}</a> -
                       @endcan
                       @can ('view-events', App\Event::class)
-                        <a class="btn btn-primary" href="{{route('admin.events.show', $event->id)}}">View</a>
+                        <a class="btn btn-primary" href="{{route('admin.events.show', $event->id)}}">{{ __('panel.view') }}</a>
                       @endcan
                       @can ('delete-events', App\Models\Event::class)
                           <form action="{{ route('admin.events.destroy', $event->id) }}"
@@ -52,7 +52,7 @@
                               {{ csrf_field() }}
                               {{ method_field('DELETE') }}
                               <br>
-                              <button type="submit" class="btn btn-primary">Delete</button>
+                              <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
                           </form>
                       @endcan
                     </td>
@@ -62,12 +62,12 @@
                 <tfoot>
                   <tr>
                     <th>id</th>
-                    <th>Active</th>
-                    <th>Title</th>
-                    <th>Image</th>
-                    <th>Description</th>
+                    <th>{{ __('panel.active') }}</th>
+                    <th>{{ __('front.title') }}</th>
+                    <th>{{ __('panel.image') }}</th>
+                    <th>{{ __('front.description') }}</th>
                     @can ('view-events','update-events', App\Event::class)
-                      <th>Actions</th>
+                      <th>{{ __('front.actions') }}</th>
                     @endcan
                   </tr>
                 </tfoot>

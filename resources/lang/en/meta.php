@@ -21,17 +21,17 @@ return [
     'postspagedescription' => 'News to inform the citizen and local news of the county and the place',
     'postspagekeywords'=>'news, blog, community news, new community',
 
-    'companycategorydescription'=>'Τύποι καταστημάτων Νέας Καρβάλης, είδος',
-    'companycategorykeywords'=>'τυποι καταστημάτων στη νεα καρβαλη, ειδη καταστημάτων στη νεα καρβάλη',
+    'companycategorydescription'=>'Shop types of Nea Karvali',
+    'companycategorykeywords'=>'shop types in Nea Karvali, kinds of shops in Nea Karvali',
 
-    'groupcategorydescription'=>'σύλλογος Νέας Καρβάλης',
-    'groupcategorykeywords'=>'τυποι συλλόγων στη νεα καρβαλη, ειδη συλλόγων στη νεα καρβάλη, Τύποι συλλόγων Νέας Καρβάλης,',
+    'groupcategorydescription'=>'Clubs of Nea Karvali',
+    'groupcategorykeywords'=>'club types in Nea Karvali, kinds of clubs in Nea Karvali',
 
-    'postcategorydescription'=>'Αναρτήσεις απο τη Νέα Καρβάλη',
-    'postcategorykeywords'=>'Τύποι Αναρτήσεων απο τη Νέα Καρβάλη, τοπικα νεα Νέας Καρβάλης, τοπικές ειδήσεις απο τη Νέα Καρβάλη',
+    'postcategorydescription'=>'Posts from Nea Karvali',
+    'postcategorykeywords'=>'Post types from Nea Karvali, local news of Nea Karvali',
 
-    'productcategorydescription'=>'Νέα Καρβάλη προιοντα',
-    'productcategorykeywords'=>'είδη προιοντων στη Νέα Καρβάλη,τύποι προιοντων Νέας Καρβάλης, τοπικά προιοντα στη Νέα Καρβάλη, τοπικά προιοντα Νέας Καρβάλης',
+    'productcategorydescription'=>'Nea Karvali products',
+    'productcategorykeywords'=>'kinds of products in Nea Karvali, product types of Nea Karvali, local products in Nea Karvali',
 
     'cameraspagedescription' => 'See what\'s happening now in Nea Karvali from real-time Real-Time Webcams in New Karvali',
     'cameraspagekeywords' => 'web cameras, online new karvali cameras, view real-time video, see what\'s happening now in Nea Karvali',
@@ -59,4 +59,12 @@ return [
     'thankyoupagedescription' =>'Thank you for your order',
     'checkoutpagedescription'=>'Checkout page',
     'cartpagedescription'=>'Cart page',
+    'aboutpage' => 'About Nea Karvali and its guide',
+    'affiliatespage' => 'Affiliates of the Nea Karvali guide',
+    'helppage' => 'Help for using the Nea Karvali guide',
+    'howtopage' => 'How to use the Nea Karvali guide',
+    'register' => 'User registration in the Nea Karvali guide',
+    'searchresultspagedescription' => 'Search results in the Nea Karvali guide',
+    'searchresultspagekeywords' => 'search nea karvali',
+    'servicespage' => 'Services of the Nea Karvali guide',
 ];

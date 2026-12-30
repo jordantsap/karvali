@@ -74,4 +74,12 @@ return [
     'description' => 'Description',
     'createbookings' => 'Create Booking',
     'checkavailability' => 'Check Availability',
+    'privacy_text1' => 'User privacy and the complete security of the professional guide are our first concern.',
+    'privacy_text2' => 'On the nea-karvali.gr guide website we always use accepted means to protect your Personal Information and proven security methods.',
+    'personaldata_text1' => 'In the nea-karvali.gr professional guide we use your data to provide and improve the Service.',
+    'personaldata_text2' => 'We collect information to offer the best possible improvement of the service and we safeguard the data belonging to users.',
+    'services_text1' => 'The services of nea-karvali.gr are provided to improve the Service and the best possible use of the www.nea-karvali.gr platform.',
+    'services_text2' => 'Nea Karvali services are provided after agreement of the user with the general administrator or the service provision manager.',
+    'tagsheader' => 'Tags',
+    'hotels' => 'Hotels',
 ];

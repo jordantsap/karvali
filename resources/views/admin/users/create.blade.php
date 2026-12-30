@@ -6,8 +6,8 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      Create New User
-      {{-- <small>it all starts here</small> --}}
+      {{ __('panel.create_new_user') }}
+      {{-- <small>{{ __('panel.it_all_starts_here') }}</small> --}}
     </h1>
   </section>
 
@@ -23,39 +23,39 @@
             <div class="col-xs-6">
 
               <div class="form-group">
-                <label for="fullname">FullName</label>
-                <input type="text" name="fullname" class="form-control" id="fullname" placeholder="FullName" value="{{old('fullname')}}" required>
+                <label for="fullname">{{ __('panel.full_name') }}</label>
+                <input type="text" name="fullname" class="form-control" id="fullname" placeholder="{{ __('panel.full_name') }}" value="{{old('fullname')}}" required>
               </div>
               <div class="form-group">
-                <label for="username">UserName</label>
-                <input type="text" name="username" value="{{old('username')}}" class="form-control" id="username" placeholder="Enter UserName">
+                <label for="username">{{ __('panel.username') }}</label>
+                <input type="text" name="username" value="{{old('username')}}" class="form-control" id="username" placeholder="{{ __('panel.enter_username') }}">
               </div>
 
               <div class="form-group">
-                <label for="email">E-Mail</label>
-                <input type="email" name="email" class="form-control" id="email" placeholder="Email" value="{{old('email')}}" required>
+                <label for="email">{{ __('panel.e_mail') }}</label>
+                <input type="email" name="email" class="form-control" id="email" placeholder="{{ __('front.email') }}" value="{{old('email')}}" required>
               </div>
             </div>
           <div class="col-xs-6">
             <div class="form-group">
-              <label for="tel">Τηλέφωνο</label>
+              <label for="tel">{{ __('panel.phone') }}</label>
               <input type="text" name="tel" class="form-control" id="tel" placeholder="π.χ. 2510316362" value="{{old('tel')}}" required>
             </div>
             <div class="form-group">
-              <label for="mobile">Κινητό τηλ</label>
-              <input type="text" name="mobile" class="form-control" id="tel" placeholder="Κινητό τηλ" value="{{old('mobile')}}" required>
+              <label for="mobile">{{ __('panel.mobile_phone') }}</label>
+              <input type="text" name="mobile" class="form-control" id="tel" placeholder="{{ __('panel.mobile_phone') }}" value="{{old('mobile')}}" required>
             </div>
 
             <div class="form-group">
-              <label for="active">Activate</label>
+              <label for="active">{{ __('panel.activate') }}</label>
               <div class="col-xs-12">
                 <div class="checkbox">
-                  <input type="checkbox" name="active" value="1" class="minimal"> Active
+                  <input type="checkbox" name="active" value="1" class="minimal"> {{ __('panel.active') }}
                 </div>
               </div>
             </div>
             <div class="form-group">
-              <label for="roles">Assign Role</label>
+              <label for="roles">{{ __('panel.assign_role') }}</label>
               <div class="col-xs-12">
               @foreach ($roles as $role)
                     <div class="checkbox">
@@ -71,7 +71,7 @@
           <!-- /.box-body -->
 
           <div class="box-footer">
-            <button type="submit" class="btn btn-primary btn-block">Submit</button>
+            <button type="submit" class="btn btn-primary btn-block">{{ __('front.submit') }}</button>
           </div>
         </div>
       </div>

@@ -78,6 +78,7 @@ Route::as('front.')->group(function () {
     Route::redirect('/rooms/{room}/book', 'Client\BookingController@create')->name('bookings.create');
 
     Route::post('/rooms/{room}/book', [BookingController::class, 'store'])->name('bookings.store');
+    Route::get('/rooms/{room}/quote', [BookingController::class, 'quote'])->name('bookings.quote');
 
     Route::get('accommodations/{accommodationId}/rooms/{room}', 'RoomController@show')->name('accommodation.room.show');
 

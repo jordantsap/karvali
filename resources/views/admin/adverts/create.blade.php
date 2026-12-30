@@ -3,7 +3,7 @@
 @section('content')
 <div class="content-wrapper">
   <section class="content-header">
-    <h1>New Advert</h1>
+    <h1>{{ __('panel.new_advert') }}</h1>
   </section>
   <section class="content">
     <div class="box">

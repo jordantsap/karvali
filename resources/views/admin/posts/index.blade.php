@@ -5,9 +5,9 @@
     <!-- Content Header (Page header) -->
     <section class="content-header">
       <h1>
-        Posts
+        {{ __('panel.posts') }}
         @can ('create_posts', App\Post::class)
-          <small><a class="btn btn-primary" href="{{route('posts.create')}}">Add New</a></small>
+          <small><a class="btn btn-primary" href="{{route('posts.create')}}">{{ __('panel.add_new') }}</a></small>
         @endcan
       </h1>
     </section>
@@ -23,13 +23,13 @@
                 <thead>
                 <tr>
                   <th>id</th>
-                  <th>Active</th>
-                  <th>Category</th>
-                  <th>Title</th>
-                  <th>Image</th>
-                  <th>Description</th>
+                  <th>{{ __('panel.active') }}</th>
+                  <th>{{ __('front.category') }}</th>
+                  <th>{{ __('front.title') }}</th>
+                  <th>{{ __('panel.image') }}</th>
+                  <th>{{ __('front.description') }}</th>
                   @can ('view_posts','update_posts', App\Post::class)
-                    <th>Actions</th>
+                    <th>{{ __('front.actions') }}</th>
                   @endcan
                 </tr>
                 </thead>
@@ -48,10 +48,10 @@
                     <td>{{Str::limit($post->description, 20)}}</td>
                     <td>
                     @can ('update_posts', App\Models\Post::class)
-                      <a class="btn btn-primary" href="{{route('posts.edit', $post->id)}}">Edit</a> -
+                      <a class="btn btn-primary" href="{{route('posts.edit', $post->id)}}">{{ __('panel.edit') }}</a> -
                     @endcan
                     @can ('view_posts', App\Models\Post::class)
-                      <a class="btn btn-primary" href="{{route('posts.show', $post->id)}}">View</a>
+                      <a class="btn btn-primary" href="{{route('posts.show', $post->id)}}">{{ __('panel.view') }}</a>
                     @endcan
                     @can ('delete_posts', App\Models\Post::class)
                         <form action="{{ route('posts.destroy', $post->id) }}"
@@ -59,7 +59,7 @@
                             {{ csrf_field() }}
                             {{ method_field('DELETE') }}
                             <br>
-                            <button type="submit" class="btn btn-primary">Delete</button>
+                            <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
                         </form>
                     @endcan
                     </td>
@@ -69,12 +69,12 @@
                 <tfoot>
                   <tr>
                     <th>id</th>
-                    <th>Active</th>
-                    <th>Title</th>
-                    <th>Image</th>
-                    <th>Description</th>
+                    <th>{{ __('panel.active') }}</th>
+                    <th>{{ __('front.title') }}</th>
+                    <th>{{ __('panel.image') }}</th>
+                    <th>{{ __('front.description') }}</th>
                     @can ('view_posts','update_posts', App\Post::class)
-                      <th>Actions</th>
+                      <th>{{ __('front.actions') }}</th>
                     @endcan
                   </tr>
                 </tfoot>

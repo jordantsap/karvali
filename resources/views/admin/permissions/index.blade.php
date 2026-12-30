@@ -5,9 +5,9 @@
     <!-- Content Header (Page header) -->
     <section class="content-header">
       <h1>
-        Permissions
+        {{ __('panel.permissions') }}
         @can ('create_permissions', App\Models\Permission::class)
-          <small><a class="btn btn-primary" href="{{route('permissions.create')}}">New Permission</a></small>
+          <small><a class="btn btn-primary" href="{{route('permissions.create')}}">{{ __('panel.new_permission') }}</a></small>
         @endcan
       </h1>
     </section>

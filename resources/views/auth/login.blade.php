@@ -1,5 +1,5 @@
 @extends('layouts.user')
-@section('title', 'Είσοδος Χρήστη')
+@section('title', __('panel.user_login'))
 @section('meta_description', __('meta.loginpagedescription'))
 @section('meta_keywords', 'login, sign in')
 @section('content')

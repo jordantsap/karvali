@@ -6,8 +6,8 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      Create New Post
-      {{-- <small>it all starts here</small> --}}
+      {{ __('panel.create_new_post') }}
+      {{-- <small>{{ __('panel.it_all_starts_here') }}</small> --}}
     </h1>
   </section>
 
@@ -32,14 +32,14 @@
           <div class="form-group">
             <div class="checkbox">
               <label>
-                <input type="checkbox" name="status" value="1"> Publish
+                <input type="checkbox" name="status" value="1"> {{ __('panel.publish') }}
               </label>
             </div>
           </div>
 
           <div class="form-group{{ $errors->has('meta_description') ? ' has-error' : '' }}">
-              <label for="meta_description" class="control-label">{{ __('Meta Description') }}</label>
-                  <input id="meta_description" type="text" class="form-control" name="meta_description" value="{{ old('meta_description') }}" placeholder="Max 160 Characters" required>
+              <label for="meta_description" class="control-label">{{ __('panel.meta_description') }}</label>
+                  <input id="meta_description" type="text" class="form-control" name="meta_description" value="{{ old('meta_description') }}" placeholder="{{ __('panel.max_160_characters') }}" required>
 
                   @if ($errors->has('meta_description'))
                       <span class="help-block">
@@ -49,8 +49,8 @@
           </div>
 
           <div class="form-group{{ $errors->has('meta_keywords') ? ' has-error' : '' }}">
-              <label for="meta_keywords" class="control-label">{{ __('Meta Keywords') }}</label>
-                  <input id="meta_keywords" type="text" class="form-control" name="meta_keywords" value="{{ old('meta_keywords') }}" placeholder="Comma separated" required>
+              <label for="meta_keywords" class="control-label">{{ __('panel.meta_keywords') }}</label>
+                  <input id="meta_keywords" type="text" class="form-control" name="meta_keywords" value="{{ old('meta_keywords') }}" placeholder="{{ __('panel.comma_separated') }}" required>
 
                   @if ($errors->has('meta_keywords'))
                       <span class="help-block">
@@ -61,9 +61,9 @@
 
           <div class="row">
             <div class="form-group col-xs-6">
-              <label for="post_type">Category</label>
+              <label for="post_type">{{ __('front.category') }}</label>
               <select class="form-control" name="post_type" id="post_type">
-                <option value="{{old('post_type')}}">Select one</option>
+                <option value="{{old('post_type')}}">{{ __('panel.select_one') }}</option>
                 @foreach ($categories as $category)
                   <option value="{{$category->id}}">{{$category->name}}</option>
                 @endforeach
@@ -76,18 +76,18 @@
             </div>
 
             <div class="form-group col-xs-6">
-              <label for="image">Image</label>
+              <label for="image">{{ __('panel.image') }}</label>
               <input type="file" id="image" name="image" value="{{old('image')}}" required>
-              <p class="help-block">Example block-level help text here.</p>
+              <p class="help-block">{{ __('panel.example_block_level_help_text_here') }}</p>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="description">Description</label>
-            <textarea class="textarea" name="description" placeholder="Place some text here" style="width: 100%; height:150px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;" required>{{old('description')}}</textarea>
+            <label for="description">{{ __('front.description') }}</label>
+            <textarea class="textarea" name="description" placeholder="{{ __('panel.place_some_text_here') }}" style="width: 100%; height:150px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;" required>{{old('description')}}</textarea>
           </div>
         <div class="form-group">
-          <button type="submit" class="btn btn-primary">Submit</button>
+          <button type="submit" class="btn btn-primary">{{ __('front.submit') }}</button>
         </div>
       </div>
         <!-- /.box-body -->

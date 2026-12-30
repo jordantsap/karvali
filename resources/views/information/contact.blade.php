@@ -1,7 +1,7 @@
 @extends('layouts.main')
 @section('title', __('head.contactheadtitle'))
 @section('meta_description', __('meta.contactpagedescription'))
-@section('meta_keywords', 'contact form, contact us, more info,')
+@section('meta_keywords', __('info.contact_1'))
 
 @section('content')
 	<div class="contact-img">

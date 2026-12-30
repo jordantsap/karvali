@@ -38,9 +38,9 @@ class AccommodationFactory extends Factory
             // 'lat' => $this->faker->latitude($min = 40, $max = 41),
             // 'lng' => $this->faker->longitude($min = 24, $max = 25),
             'description' => $this->faker->realText($maxNbChars = 500, $indexSize = 3),
-            'user_id' => rand(1, 5),
-            'total_rooms' => rand(1, 10),
-            'accommodation_type_id' => rand(1, 10),
+            'user_id' => \App\Models\User::factory(),
+            'total_rooms' => 0,
+            'accommodation_type_id' => \App\Models\AccommodationType::factory(),
 //            'amenity_id' => rand(1, 10),
         ];
     }

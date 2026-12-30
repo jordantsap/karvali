@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', 'Εγγραφή Πελάτη')
+@section('title', __('panel.customer_registration'))
 
 @section('content')
   <div class="container-fluid" style="margin-bottom:70px;">
@@ -26,9 +26,9 @@
                 <label for="category" class="control-label">{{__('register.requestcategorylabel')}}</label>
 
                 <select class="form-control" id="category" name="category" value="{{ old("category") }}">
-                  <option value="0">Διαλέξτε κατηγορία Καταχώρησης</option>
-                  <option value="company @if (count($errors)){{'selected'}}@endif">Κατάστημα</option>
-                    <option value="product @if (count($errors)){{'selected'}}@endif">Προϊόντα</option>
+                  <option value="0">{{ __('panel.choose_a_listing_category') }}</option>
+                  <option value="company @if (count($errors)){{'selected'}}@endif">{{ __('front.shop') }}</option>
+                    <option value="product @if (count($errors)){{'selected'}}@endif">{{ __('front.products') }}</option>
                     </select>
                     @if ($errors->has("category"))
                       <span class="help-block">
@@ -55,8 +55,8 @@
                     <label for="type" class="control-label">{{__('register.typelabel')}}</label>
                     <select class="form-control" id="type" name="type" value="{{ old('type') }}">
                       <option value="0">{{__('register.typeoption')}}</option>
-                      <option value="company @if (count($errors)){{'selected'}}@endif">Κατάστημα</option>
-                      <option value="product @if (count($errors)){{'selected'}}@endif">Προϊόντα</option>
+                      <option value="company @if (count($errors)){{'selected'}}@endif">{{ __('front.shop') }}</option>
+                      <option value="product @if (count($errors)){{'selected'}}@endif">{{ __('front.products') }}</option>
                     </select>
                     @if ($errors->has('type'))
                     <span class="help-block">
@@ -155,7 +155,7 @@
 
               <div class="col-xs-12 col-sm-6 form-group">
                 <button type="submit" class="btn btn-primary btn-block">
-                  Αποστολή Αίτησης
+                  {{ __('panel.submit_application') }}
                 </button>
               </div>
             </div>
@@ -166,19 +166,19 @@
             <div class="col-xs-2" style="padding-top:150px;">
               {{-- <div style="margin-right: auto !important;" data-spy="affix" data-offset-top="10" data-offset-bottom="480"> --}}
 
-                <h3 class="text-center">{{ __('Πολιτική απορρήτου') }}</h3>
+                <h3 class="text-center">{{ __('panel.privacy_policy') }}</h3>
                 {{-- <i class="fas fa-5x fa-lock"></i> --}}
-                <a id="btn" href="{{route('privacy')}}" class="btn btn-info btn-block" target="_blank">{{ __('Περισσότερα') }}</a>
+                <a id="btn" href="{{route('privacy')}}" class="btn btn-info btn-block" target="_blank">{{ __('panel.more') }}</a>
                 {{-- </div>
                 <div class=""> --}}
-                <h3 class="text-center">{{ __('Προσωπικά Δεδομένα') }}</h3>
+                <h3 class="text-center">{{ __('panel.personal_data') }}</h3>
                 {{-- <i class="fas fa-5x fa-users"></i> --}}
-                <a id="btn" href="{{route('personaldata')}}" class="btn btn-info btn-block" target="_blank">{{ __('Περισσότερα') }}</a>
+                <a id="btn" href="{{route('personaldata')}}" class="btn btn-info btn-block" target="_blank">{{ __('panel.more') }}</a>
                 {{-- </div>
                 <div class=""> --}}
-                <h3 class="text-center">{{ __('Υπηρεσίες') }}</h3>
+                <h3 class="text-center">{{ __('panel.services') }}</h3>
                 {{-- <i class="fas fa-5x fa-handshake"></i> --}}
-                <a id="btn" href="{{route('services')}}" class="btn btn-info btn-block" target="_blank">{{ __('Περισσότερα') }}</a>
+                <a id="btn" href="{{route('services')}}" class="btn btn-info btn-block" target="_blank">{{ __('panel.more') }}</a>
               {{-- </div> --}}
             </div>
 

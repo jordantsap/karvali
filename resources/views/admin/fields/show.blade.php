@@ -6,10 +6,10 @@
         <!-- Content Header (Page header) -->
         <section class="content-header">
             <h1>
-                Field : {{$field->title}}
+                {{ __('panel.field') }} {{$field->title}}
 {{--                @can ('update-fields', App\Models\Option::class)--}}
-                    <small><a class="btn btn-primary" href="{{route('admin.fields.edit', $field->id)}}">Edit</a>
-                        - <a class="btn btn-warning" href="javascript:history.back()">Go Back</a></small>
+                    <small><a class="btn btn-primary" href="{{route('admin.fields.edit', $field->id)}}">{{ __('panel.edit') }}</a>
+                        - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
 {{--                @endcan--}}
             </h1>
         </section>

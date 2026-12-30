@@ -150,7 +150,7 @@
                       <input type="hidden" name="commentable_id" value="{{$event->id}}">
                       <input type="hidden" name="commentable_type" value="App\Event">
                       <div class="form-group">
-                        <label for="email">Email</label>
+                        <label for="email">{{ __('front.email') }}</label>
                         @if (Auth::user())
                         <input type="email" class="form-control" id="email" name="email" value="{{auth()->user()->email }}" required readonly>
                       @elseif (Auth::guard('customer')->user())

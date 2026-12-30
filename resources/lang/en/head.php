@@ -42,4 +42,6 @@ return [
     'productstitle' => 'Product and orders of the New Karvali guide',
     'cameraspagetitle' => 'Watch the New Carvali site from the cameras',
     'contactheadtitle' => 'Contact the page administrator',
+    'rooms' => 'Rooms',
+    'searchresultspage' => 'Search results',
 ];

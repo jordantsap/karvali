@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', 'Υπηρεσίες')
+@section('title', __('info.services_1'))
 @section('meta_description', __('meta.servicespage'))
 @section('meta_keywords', '')
 

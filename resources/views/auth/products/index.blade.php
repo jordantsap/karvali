@@ -5,9 +5,9 @@
     <!-- Content Header (Page header) -->
     <section class="content-header">
       <h1>
-        Products
+        {{ __('front.products') }}
 {{--        @can ('create_products', App\Models\Product::class)--}}
-          <small><a class="btn btn-primary" href="{{route('owner.products.create')}}">Add New</a></small>
+          <small><a class="btn btn-primary" href="{{route('owner.products.create')}}">{{ __('panel.add_new') }}</a></small>
 {{--        @endcan--}}
       </h1>
     </section>
@@ -21,13 +21,13 @@
                 <thead>
                   <tr>
                     <th>id</th>
-                    <th>Active</th>
-                    <th>Category</th>
-                    <th>Title</th>
-                    <th>Logo</th>
-                    <th>Description</th>
+                    <th>{{ __('panel.active') }}</th>
+                    <th>{{ __('front.category') }}</th>
+                    <th>{{ __('front.title') }}</th>
+                    <th>{{ __('front.logo') }}</th>
+                    <th>{{ __('front.description') }}</th>
 {{--                    @can ('view-products','update-products', App\Models\Product::class)--}}
-                      <th>Actions</th>
+                      <th>{{ __('front.actions') }}</th>
 {{--                    @endcan--}}
                   </tr>
                 </thead>
@@ -47,10 +47,10 @@
                       <td>{{Str::limit($product->description, 20)}}</td>
                       <td>
 {{--                        @can ('update', App\Models\Product::class)--}}
-                          <a class="btn btn-primary" href="{{route('owner.products.edit', $product->id)}}">Edit</a> -
+                          <a class="btn btn-primary" href="{{route('owner.products.edit', $product->id)}}">{{ __('panel.edit') }}</a> -
 {{--                        @endcan--}}
 {{--                        @can ('view', App\Models\Product::class)--}}
-                          <a class="btn btn-primary" href="{{route('owner.products.show', $product->id)}}">View</a>
+                          <a class="btn btn-primary" href="{{route('owner.products.show', $product->id)}}">{{ __('panel.view') }}</a>
 {{--                        @endcan--}}
 {{--                        @can ('delete', App\Models\Product::class)--}}
                                 <form action="{{ route('owner.products.destroy', $product->id) }}"
@@ -58,7 +58,7 @@
                                     {{ csrf_field() }}
                                     {{ method_field('DELETE') }}
                                     <br>
-                                    <button type="submit" class="btn btn-primary">Delete</button>
+                                    <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
                                 </form>
 {{--                        @endcan--}}
                       </td>
@@ -67,19 +67,19 @@
                   @endforeach
                   @else
                     <tr>
-                        <td>no products</td>
+                        <td>{{ __('panel.no_products') }}</td>
                     </tr>
                 @endif
                 <tfoot>
                   <tr>
                       <th>id</th>
-                      <th>Active</th>
-                      <th>Category</th>
-                      <th>Title</th>
-                      <th>Logo</th>
-                      <th>Description</th>
+                      <th>{{ __('panel.active') }}</th>
+                      <th>{{ __('front.category') }}</th>
+                      <th>{{ __('front.title') }}</th>
+                      <th>{{ __('front.logo') }}</th>
+                      <th>{{ __('front.description') }}</th>
 {{--                    @can (['view_products','update_products'], App\Product::class)--}}
-                      <th>Actions</th>
+                      <th>{{ __('front.actions') }}</th>
 {{--                    @endcan--}}
                   </tr>
                 </tfoot>

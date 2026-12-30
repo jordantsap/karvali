@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', __('User register | '))
+@section('title', __('panel.user_registration'))
 @section('meta_description', __('meta.register'))
 @section('meta_keywords', 'register, create account')
 

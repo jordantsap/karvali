@@ -1,7 +1,7 @@
 @extends('layouts.main')
-@section('title', 'Σχετικά')
+@section('title', __('info.about_1'))
 @section('meta_description', __('meta.aboutpage'))
-@section('meta_keywords', 'About us,')
+@section('meta_keywords', __('info.about_2'))
 
 @section('content')
   <!-- Page Content -->

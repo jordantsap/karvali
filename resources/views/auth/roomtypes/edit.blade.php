@@ -4,8 +4,8 @@
 <div class="content-wrapper">
   <section class="content-header">
     <h1>
-        {{__('Edit Room Type')}}: <small>{{$roomType->title}}</small>
-      <a class="btn btn-warning" href="javascript:history.back()">Go Back</a>
+        {{__('panel.edit_room_type')}}: <small>{{$roomType->title}}</small>
+      <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
     </h1>
   </section>
 

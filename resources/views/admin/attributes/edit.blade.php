@@ -6,8 +6,8 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-       Edit Attribute : {{$attribute->title}}
-      <a class="btn btn-primary" href="javascript:history.back()">Go Back</a>
+       {{ __('panel.edit_attribute') }} {{$attribute->title}}
+      <a class="btn btn-primary" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
     </h1>
   </section>
 
@@ -38,7 +38,7 @@
               @endforeach
 
             <div class="form-group col-xs-6">
-              <label for="product_type">Product Type</label>
+              <label for="product_type">{{ __('panel.product_type_2') }}</label>
               <select class="form-control" name="product_type" id="product_type">
                 @foreach ($productTypes as $productType)
                   <option value="{{$productType->id}}" @if( $productType->id == $attribute->productType->id){{'selected'}}
@@ -55,10 +55,10 @@
 
         <div class="row">
           <div class="col-xs-6">
-            <button type="submit" class="btn btn-primary btn-block">Submit</button>
+            <button type="submit" class="btn btn-primary btn-block">{{ __('front.submit') }}</button>
           </div>
           <div class="col-xs-6">
-            <a class="btn btn-default btn-block" href="javascript:history.back()">Go Back</a>
+            <a class="btn btn-default btn-block" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
           </div>
         </div>
       </form>

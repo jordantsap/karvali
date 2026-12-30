@@ -29,6 +29,12 @@ Route::middleware(['auth', 'verified','checkPlanAndExpiration'])
 
         Route::resource('rooms', RoomController::class);
 
+        Route::get('bookings', [\App\Http\Controllers\Owner\BookingController::class, 'index'])->name('bookings.index');
+        Route::post('bookings/{booking}/confirm', [\App\Http\Controllers\Owner\BookingController::class, 'confirm'])->name('bookings.confirm');
+        Route::post('bookings/{booking}/reject', [\App\Http\Controllers\Owner\BookingController::class, 'reject'])->name('bookings.reject');
+        Route::post('bookings/{booking}/mark-paid', [\App\Http\Controllers\Owner\BookingController::class, 'markPaid'])->name('bookings.mark-paid');
+        Route::post('bookings/{booking}/cancel', [\App\Http\Controllers\Owner\BookingController::class, 'cancel'])->name('bookings.cancel');
+
         Route::resource('room-types', RoomTypeController::class);
 
         Route::resource('venues', VenueController::class);

@@ -5,9 +5,9 @@
     <!-- Content Header (Page header) -->
     <section class="content-header">
       <h1>
-          Your Rooms
+          {{ __('panel.your_rooms') }}
 {{--        @can ('create_companies', App\Company::class)--}}
-          <small><a class="btn btn-primary" href="{{route('owner.rooms.create')}}">New Room</a></small>
+          <small><a class="btn btn-primary" href="{{route('owner.rooms.create')}}">{{ __('panel.new_room') }}</a></small>
 {{--        @endcan--}}
       </h1>
     </section>
@@ -22,10 +22,10 @@
                 <thead>
                 <tr>
                   <th>id</th>
-                  <th>Title</th>
-                  <th>Accommodation</th>
+                  <th>{{ __('front.title') }}</th>
+                  <th>{{ __('panel.accommodation') }}</th>
 {{--                  @can ('view-rooms','update-rooms', App\Company::class)--}}
-                    <th>Actions</th>
+                    <th>{{ __('front.actions') }}</th>
 {{--                  @endcan--}}
                 </tr>
                 </thead>
@@ -38,10 +38,10 @@
 
                     <td>
                     @can ('update-rooms', App\Models\Room::class)
-                      <a class="btn btn-primary" href="{{route('owner.rooms.edit', $room->id)}}">Edit</a> -
+                      <a class="btn btn-primary" href="{{route('owner.rooms.edit', $room->id)}}">{{ __('panel.edit') }}</a> -
                     @endcan
                     @can ('view-rooms', App\Models\Room::class)
-                      <a class="btn btn-primary" href="{{route('owner.rooms.show', $room->id)}}">View</a>
+                      <a class="btn btn-primary" href="{{route('owner.rooms.show', $room->id)}}">{{ __('panel.view') }}</a>
                       @endcan
                         @can ('delete-rooms', App\Models\Room::class)
                             <form action="{{ route('owner.rooms.destroy', $room->id) }}"
@@ -49,7 +49,7 @@
                                 {{ csrf_field() }}
                                 {{ method_field('DELETE') }}
                                 <br>
-                                <button type="submit" class="btn btn-primary">Delete</button>
+                                <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
                             </form>
                         @endcan
                     </td>
@@ -59,10 +59,10 @@
                 <tfoot>
                   <tr>
                     <th>id</th>
-                    <th>Title</th>
-                      <th>Accommodation</th>
+                    <th>{{ __('front.title') }}</th>
+                      <th>{{ __('panel.accommodation') }}</th>
                     @can ('view-rooms','update-rooms', App\Models\Room::class)
-                      <th>Actions</th>
+                      <th>{{ __('front.actions') }}</th>
                     @endcan
                   </tr>
                 </tfoot>

@@ -36,7 +36,7 @@
                 <th>{{__('cart.productdescription')}}</th>
                 <th>{{__('cart.quantity')}}</th>
                 <th>{{__('cart.price')}}</th>
-                <th>{{__('Actions')}}</th>
+                <th>{{__('front.actions')}}</th>
               </tr>
             </thead>
 
@@ -70,7 +70,7 @@
                   <form action="{{ route('cart.destroy', $item->rowId)}}" method="post">
                     {{ csrf_field() }}
                     {{ method_field('DELETE') }}
-                    <button type="submit" class="btn btn-danger" value="Remove">{{__('cart.remove')}}</button>
+                    <button type="submit" class="btn btn-danger" value="{{ __('front.remove') }}">{{__('cart.remove')}}</button>
                   </form>
                 </td>
               </tr>
@@ -108,7 +108,7 @@
           <div class="btn btn-block">
               <form action="{{ route('cart.clean')}}" method="post">
                 {{ csrf_field() }}
-                <button title="{{__('cart.cleantitle')}}" type="submit" class="btn btn-danger" value="Remove">{{__('cart.clean')}}</button>
+                <button title="{{__('cart.cleantitle')}}" type="submit" class="btn btn-danger" value="{{ __('front.remove') }}">{{__('cart.clean')}}</button>
 
               </form>
           </div>
