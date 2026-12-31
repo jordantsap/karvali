@@ -12,22 +12,18 @@
         <h3 class="box-title">{{ auth()->user()->username }} — {{ auth()->user()->getRoleNames()->implode(', ') }}</h3>
       </div>
       <div class="box-body">
-        @hasrole('Customer')
-          <div class="row">
-            <div class="col-md-6">
-              <div class="small-box bg-aqua">
-                <div class="inner"><h3>{{ auth()->user()->bookings()->count() }}</h3><p>{{ __('front.my_bookings') }}</p></div>
-                <a href="{{ route('front.my-bookings') }}" class="small-box-footer">{{ __('front.my_bookings') }} <i class="fa fa-arrow-circle-right"></i></a>
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="small-box bg-green">
-                <div class="inner"><h3>{{ auth()->user()->orders()->count() }}</h3><p>{{ __('front.my_orders') }}</p></div>
-                <a href="{{ route('front.my-orders') }}" class="small-box-footer">{{ __('front.my_orders') }} <i class="fa fa-arrow-circle-right"></i></a>
-              </div>
+        {{-- My Activity κουτιά μόνο εδώ στο Dashboard, ίδια με μενού ανά ρόλο (RoleBoxes). --}}
+        <div class="row">
+          @foreach($counters ?? [] as $c)
+          <div class="col-md-3">
+            <div class="small-box bg-aqua">
+              <div class="inner"><h3>{{ $c['count'] }}</h3><p>{{ $c['label'] }}</p></div>
+              <a href="{{ $c['url'] }}" class="small-box-footer">{{ $c['label'] }} <i class="fa fa-arrow-circle-right"></i></a>
             </div>
           </div>
-        @else
+          @endforeach
+        </div>
+        @hasanyrole('Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner')
           @if(auth()->user()->currentMembership && auth()->user()->currentMembership->end_date > now())
             <p>{{ __('panel.you_have_an_active_subscription') }}</p>
             <p>{{ __('panel.plan') }} {{ auth()->user()->currentMembership->plan?->name }}</p>
@@ -36,7 +32,7 @@
           @else
             <p>{{ __('panel.you_do_not_have_an_active_subscription') }}</p>
           @endif
-        @endhasrole
+        @endhasanyrole
       </div>
     </div>
   </section>

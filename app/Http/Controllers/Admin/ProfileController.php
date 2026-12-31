@@ -9,20 +9,9 @@ use Illuminate\Validation\Rule;
 class ProfileController extends Controller {
     public function show(Request $request) {
         $user = $request->user();
-        $counters = [
-            ['label' => __('front.my_bookings'), 'count' => $user->bookings()->count(), 'url' => route('front.my-bookings')],
-            ['label' => __('front.my_orders'), 'count' => $user->orders()->count(), 'url' => route('front.my-orders')],
-        ];
-        $listings = [
-            ['Company/Products Owner', 'companies', 'owner.companies.index'], ['Company/Products Owner', 'products', 'owner.products.index'],
-            ['Accommodation/Rooms Owner', 'accommodations', 'owner.accommodations.index'], ['Accommodation/Rooms Owner', 'rooms', 'owner.rooms.index'],
-            ['Venue/Events Owner', 'venues', 'owner.venues.index'], ['Venue/Events Owner', 'events', 'owner.events.index'],
-            ['Group/Events Owner', 'groups', 'owner.groups.index'], ['Blogger', 'posts', 'admin.posts.index'],
-        ];
-        foreach ($listings as [$role, $relation, $route]) {
-            if ($user->hasRole($role)) $counters[] = ['label' => __('panel.' . $relation), 'count' => $user->$relation()->count(), 'url' => route($route)];
-        }
-        return view('admin.profile', ['user' => $user, 'counters' => $counters, 'membership' => $user->currentMembership]);
+        // My Activity κουτιά μόνο στο Dashboard. Προφίλ: στοιχεία,
+        // avatar, email, κωδικός, κατάσταση συνδρομής.
+        return view('admin.profile', ['user' => $user, 'membership' => $user->currentMembership]);
     }
     public function update(Request $request) {
         $user = $request->user();

@@ -85,6 +85,9 @@ class MenuDesignTest extends TestCase
             $response = $this->actingAs($user)->get('/manage/dashboard')->assertOk();
             // Ο ρόλος φαίνεται σαν κείμενο, όχι JSON collection.
             $response->assertSee($role, false);
+            // Όνομα χρήστη — ρόλος τέρμα πάνω: έντονο άσπρο, ευανάγνωστο.
+            $response->assertSee('color:#fff;font-weight:bold;font-size:15px', false);
+            $response->assertSee('menuuser' . $i . ' — ' . $role, false);
             $response->assertDontSee('["' . $role . '"]', false);
             $response->assertSee('/manage/profile', false);
             $response->assertSee('/logout', false);

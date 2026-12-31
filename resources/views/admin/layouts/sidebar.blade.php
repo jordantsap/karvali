@@ -5,7 +5,7 @@
     <!-- sidebar menu: : style can be found in sidebar.less -->
 
     <ul class="sidebar-menu">
-        <li class="header">{{ Auth::user()->username }} — {{ Auth::user()->getRoleNames()->implode(', ') }}</li>
+        <li class="header" style="color:#fff;font-weight:bold;font-size:15px;">{{ Auth::user()->username }} — {{ Auth::user()->getRoleNames()->implode(', ') }}</li>
         <li><a href="{{ route('admin.dashboard') }}">
           <i class="fas fa-tachometer-alt"></i> <span>{{ __('panel.dashboard') }}</span></a>
         </li>

@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('content')
 <div class="content-wrapper">
-  <section class="content-header"><h1>{{ __('panel.bookings') }}</h1></section>
+  <section class="content-header"><h1>{{ __('front.my_bookings') }}</h1></section>
   <section class="content">
     <div class="box"><div class="box-body">
 @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif

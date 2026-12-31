@@ -5,13 +5,8 @@
   <section class="content">
     @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
-    <div class="box"><div class="box-header with-border"><h3 class="box-title">{{ __('panel.my_activity') }}</h3></div>
-      <div class="box-body"><div class="row">
-        @foreach($counters as $c)
-        <div class="col-md-3"><div class="small-box bg-aqua"><div class="inner"><h3>{{ $c['count'] }}</h3><p>{{ $c['label'] }}</p></div>
-        <a href="{{ $c['url'] }}" class="small-box-footer">{{ $c['label'] }}</a></div></div>
-        @endforeach
-      </div>
+    {{-- My Activity κουτιά μόνο στο κεντρικό Dashboard, όχι στο Προφίλ. --}}
+    <div class="box"><div class="box-body">
       <p><strong>{{ __('panel.membership_status') }}:</strong>
       @if($membership) {{ $membership->plan?->name }} — {{ $membership->start_date }} / {{ $membership->end_date }}
       @else {{ __('panel.no_active_membership') }} @endif</p>
