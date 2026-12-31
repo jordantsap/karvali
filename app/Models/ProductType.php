@@ -32,4 +32,12 @@ class ProductType extends Model implements TranslatableContract
     {
         return $this->hasMany(Field::class);
     }
+
+    // Πρότυπο ερωτήσεων παραγγελίας κατηγορίας (E1b): αντιγράφεται σε
+    // κάθε νέο προϊόν της κατηγορίας, δεν συνδέεται ζωντανά με αυτό.
+    public function optionTemplateGroups(): HasMany
+    {
+        return $this->hasMany(ProductTypeOptionGroup::class)
+            ->orderBy('sort_order')->orderBy('id');
+    }
 }

@@ -17,6 +17,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
+use App\Services\CategoryOptionTemplates;
 use Intervention\Image\Facades\Image;
 
 class ProductController extends Controller
@@ -43,9 +44,12 @@ class ProductController extends Controller
      */
     public function create()
     {
-        $productTypes = ProductType::with('fields')->get();
+        $productTypes = ProductType::with(['fields',
+            'optionTemplateGroups.translations',
+            'optionTemplateGroups.options.translations'])->get();
+        $categoryTemplates = CategoryOptionTemplates::previewData($productTypes);
 
-        return view('auth.products.create', compact('productTypes'));
+        return view('auth.products.create', compact('productTypes', 'categoryTemplates'));
     }
 
     /**
@@ -60,6 +64,8 @@ class ProductController extends Controller
 //        dd($request->all());
 
         $request->validate(['stock' => 'nullable|integer|min:1']);
+        // E1b: επικύρωση custom ερωτήσεων πριν δημιουργηθεί το προϊόν.
+        $customGroups = CategoryOptionTemplates::validateRequest($request);
         $this->authorizeOwnership(\App\Models\Company::find($request->company_id)?->user_id);
         $product = new Product();
         $product->active = $request->active;
@@ -124,6 +130,9 @@ class ProductController extends Controller
         }
 
         $product->save();
+
+        // E1b: αντιγραφή προτύπου κατηγορίας + custom ομάδες στο προϊόν.
+        CategoryOptionTemplates::applyFromRequest($product, $request, $customGroups);
 
 //        return $product->uploads();
         toastr()->addSuccess('Accommodation was saved successfully.');

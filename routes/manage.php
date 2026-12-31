@@ -143,6 +143,14 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
         Route::delete('products/{product}/options/{option}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'destroyOption'])->name('products.options.destroy');
         Route::resource('attributes', \App\Http\Controllers\Admin\AttributeController::class);
         Route::resource('product-types', \App\Http\Controllers\Admin\ProductTypeController::class);
+        // Πρότυπο ερωτήσεων παραγγελίας ανά κατηγορία (E1b), Super-Admin/Admin.
+        Route::get('product-types/{productType}/options', [\App\Http\Controllers\Admin\ProductTypeController::class, 'options'])->name('product-types.options.index');
+        Route::post('product-types/{productType}/options/groups', [\App\Http\Controllers\Admin\ProductTypeController::class, 'storeTemplateGroup'])->name('product-types.options.groups.store');
+        Route::put('product-types/{productType}/options/groups/{group}', [\App\Http\Controllers\Admin\ProductTypeController::class, 'updateTemplateGroup'])->name('product-types.options.groups.update');
+        Route::delete('product-types/{productType}/options/groups/{group}', [\App\Http\Controllers\Admin\ProductTypeController::class, 'destroyTemplateGroup'])->name('product-types.options.groups.destroy');
+        Route::post('product-types/{productType}/options/groups/{group}/options', [\App\Http\Controllers\Admin\ProductTypeController::class, 'storeTemplateOption'])->name('product-types.options.store');
+        Route::put('product-types/{productType}/options/{option}', [\App\Http\Controllers\Admin\ProductTypeController::class, 'updateTemplateOption'])->name('product-types.options.update');
+        Route::delete('product-types/{productType}/options/{option}', [\App\Http\Controllers\Admin\ProductTypeController::class, 'destroyTemplateOption'])->name('product-types.options.destroy');
         Route::resource('fields', \App\Http\Controllers\Admin\FieldController::class);
         Route::resource('teams', 'Admin\GroupController');
         Route::resource('accommodation-types', AccommodationTypeController::class);

@@ -203,6 +203,7 @@
             </div>
           </div>
         </div>
+        @include('auth.products.partials.order-questions')
         <button type="submit" class="btn btn-primary btn-block">{{ __('front.submit') }}</button>
       </form>
     </div>

@@ -42,6 +42,7 @@
 
 {{--                                        <td>{{Str::limit($accommodationType->description, 20)}}</td>--}}
                                         <td>
+                                            <a class="btn btn-info" href="{{ route('admin.product-types.options.index', $accommodationType->id) }}">{{ __('product_options.category_template') }}</a>
 {{--                                            @can ('update', App\Models\AccommodationType::class)--}}
 {{--                                                <a class="btn btn-primary" href="{{route('admin.accommodation-types.edit', $accommodationType->id)}}">{{ __('panel.edit') }}</a> ---}}
 {{--                                            @endcan--}}

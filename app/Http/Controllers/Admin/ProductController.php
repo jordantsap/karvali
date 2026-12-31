@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Intervention\Image\ImageManagerStatic as Image;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
+use App\Services\CategoryOptionTemplates;
 
 class ProductController extends Controller
 {
@@ -43,8 +44,11 @@ class ProductController extends Controller
     public function create()
     {
 //        abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-products'), 403);
-        $producttypes = ProductType::all();
-        return view('admin.products.create', compact('producttypes'));
+        $producttypes = ProductType::with([
+            'optionTemplateGroups.translations',
+            'optionTemplateGroups.options.translations'])->get();
+        $categoryTemplates = CategoryOptionTemplates::previewData($producttypes);
+        return view('admin.products.create', compact('producttypes', 'categoryTemplates'));
     }
 
     /**
@@ -55,6 +59,8 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
+      // E1b: επικύρωση custom ερωτήσεων πριν δημιουργηθεί το προϊόν.
+      $customGroups = CategoryOptionTemplates::validateRequest($request);
       $this->validate($request,[
           'title' =>'required|max:100',
           'description' =>'required',
@@ -135,6 +141,8 @@ class ProductController extends Controller
                 $product->image3 = $filename;
               }
       $product->save();
+      // E1b: αντιγραφή προτύπου κατηγορίας + custom ομάδες στο προϊόν.
+      CategoryOptionTemplates::applyFromRequest($product, $request, $customGroups);
       $notification = array(
       'message' => 'Product added successfully',
       'alert-type' => 'info'

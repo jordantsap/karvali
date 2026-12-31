@@ -13,6 +13,7 @@ return [
         App\Models\Amenity::class, App\Models\Attribute::class,
         App\Models\Plan::class,
         App\Models\ProductOptionGroup::class, App\Models\ProductOption::class,
+        App\Models\ProductTypeOptionGroup::class, App\Models\ProductTypeOption::class,
     ],
     // Μοντέλα των οποίων ο τίτλος ΔΕΝ είναι μοναδικός στον πίνακα:
     // οι επιλογές προϊόντος επαναλαμβάνονται φυσικά («Μεγάλο», «Μέγεθος»)
@@ -21,5 +22,8 @@ return [
         App\Models\ProductOptionGroup::class, App\Models\ProductOption::class,
         App\Models\Translations\ProductOptionGroupTranslation::class,
         App\Models\Translations\ProductOptionTranslation::class,
+        App\Models\ProductTypeOptionGroup::class, App\Models\ProductTypeOption::class,
+        App\Models\Translations\ProductTypeOptionGroupTranslation::class,
+        App\Models\Translations\ProductTypeOptionTranslation::class,
     ],
 ];
