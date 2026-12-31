@@ -5,7 +5,10 @@ use App\Mail\OrderPlaced;
 use App\Mail\OrderReceived;
 use App\Models\Order;
 use App\Models\OrderProduct;
+use App\Models\OrderProductOption;
 use App\Models\Product;
+use App\Services\ProductOptions;
+use App\Services\ShopTotals;
 use Gloudemans\Shoppingcart\Facades\Cart;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,6 +48,7 @@ class CheckoutController extends Controller
             'province' => 'nullable|string|max:255',
             'postalcode' => 'required_if:delivery_method,shipping|nullable|string|max:20',
             'otherinfo' => 'nullable|string|max:2000',
+            'order_comment' => 'nullable|string|max:2000',
         ]);
         $items = Cart::instance('default')->content();
         if ($items->isEmpty()) {
@@ -55,21 +59,37 @@ class CheckoutController extends Controller
             // Κλείδωμα γραμμών: έλεγχος αποθέματος και μείωση ατομικά.
             $products = Product::where('active', 1)->whereIn('id', $items->pluck('id'))
                 ->lockForUpdate()->get()->keyBy('id');
-            $lines = [];
-            foreach ($items as $item) {
-                $product = $products->get($item->id);
+            // Απόθεμα ελέγχεται αθροιστικά ανά προϊόν: το ίδιο προϊόν
+            // μπορεί να είναι σε πολλές γραμμές με άλλες επιλογές.
+            foreach ($items->groupBy('id') as $productId => $groupItems) {
+                $product = $products->get($productId);
                 if (!$product) {
                     throw ValidationException::withMessages(['cart' => __('front.product_unavailable')]);
                 }
-                if ((int) $product->stock < (int) $item->qty) {
+                if ((int) $product->stock < (int) $groupItems->sum('qty')) {
                     throw ValidationException::withMessages(['cart' => __('front.not_enough_stock', ['title' => $product->title])]);
                 }
-                $lines[] = ['product' => $product, 'qty' => (int) $item->qty];
+            }
+            $lines = [];
+            foreach ($items as $item) {
+                $product = $products->get($item->id);
+                // Επιλογές ξαναεπικυρώνονται και η τιμή μονάδας
+                // ξαναϋπολογίζεται από τη βάση· ό,τι έχει το session
+                // του καλαθιού (τιμή/τίτλοι) αγνοείται.
+                $resolved = ProductOptions::resolve(
+                    $product, ProductOptions::idsFromCart($item->options));
+                $lines[] = [
+                    'product' => $product,
+                    'qty' => (int) $item->qty,
+                    'unit_price' => $resolved['unit_price'],
+                    'snapshot' => $resolved['snapshot'],
+                    'comment' => ProductOptions::commentFromCart($item->options),
+                ];
             }
             $orders = [];
             // Μία παραγγελία ανά εταιρεία, με τον ΙΔΙΟ υπολογισμό που
-            // δείχνει η σελίδα checkout (calculateTotals) — καμία απόκλιση.
-            $calc = $this->calculateTotals($lines, $data['delivery_method'], $data['payment_method']);
+            // δείχνει η σελίδα checkout (ShopTotals) — καμία απόκλιση.
+            $calc = ShopTotals::calculate($lines, $data['delivery_method'], $data['payment_method']);
             foreach ($calc['groups'] as $companyId => $groupTotals) {
                 $group = collect($lines)->filter(fn ($l) => ($l['product']->company_id ?? 0) == $companyId);
                 $subtotal = $groupTotals['subtotal'];
@@ -98,16 +118,25 @@ class CheckoutController extends Controller
                     'billing_tax' => $vat,
                     'billing_total' => $total,
                     'billing_other_info' => $data['otherinfo'] ?? null,
+                    'comment' => $data['order_comment'] ?? null,
                 ]);
                 foreach ($group as $line) {
-                    OrderProduct::create([
+                    $orderLine = OrderProduct::create([
                         'order_id' => $order->id,
                         'product_id' => $line['product']->id,
                         'quantity' => $line['qty'],
-                        'price' => $line['product']->price,
+                        // Snapshot τελικής τιμής μονάδας (με επιλογές, χωρίς ΦΠΑ).
+                        'price' => $line['unit_price'],
                         'title' => $line['product']->title,
                         'sku' => $line['product']->sku,
+                        'comment' => $line['comment'],
                     ]);
+                    // Snapshot επιλογών: τίτλοι el+en και price_delta.
+                    foreach ($line['snapshot'] as $snapshot) {
+                        OrderProductOption::create($snapshot + [
+                            'order_product_id' => $orderLine->id,
+                        ]);
+                    }
                     $line['product']->decrement('stock', $line['qty']);
                 }
                 $orders[] = $order;
@@ -128,68 +157,26 @@ class CheckoutController extends Controller
             ->with(['message' => __('front.order_thanks'), 'alert-type' => 'success']);
     }
 
-    private function shippingCost(string $method, float $subtotal): float
-    {
-        if ($method !== 'shipping') return 0;
-        $threshold = (float) config('shop.free_shipping_threshold');
-        if ($threshold > 0 && $subtotal >= $threshold) return 0;
-        return (float) config('shop.shipping_cost');
-    }
-
-    /**
-     * Μοναδικός υπολογισμός συνόλων, ανά εταιρεία (μία παραγγελία/εταιρεία):
-     * υποσύνολο από τιμές βάσης, ΦΠΑ, αποστολή ανά εταιρεία (παραλαβή 0),
-     * προκαταβολή ανά παραγγελία. Τον χρησιμοποιούν ΚΑΙ η εμφάνιση
-     * checkout ΚΑΙ η αποθήκευση παραγγελίας, ώστε να μην αποκλίνουν ποτέ.
-     *
-     * @param array $lines [['product' => Product, 'qty' => int], ...]
-     */
-    private function calculateTotals(array $lines, string $deliveryMethod, ?string $paymentMethod): array
-    {
-        $groups = [];
-        foreach (collect($lines)->groupBy(fn ($l) => $l['product']->company_id ?? 0) as $companyId => $group) {
-            $subtotal = round($group->sum(fn ($l) => $l['product']->price * $l['qty']), 2);
-            $vat = round($subtotal * config('shop.vat_percent') / 100, 2);
-            $shipping = $this->shippingCost($deliveryMethod, $subtotal);
-            $total = round($subtotal + $vat + $shipping, 2);
-            $deposit = $paymentMethod === 'deposit_transfer'
-                ? round($total * config('shop.deposit_percent') / 100, 2) : 0;
-            $groups[$companyId] = [
-                'company_id' => $companyId ?: null,
-                'subtotal' => $subtotal,
-                'vat' => $vat,
-                'shipping' => $shipping,
-                'total' => $total,
-                'deposit' => $deposit,
-            ];
-        }
-        $sum = fn ($key) => round(collect($groups)->sum($key), 2);
-        return [
-            'groups' => $groups,
-            'subtotal' => $sum('subtotal'),
-            'vat' => $sum('vat'),
-            'shipping' => $sum('shipping'),
-            'total' => $sum('total'),
-            'deposit' => $sum('deposit'),
-        ];
-    }
-
     // Σύνολα για εμφάνιση, υπολογισμένα από τιμές βάσης (όχι session καλαθιού),
-    // με τον ίδιο calculateTotals που χρεώνει το store().
+    // με τον ίδιο ShopTotals που χρεώνει το store().
     private function totals(string $deliveryMethod = 'pickup', ?string $paymentMethod = null): array
     {
         $items = Cart::instance('default')->content();
         // Μόνο ενεργά προϊόντα, όπως απαιτεί και το store().
         $products = Product::where('active', 1)->whereIn('id', $items->pluck('id'))->get()->keyBy('id');
         $lines = [];
+        $cartLines = [];
         foreach ($items as $item) {
             if ($product = $products->get($item->id)) {
-                $lines[] = ['product' => $product, 'qty' => (int) $item->qty];
+                $display = ProductOptions::cartLineDisplay($product, $item->options);
+                $cartLines[$item->rowId] = $display;
+                $lines[] = ['product' => $product, 'qty' => (int) $item->qty,
+                            'unit_price' => $display['unit_price']];
             }
         }
-        $calc = $this->calculateTotals($lines, $deliveryMethod, $paymentMethod);
+        $calc = ShopTotals::calculate($lines, $deliveryMethod, $paymentMethod);
         // Αποστολή αν επιλεγεί shipping, για την ετικέτα/JS (ανά εταιρεία).
-        $shippingCalc = $this->calculateTotals($lines, 'shipping', $paymentMethod);
+        $shippingCalc = ShopTotals::calculate($lines, 'shipping', $paymentMethod);
         return [
             'newSubtotal' => $calc['subtotal'],
             'newTax' => $calc['vat'],
@@ -202,6 +189,7 @@ class CheckoutController extends Controller
             'shippingCost' => $shippingCalc['shipping'],
             'groups' => array_values($shippingCalc['groups']),
             'productsById' => $products,
+            'cartLines' => $cartLines,
             'deliveryMethod' => $deliveryMethod,
             'paymentMethod' => $paymentMethod,
             'vatPercent' => (float) config('shop.vat_percent'),

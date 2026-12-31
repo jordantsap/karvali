@@ -6,9 +6,9 @@
     <section class="content-header">
       <h1>
         Groups
-        @can ('create-groups', App\Models\Group::class)
-          <small><a class="btn btn-primary" href="{{route('owner.groups.create')}}">{{ __('panel.new_group') }}</a></small>
-        @endcan
+        @hasanyrole('Super-Admin|Admin')
+          <small><a class="btn btn-primary" href="{{route('admin.teams.create')}}">{{ __('panel.new_group') }}</a></small>
+        @endhasanyrole
       </h1>
     </section>
 
@@ -27,9 +27,9 @@
                   <th>{{ __('front.title') }}</th>
                   <th>{{ __('front.logo') }}</th>
                   <th>{{ __('front.description') }}</th>
-                  @can ('view_groups','update_groups', App\Group::class)
+                  @hasanyrole('Super-Admin|Admin')
                     <th>{{ __('front.actions') }}</th>
-                  @endcan
+                  @endhasanyrole
                 </tr>
                 </thead>
                 @foreach ($groups as $group)
@@ -46,21 +46,21 @@
                     <td><img width="150px" height="150px" src="{{asset('images/venues/'.$group->logo)}}" alt="{{$group->title}}"></td>
                     <td>{{Str::limit($group->description, 20)}}</td>
                     <td>
-                    @can ('update_groups', App\Group::class)
+                    @hasanyrole('Super-Admin|Admin')
                         <a class="btn btn-primary" href="{{route('admin.teams.edit', $group->id)}}">{{ __('panel.edit') }}</a> -
-                      @endcan
-                      @can ('view_groups', App\Group::class)
+                      @endhasanyrole
+                      @hasanyrole('Super-Admin|Admin')
                         <a class="btn btn-primary" href="{{route('admin.teams.show', $group->id)}}">{{ __('panel.view') }}</a>
-                      @endcan
-                        @can ('delete_groups', App\Models\Group::class)
+                      @endhasanyrole
+                        @hasanyrole('Super-Admin|Admin')
                             <form action="{{ route('admin.teams.destroy', $group->id) }}"
                                   method="POST">
                                 {{ csrf_field() }}
                                 {{ method_field('DELETE') }}
                                 <br>
-                                <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                             </form>
-                        @endcan
+                        @endhasanyrole
                     </td>
                   </tr>
                   </tbody>
@@ -72,9 +72,9 @@
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('panel.image') }}</th>
                     <th>{{ __('front.description') }}</th>
-                    @can ('view_groups','update_groups', App\Group::class)
+                    @hasanyrole('Super-Admin|Admin')
                       <th>{{ __('front.actions') }}</th>
-                    @endcan
+                    @endhasanyrole
                   </tr>
                 </tfoot>
               </table>

@@ -27,10 +27,12 @@ class RoomController extends Controller
         return view('rooms.index',compact('rooms','accommodations','roomTypes'));
     }
 
-    public function show($id)
+    public function show($slug)
     {
-        $room = Room::with('roomType')
-        ->whereTranslation('slug', $slug)->first();
+        $room = Room::with(['roomType', 'accommodation', 'extras.translations', 'seasonalPrices'])
+            ->whereTranslation('slug', $slug)
+            ->when(is_numeric($slug), fn ($q) => $q->orWhere('id', $slug))
+            ->firstOrFail();
         // $bookings = Booking::where('room_id', $room)->get();
 
         return view('rooms.show', compact('room'));

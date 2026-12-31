@@ -40,17 +40,10 @@
               <li class="list-group-item bold">
                 <h3>{{__('single.productcode')}} {{ $product->sku }}</h3></li>
 
-              <li class="list-group-item bold"><h3>{{__('single.price')}} {{ $product->price }} €</h3></li>
+              <li class="list-group-item bold"><h3>{{__('single.price')}} {{ number_format($product->price, 2) }} € <small>({{ __('product_options.without_vat') }})</small></h3></li>
 
               <li class="list-group-item bold" style="border: none !important;">
-                <form id="cartstore" action="{{ route('cart.store') }}" method="post">
-                  {{ csrf_field() }}
-                  <input type="hidden" name="id" value="{{ $product->id }}">
-                  <input type="hidden" name="title" value="{{ $product->title }}">
-                  <input type="hidden" name="price" value="{{ $product->price }}">
-                  <button id="btn" type="submit" class="btn btn-primary btn-block">{{__('single.addtocart')}}</button>
-                  
-                </form>
+                @include('products.partials.options-form')
               </li>
           </ul>
 				</div>

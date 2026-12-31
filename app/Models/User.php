@@ -34,7 +34,7 @@ class User extends Authenticatable // implements MustVerifyEmail
         'avatar',
     ];
 
-    protected $casts = ['email_verified_at' => 'datetime', 'active' => 'boolean'];
+    protected $casts = ['email_verified_at' => 'datetime', 'active' => 'boolean', 'blocked_at' => 'datetime'];
 
     /**
      * The attributes that should be hidden for arrays.
@@ -44,6 +44,14 @@ class User extends Authenticatable // implements MustVerifyEmail
     protected $hidden = [
         'password', 'remember_token',
     ];
+
+    /** Ρόλοι όπως φαίνονται στον χρήστη (Clubs αντί Group), χωρίς αλλαγή στη βάση. */
+    public function displayRoleNames(): string
+    {
+        return $this->getRoleNames()
+            ->map(fn ($name) => \App\Services\RoleDisplay::name($name))
+            ->implode(', ');
+    }
 
     public function identities()
     {
@@ -78,10 +86,8 @@ class User extends Authenticatable // implements MustVerifyEmail
         return $this->hasMany(Booking::class);
     }
 
-    public function membership()
-    {
-        return $this->belongsTo(Membership::class);
-    }
+    public function memberships(){return $this->hasMany(Membership::class);}
+    public function membership(){return $this->hasOne(Membership::class)->latest('end_date');}
 
     public function payments()
     {

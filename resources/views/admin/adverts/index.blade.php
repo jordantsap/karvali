@@ -5,7 +5,7 @@
         <section class="content-header">
             <h1>
                 Adverts
-                @can ('create_adverts', App\Advert::class)
+                @can ('create-adverts', App\Advert::class)
                     <small><a class="btn btn-primary" href="{{route('admin.adverts.create')}}">{{ __('front.new') }}</a></small>
                 @endcan
             </h1>
@@ -28,7 +28,7 @@
                                         <th>id</th>
                                         <th>{{ __('panel.active') }}</th>
                                         <th>{{ __('panel.banner') }}</th>
-                                        @can ('view_adverts','update_adverts', App\Advert::class)
+                                        @can ('view-adverts', App\Advert::class)
                                             <th>{{ __('front.actions') }}</th>
                                         @endcan
                                     </tr>
@@ -42,21 +42,21 @@
                                                      src="{{asset('images/adverts/'.$advert->banner)}}"
                                                      alt="{{$advert->title}}"></td>
                                             <td>
-                                                @can ('update_adverts', App\Advert::class)
+                                                @can ('update-adverts', App\Advert::class)
                                                     <a class="btn btn-primary"
                                                        href="{{route('admin.adverts.edit', $advert->id)}}">{{ __('panel.edit') }}</a> -
                                                 @endcan
-                                                @can ('view_adverts', App\Advert::class)
+                                                @can ('view-adverts', App\Advert::class)
                                                     <a class="btn btn-primary"
                                                        href="{{route('admin.adverts.show', $advert->id)}}">{{ __('panel.view') }}</a>
                                                 @endcan
-                                                @can ('delete_adverts', \App\Models\unused\Advert::class)
+                                                @can ('delete-adverts', \App\Models\unused\Advert::class)
                                                     <form action="{{ route('admin.adverts.destroy', $advert->id) }}"
                                                           method="POST">
                                                         {{ csrf_field() }}
                                                         {{ method_field('DELETE') }}
                                                         <br>
-                                                        <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                                        <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                                                     </form>
                                                 @endcan
                                             </td>
@@ -69,7 +69,7 @@
                                     <th>id</th>
                                     <th>{{ __('panel.active') }}</th>
                                     <th>{{ __('panel.banner') }}</th>
-                                    @can ('view_adverts','update_adverts', App\Advert::class)
+                                    @can ('view-adverts', App\Advert::class)
                                         <th>{{ __('front.actions') }}</th>
                                     @endcan
                                 </tr>

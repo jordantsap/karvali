@@ -6,7 +6,7 @@ use App\Models\Booking;
 class BookingController extends Controller {
     public function index(\Illuminate\Http\Request $request) {
         $filters = $request->only(['status', 'from', 'to', 'search']);
-        $bookings = Booking::with('room.accommodation', 'user')
+        $bookings = Booking::with('room.accommodation', 'user', 'extras')
             ->whereHas('room.accommodation', fn ($q) => $q->where('user_id', auth()->id()))
             ->filter($filters)
             ->latest()->paginate(20)->withQueryString();

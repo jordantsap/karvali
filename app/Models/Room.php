@@ -30,6 +30,9 @@ class Room extends Model implements TranslatableContract
         'beds',
         'adults',
         'kids',
+        'min_nights',
+        'cancellation_free_days',
+        'cancellation_fee_percent',
         'header',
         'logo',
         'image1',
@@ -54,6 +57,18 @@ class Room extends Model implements TranslatableContract
     public function bookings(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+    public function seasonalPrices()
+    {
+        return $this->hasMany(RoomSeasonalPrice::class)->orderBy('start_date');
+    }
+    public function extras()
+    {
+        return $this->hasMany(RoomExtra::class);
+    }
+    public function activeExtras()
+    {
+        return $this->extras()->where('active', 1)->withTranslation();
     }
 
     public function accommodation()

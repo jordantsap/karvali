@@ -11,7 +11,7 @@ class Order extends Model
   protected $table = 'orders';
 
     protected $fillable = [
-        'customer_id', 'user_id', 'company_id', 'status', 'payment_method', 'payment_status', 'amount_paid', 'deposit_amount', 'delivery_method', 'shipping_cost', 'billing_email', 'billing_name', 'billing_address', 'billing_city', 'billing_province', 'billing_postalcode', 'billing_phone', 'billing_subtotal', 'billing_tax', 'billing_total', 'billing_other_info',
+        'customer_id', 'user_id', 'company_id', 'status', 'payment_method', 'payment_status', 'amount_paid', 'deposit_amount', 'delivery_method', 'shipping_cost', 'billing_email', 'billing_name', 'billing_address', 'billing_city', 'billing_province', 'billing_postalcode', 'billing_phone', 'billing_subtotal', 'billing_tax', 'billing_total', 'billing_other_info', 'comment',
     ];
 
     public function customer(): BelongsTo
@@ -36,7 +36,7 @@ class Order extends Model
 
     public function lines()
     {
-        return $this->hasMany('App\Models\OrderProduct', 'order_id');
+        return $this->hasMany('App\Models\OrderProduct', 'order_id')->with('options');
     }
 
     public const STATUSES = ['Pending', 'Confirmed', 'Shipped', 'ReadyForPickup', 'Completed', 'Rejected', 'Cancelled'];

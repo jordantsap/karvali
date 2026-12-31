@@ -22,7 +22,7 @@ return [
   'goback'=>'Επιστροφή',
   'gotocompanies' => 'Δείτε Καταστήματα',
   'gotoproducts' => 'Δείτε Προϊόντα',
-  'gotogroups' => 'Δείτε Συλλόγους',
+  'gotogroups' => 'Δείτε Κλαμπ (Συλλόγους)',
   'gotoevents' => 'Δείτε Εκδηλώσεις',
   'image'=>'Εικόνα',
   'name-company'=>'Όνομα - Κατάστημα',

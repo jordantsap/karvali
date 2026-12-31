@@ -226,6 +226,7 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        @include('partials.booking-extras')
                                         <button type="submit" class="btn btn-primary">{{ __('room_labels.submit') }}</button>
                                     @include('partials.booking-payment')
 </form>

@@ -7,7 +7,7 @@
       <h1>
         {{ __('panel.venues') }}
 {{--        @can ('create-venues', App\Models\Venue::class)--}}
-          <small><a class="btn btn-primary" href="{{route('owner.venues.create')}}">{{ __('front.new') }}</a></small>
+          @can('create-venues')<small><a class="btn btn-primary" href="{{route('owner.venues.create')}}">{{ __('front.new') }}</a></small>@endcan
 {{--        @endcan--}}
       </h1>
     </section>
@@ -26,9 +26,7 @@
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('panel.image') }}</th>
                     <th>{{ __('front.description') }}</th>
-{{--                  @can ('view_events','update_events', App\Event::class)--}}
-                    <th>{{ __('front.actions') }}</th>
-{{--                  @endcan--}}
+<th>{{ __('front.actions') }}</th>
                 </tr>
                 </thead>
                 @foreach ($venues as $venue)
@@ -40,21 +38,21 @@
                     <td><img width="150px" height="150px" src="{{asset($venue->logo)}}" alt="{{$venue->title}}"></td>
                     <td>{{Str::limit($venue->description, 20)}}</td>
                     <td>
-{{--                    @can ('update_events', App\Event::class)--}}
+@can('update-venues')
                         <a class="btn btn-primary" href="{{route('owner.venues.edit', $venue->id)}}">{{ __('panel.edit') }}</a> -
-{{--                      @endcan--}}
-{{--                      @can ('view_events', App\Event::class)--}}
+@endcan
+@can('view-venues')
                         <a class="btn btn-primary" href="{{route('owner.venues.show', $venue->id)}}">{{ __('panel.view') }}</a>
-{{--                      @endcan--}}
-{{--                      @can ('delete_events', App\Models\Event::class)--}}
+@endcan
+@can('delete-venues')
                           <form action="{{ route('owner.venues.destroy', $venue->id) }}"
                                 method="POST">
                               {{ csrf_field() }}
                               {{ method_field('DELETE') }}
                               <br>
-                              <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                              <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                           </form>
-{{--                      @endcan--}}
+@endcan
                     </td>
                   </tr>
                   </tbody>
@@ -66,9 +64,7 @@
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('panel.image') }}</th>
                     <th>{{ __('front.description') }}</th>
-                    @can ('view-venues','update-venues', App\Models\Venue::class)
-                      <th>{{ __('front.actions') }}</th>
-                    @endcan
+                                          <th>{{ __('front.actions') }}</th>
                   </tr>
                 </tfoot>
               </table>

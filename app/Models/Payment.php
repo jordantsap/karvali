@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 class Payment extends Model
 {
     use HasFactory;
-    protected $fillable = ['user_id', 'membership_id', 'amount', 'payment_date'];
+    protected $casts=['payment_date'=>'datetime','amount'=>'decimal:2'];
+    protected $fillable = ['user_id','membership_id','amount','payment_date','method','status','notes','invoice_number'];
 
     public function user()
     {

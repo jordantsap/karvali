@@ -62,7 +62,7 @@
                       <input type="checkbox" name="role[]" value="{{ $role->id }}" @if (old('role'))
                         {{'checked'}}
                       @endif>
-                      {{ $role->name }}
+                      {{ \App\Services\RoleDisplay::name($role->name) }}
                     </div>
               @endforeach
             </div>

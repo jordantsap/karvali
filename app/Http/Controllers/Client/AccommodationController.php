@@ -67,7 +67,7 @@ class AccommodationController extends Controller
     public function show($slug)
     {
         $accommodation = Accommodation::with('accommodationType')->whereTranslation('slug', $slug)->first();
-        $rooms = $accommodation->rooms;
+        $rooms = $accommodation->rooms()->with('extras.translations')->get();
 //
         $availableEvents = [];
         foreach ($rooms as $room) {

@@ -54,7 +54,7 @@
                                                     {{ csrf_field() }}
                                                     {{ method_field('DELETE') }}
 
-                                                    <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                                    <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                                                 </form>
                                             <!-- @ endcan -->
                                         </td>

@@ -7,7 +7,7 @@
   <section class="content-header">
     <h1>
       Album : {{$album->title}}
-      @can ('update_albums', App\Post::class)
+      @can ('update-albums', App\Post::class)
         <a class="btn btn-primary" href="{{route('admin.albums.edit', $album->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
         @endcan
     </h1>

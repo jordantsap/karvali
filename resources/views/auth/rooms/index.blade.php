@@ -6,8 +6,8 @@
     <section class="content-header">
       <h1>
           {{ __('panel.your_rooms') }}
-{{--        @can ('create_companies', App\Company::class)--}}
-          <small><a class="btn btn-primary" href="{{route('owner.rooms.create')}}">{{ __('panel.new_room') }}</a></small>
+{{--        @can ('create-companies', App\Company::class)--}}
+          @can('create-rooms')<small><a class="btn btn-primary" href="{{route('owner.rooms.create')}}">{{ __('panel.new_room') }}</a></small>@endcan
 {{--        @endcan--}}
       </h1>
     </section>
@@ -49,7 +49,7 @@
                                 {{ csrf_field() }}
                                 {{ method_field('DELETE') }}
                                 <br>
-                                <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                             </form>
                         @endcan
                     </td>
@@ -61,9 +61,7 @@
                     <th>id</th>
                     <th>{{ __('front.title') }}</th>
                       <th>{{ __('panel.accommodation') }}</th>
-                    @can ('view-rooms','update-rooms', App\Models\Room::class)
-                      <th>{{ __('front.actions') }}</th>
-                    @endcan
+                                          <th>{{ __('front.actions') }}</th>
                   </tr>
                 </tfoot>
               </table>

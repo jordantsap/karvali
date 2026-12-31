@@ -46,6 +46,14 @@ class LoginController extends Controller
      */
     protected function authenticated(Request $request, $user)
     {
+        // Μπλοκ μόνο blocked_at· users.active default 0 δεν σημαίνει μπλοκ.
+        if (!empty($user->blocked_at)) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('login')->withErrors(['social' => __('front.account_blocked')]);
+        }
         return redirect()->route('admin.dashboard');
     }
+
 }

@@ -7,11 +7,12 @@ use App\Http\Controllers\Controller;
 use Session;
 use Auth;
 use Illuminate\Support\Facades\Mail;
+use App\Models\Plan;
 
 class InformationController extends Controller
 {
     public function PackagesPage() {
-      return view('information.packages');
+      return view('information.packages', ['plans' => Plan::forFront()->get()]);
     }
     public function HowToPage() {
       return view('information.howto');

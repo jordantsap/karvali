@@ -5,7 +5,7 @@
     <!-- sidebar menu: : style can be found in sidebar.less -->
 
     <ul class="sidebar-menu">
-        <li class="header" style="color:#fff;font-weight:bold;font-size:15px;">{{ Auth::user()->username }} — {{ Auth::user()->getRoleNames()->implode(', ') }}</li>
+        <li class="header" style="color:#fff;font-weight:bold;font-size:15px;">{{ Auth::user()->username }} — {{ Auth::user()->displayRoleNames() }}</li>
         <li><a href="{{ route('admin.dashboard') }}">
           <i class="fas fa-tachometer-alt"></i> <span>{{ __('panel.dashboard') }}</span></a>
         </li>
@@ -45,8 +45,10 @@
           <li><a href="{{ route('admin.permissions.index') }}">
             <i class="fas fa-user-plus"></i> <span>{{ __('panel.permissions') }}</span></a></li>
 
+                  <li><a href="{{ route('admin.plan-settings') }}"><i class="fas fa-tags"></i> <span>{{ __('panel.pricing_settings') }}</span></a></li>
         @endhasrole
 
+          <li><a href="{{ route('admin.memberships.index') }}"><i class="fas fa-id-card"></i> <span>{{ __('panel.memberships') }}</span></a></li>
           <li><a href="{{ route('admin.bookings.index') }}">
             <i class="fas fa-calendar-check"></i> <span>{{ __('panel.all_bookings') }}</span></a></li>
 
@@ -103,6 +105,9 @@
             <i class="fas fa-shopping-cart"></i> <span>{{ __('front.my_orders') }}</span></a></li>
         @endhasrole
 
+        @hasanyrole('Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner')
+          <li><a href="{{ route('admin.my-membership') }}"><i class="fas fa-id-card"></i> <span>{{ __('panel.my_membership') }}</span></a></li>
+        @endhasanyrole
         @include('auth.sidebar')
 
         <li>

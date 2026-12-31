@@ -6,7 +6,7 @@
         <section class="content-header">
             <h1>
                 {{ __('panel.your_fields') }}
-{{--                @can ('create_companies', App\Company::class)--}}
+{{--                @can ('create-companies', App\Company::class)--}}
                     <small><a class="btn btn-primary" href="{{route('admin.fields.create')}}">{{ __('front.new') }}</a></small>
 {{--                @endcan--}}
             </h1>
@@ -24,7 +24,7 @@
                                     <th>id</th>
                                     <th>{{ __('front.title') }}</th>
                                     <th>{{ __('front.category') }}</th>
-{{--                                    @can ('view_companies','update_companies', App\Company::class)--}}
+{{--                                    @can ('view-companies', App\Company::class)--}}
                                         <th>{{ __('front.actions') }}</th>
 {{--                                    @endcan--}}
                                 </tr>
@@ -40,19 +40,19 @@
                                             @endif
                                         </td>
                                         <td>
-{{--                                            @can ('update_companies', App\Company::class)--}}
+{{--                                            @can ('update-companies', App\Company::class)--}}
                                                 <a class="btn btn-primary" href="{{route('admin.fields.edit', $option->id)}}">{{ __('panel.edit') }}</a> -
 {{--                                            @endcan--}}
-{{--                                            @can ('view_companies', App\Company::class)--}}
+{{--                                            @can ('view-companies', App\Company::class)--}}
                                                 <a class="btn btn-primary" href="{{route('admin.fields.show', $option->id)}}">{{ __('panel.view') }}</a>
 {{--                                            @endcan--}}
-{{--                                            @can ('delete_companies', App\Models\Company::class)--}}
+{{--                                            @can ('delete-companies', App\Models\Company::class)--}}
                                                 <form action="{{ route('admin.fields.destroy', $option->id) }}"
                                                       method="POST">
                                                     {{ csrf_field() }}
                                                     {{ method_field('DELETE') }}
                                                     <br>
-                                                    <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                                    <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                                                 </form>
 {{--                                            @endcan--}}
                                         </td>
@@ -64,7 +64,7 @@
                                     <th>id</th>
                                     <th>{{ __('front.title') }}</th>
                                     <th>{{ __('front.category') }}</th>
-{{--                                    @can ('view_companies','update_companies', App\Company::class)--}}
+{{--                                    @can ('view-companies', App\Company::class)--}}
                                         <th>{{ __('front.actions') }}</th>
 {{--                                    @endcan--}}
                                 </tr>

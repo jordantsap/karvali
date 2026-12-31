@@ -164,6 +164,7 @@ class MenuRolesTest extends TestCase
         // ετικέτα και προορισμό, και κανένα στοιχείο μενού (εκτός
         // Dashboard/Προφίλ/Create/Logout) δεν λείπει από τα κουτιά.
         $admin = [
+            '/manage/memberships' => 'panel.memberships',
             '/manage/bookings' => 'panel.all_bookings', '/manage/orders' => 'panel.all_orders',
             '/manage/users' => 'panel.users', '/manage/newsletters' => 'panel.newsletters',
             '/manage/accommodations' => 'panel.accommodations',
@@ -176,22 +177,22 @@ class MenuRolesTest extends TestCase
             '/manage/teams' => 'panel.groups_teams', '/manage/events' => 'front.events',
         ];
         $expected = [
-            'Super-Admin' => ['/manage/roles' => 'panel.roles', '/manage/permissions' => 'panel.permissions'] + $admin,
+            'Super-Admin' => ['/manage/roles' => 'panel.roles', '/manage/permissions' => 'panel.permissions', '/manage/plan-settings' => 'panel.pricing_settings'] + $admin,
             'Admin' => $admin,
             'Company/Products Owner' => [
                 '/owner/companies' => 'panel.companies', '/owner/products' => 'front.products',
-                '/owner/orders' => 'front.my_orders', '/owner/attributes' => 'panel.attributes',
+                '/owner/orders' => 'front.my_orders', '/owner/attributes' => 'panel.attributes', '/manage/my-membership' => 'panel.my_membership',
             ],
             'Accommodation/Rooms Owner' => [
                 '/owner/accommodations' => 'panel.accommodations', '/owner/rooms' => 'panel.rooms',
                 '/owner/bookings' => 'front.my_bookings', '/owner/room-types' => 'panel.room_types',
-                '/owner/amenities' => 'panel.amenities',
+                '/owner/amenities' => 'panel.amenities', '/manage/my-membership' => 'panel.my_membership',
             ],
             'Venue/Events Owner' => [
-                '/owner/venues' => 'panel.venues', '/owner/events' => 'front.events',
+                '/owner/venues' => 'panel.venues', '/owner/events' => 'front.events', '/manage/my-membership' => 'panel.my_membership',
             ],
             'Group/Events Owner' => [
-                '/owner/groups' => 'front.groups', '/owner/clubevents' => 'front.events',
+                '/owner/groups' => 'front.groups', '/owner/clubevents' => 'front.events', '/manage/my-membership' => 'panel.my_membership',
             ],
             'Blogger' => ['/manage/posts' => 'panel.posts'],
             'Customer' => [
@@ -233,5 +234,38 @@ class MenuRolesTest extends TestCase
                 $this->assertStringNotContainsString('front.', $html, "$role $page raw front key");
             }
         }
+    }
+
+    public function test_groups_are_called_clubs_in_ui_role_name_unchanged_in_db()
+    {
+        // Ετικέτες Clubs/Κλαμπ παντού, αλλά το Spatie όνομα στη βάση
+        // μένει 'Group/Events Owner' ώστε έλεγχοι ρόλου να δουλεύουν.
+        $clubOwner = $this->makeUser('clubowner', 'Group/Events Owner');
+        $this->assertTrue($clubOwner->hasRole('Group/Events Owner'));
+
+        $this->actingAs($clubOwner)->get('/manage/dashboard')->assertOk()
+            ->assertSee('Clubs', false)
+            ->assertSee('Create Club', false)
+            ->assertSee('Club/Events Owner', false)
+            ->assertDontSee('Group/Events Owner', false)
+            ->assertDontSee('>Groups<', false);
+
+        $admin = $this->makeUser('clubadmin', 'Admin');
+        $this->actingAs($admin)->get('/manage/dashboard')->assertOk()
+            ->assertSee('Clubs', false)
+            ->assertDontSee('Groups/Teams', false);
+
+        auth()->logout();
+        $this->get('/register')->assertOk()
+            ->assertSee('Company/Products Owner', false)
+            ->assertSee('Accommodation/Rooms Owner', false)
+            ->assertSee('Venue/Events Owner', false)
+            ->assertSee('Club/Events Owner', false)
+            ->assertDontSee('Group/Events Owner', false);
+
+        app()->setLocale('el');
+        $this->assertSame('Κλαμπ (Σύλλογοι)', __('front.groups'));
+        $this->assertSame('Κλαμπ (Σύλλογοι)', __('panel.groups_teams'));
+        $this->assertSame('Ιδιοκτήτης Κλαμπ (Συλλόγου)/Εκδηλώσεων', \App\Services\RoleDisplay::name('Group/Events Owner'));
     }
 }

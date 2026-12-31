@@ -6,7 +6,7 @@
     <section class="content-header">
       <h1>
         {{ __('panel.roles') }}
-        @can ('create_roles', App\Role::class)
+        @can ('create-roles', App\Role::class)
           <small><a class="btn btn-primary" href="{{route('admin.roles.create')}}">{{ __('panel.create') }}</a></small>
         @endcan
       </h1>
@@ -22,7 +22,7 @@
                 <tr>
                   <th>id</th>
                   <th>{{ __('front.title') }}</th>
-                  @can ('view_roles','update_roles', App\User::class)
+                  @can ('view-roles', App\User::class)
                     <th>{{ __('front.actions') }}</th>
                   @endcan
                 </tr>
@@ -31,14 +31,21 @@
                   <tbody>
                   <tr>
                     <td>{{$role->id}}</td>
-                    <td>{{$role->name}}</td>
+                    <td>{{ \App\Services\RoleDisplay::name($role->name) }}</td>
                     <td>
-                    @can ('update_users', App\Role::class)
+                    @can ('update-roles')
                         <a class="btn btn-primary" href="{{route('admin.roles.edit', $role->id)}}">{{ __('panel.edit') }}</a> -
                       @endcan
-                      @can ('view_users', App\Role::class)
+                      @can ('view-roles')
                         <a class="btn btn-primary" href="{{route('admin.roles.show', $role->id)}}">{{ __('panel.view') }}</a>
                       @endcan
+                      @can('delete-roles')
+                        <form action="{{ route('admin.roles.destroy', $role->id) }}" method="POST" style="display:inline">
+                            {{ csrf_field() }}{{ method_field('DELETE') }}
+                            <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
+                        </form>
+                      @endcan
+
                     </td>
                   </tr>
                   </tbody>

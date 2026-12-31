@@ -9,6 +9,7 @@ use App\Models\ProductType;
 use Illuminate\Http\Request;
 use DB;
 use App\Models\User;
+use App\Models\Plan;
 class HomeController extends Controller
 {
     /**
@@ -37,7 +38,7 @@ class HomeController extends Controller
 //        $grouptypes = GroupType::withTranslation()->get();
 //        $producttypes = ProductType::withTranslation()->get();
 //        $events = Event::withTranslation()->get();
-        return view('home'); //, compact('companytypes', 'grouptypes', 'producttypes', 'events'));
+        return view('home', ['plans' => Plan::forFront()->get()]);
     }
 
     // public function users()

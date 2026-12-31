@@ -11,7 +11,7 @@
 <p>{{ __('front.name') }}: {{ $user->fullname }}</p>
 <p>{{ __('front.name') }}: {{ $user->username }}</p>
 <p>{{ __('front.email') }}: {{ $user->email }}</p>
-<p>{{ __('front.role') }}: {{ $user->getRoleNames() }}</p>
+<p>{{ __('front.role') }}: {{ $user->displayRoleNames() }}</p>
 
 
 <p>{{ __('front.thank_you') }}</p>

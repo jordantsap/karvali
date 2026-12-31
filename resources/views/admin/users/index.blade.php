@@ -6,7 +6,7 @@
     <section class="content-header">
       <h1>
         {{ __('panel.users') }}
-        @can ('create_users', App\User::class)
+        @can ('create-users', App\User::class)
           <small><a class="btn btn-primary" href="{{route('admin.users.create')}}">{{ __('panel.new_user') }}</a></small>
         @endcan
       </h1>
@@ -28,7 +28,7 @@
                   <th>{{ __('front.email') }}</th>
                   <th>{{ __('panel.created') }}</th>
                   <th>{{ __('panel.verified') }}</th>
-                  @can ('view_users','update_users', App\User::class)
+                  @can ('view-users', App\User::class)
                     <th>{{ __('front.actions') }}</th>
                   @endcan
                 </tr>
@@ -39,7 +39,7 @@
                     <td>{{$user->id}}</td>
                     <td>
                       @foreach ($user->roles as $role)
-                        {{$role->name}}<br>
+                        {{ \App\Services\RoleDisplay::name($role->name) }}<br>
                       @endforeach
                     </td>
                     <td>{{$user->active?"yes":'no'}}</td>
@@ -49,12 +49,19 @@
                     <td>{{$user->created_at}}</td>
                     <td>{{$user->email_verified_at}}</td>
                     <td>
-                    @can ('update_users', App\User::class)
+                    @can ('update-users', App\User::class)
                         <a class="btn btn-primary" href="{{route('admin.users.edit', $user->id)}}">{{ __('panel.edit') }}</a> -
                       @endcan
-                      @can ('view_users', App\Role::class)
+                      @can ('view-users', App\Role::class)
                         <a class="btn btn-primary" href="{{route('admin.users.show', $user->id)}}">{{ __('panel.view') }}</a>
                       @endcan
+                      @can('delete-users')
+                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" style="display:inline">
+                            {{ csrf_field() }}{{ method_field('DELETE') }}
+                            <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
+                        </form>
+                      @endcan
+
                     </td>
                   </tr>
                   </tbody>
@@ -68,7 +75,7 @@
                     <th>{{ __('panel.full_name') }}</th>
                     <th>{{ __('panel.username') }}</th>
                     <th>{{ __('front.email') }}</th>
-                    @can ('view_users','update_users', App\User::class)
+                    @can ('view-users', App\User::class)
                       <th>{{ __('front.actions') }}</th>
                     @endcan
                   </tr>

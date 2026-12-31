@@ -4,7 +4,7 @@ return [
 
     
     'eventsheader' => 'Events',
-    'groupsheader' => 'Groups',
+    'groupsheader' => 'Clubs',
     'blogheader' => 'These are our news!',
     'contactheader' => 'Send us a message!',
     'contactname' => 'Name',

@@ -5,7 +5,7 @@
                       <select class="form-control" wire:model="selectedRole" name="role" required>
                           <option value="">{{__('form.pleaseselect')}}</option>
                           @foreach ($roles as $role)
-                              <option value="{{$role->id}}">{{$role->name}}</option>
+                              <option value="{{$role->id}}">{{ \App\Services\RoleDisplay::name($role->name) }}</option>
                           @endforeach
                       </select>
                   </div>

@@ -20,7 +20,7 @@ return [
     'goback' => 'Go Back',
     'gotocompanies' => 'Go to Companies',
     'gotoproducts' => 'Go to Product',
-    'gotogroups' => 'Go to Groups',
+    'gotogroups' => 'Go to Clubs',
     'gotoevents' => 'Go to Events',
     'image' => 'Image',
     'name-company' => 'Name - Company',

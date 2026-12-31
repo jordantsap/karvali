@@ -7,7 +7,7 @@
   <section class="content-header">
     <h1>
       Album Photo : {{$albumphoto->title}}
-      @can ('update_albums', App\Post::class)
+      @can ('update-albums', App\Post::class)
         <a class="btn btn-primary" href="{{route('admin.photos.edit', $albumphoto->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
           {{-- <small><a class="btn btn-primary" href="{{route('admin.photos.create', $albumphoto->id)}}">Add Photos to album</a></small> --}}
         @endcan

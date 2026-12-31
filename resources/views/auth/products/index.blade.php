@@ -6,8 +6,8 @@
     <section class="content-header">
       <h1>
         {{ __('front.products') }}
-{{--        @can ('create_products', App\Models\Product::class)--}}
-          <small><a class="btn btn-primary" href="{{route('owner.products.create')}}">{{ __('panel.add_new') }}</a></small>
+{{--        @can ('create-products', App\Models\Product::class)--}}
+          @can('create-products')<small><a class="btn btn-primary" href="{{route('owner.products.create')}}">{{ __('panel.add_new') }}</a></small>@endcan
 {{--        @endcan--}}
       </h1>
     </section>
@@ -26,9 +26,9 @@
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('front.logo') }}</th>
                     <th>{{ __('front.description') }}</th>
-{{--                    @can ('view-products','update-products', App\Models\Product::class)--}}
+@can('view-products')
                       <th>{{ __('front.actions') }}</th>
-{{--                    @endcan--}}
+@endcan
                   </tr>
                 </thead>
                 @if (count($products) > 0)
@@ -46,21 +46,21 @@
                       <td><img width="150px" height="150px" src="{{asset($product->logo)}}" alt="{{$product->title}}"></td>
                       <td>{{Str::limit($product->description, 20)}}</td>
                       <td>
-{{--                        @can ('update', App\Models\Product::class)--}}
+@can('update-products')
                           <a class="btn btn-primary" href="{{route('owner.products.edit', $product->id)}}">{{ __('panel.edit') }}</a> -
-{{--                        @endcan--}}
-{{--                        @can ('view', App\Models\Product::class)--}}
+@endcan
+@can('view-products')
                           <a class="btn btn-primary" href="{{route('owner.products.show', $product->id)}}">{{ __('panel.view') }}</a>
-{{--                        @endcan--}}
-{{--                        @can ('delete', App\Models\Product::class)--}}
+@endcan
+@can('delete-products')
                                 <form action="{{ route('owner.products.destroy', $product->id) }}"
                                       method="POST">
                                     {{ csrf_field() }}
                                     {{ method_field('DELETE') }}
                                     <br>
-                                    <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                    <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                                 </form>
-{{--                        @endcan--}}
+@endcan
                       </td>
                     </tr>
                     </tbody>
@@ -80,7 +80,7 @@
                       <th>{{ __('front.description') }}</th>
 {{--                    @can (['view_products','update_products'], App\Product::class)--}}
                       <th>{{ __('front.actions') }}</th>
-{{--                    @endcan--}}
+
                   </tr>
                 </tfoot>
               </table>

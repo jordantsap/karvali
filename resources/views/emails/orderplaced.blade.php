@@ -17,8 +17,12 @@
 {{ __('front.product_label') }} {{ $line->title }} <br>
 {{ __('front.price_label') }} {{ number_format($line->price, 2) }} €<br>
 {{ __('front.quantity_label') }} {{ $line->quantity }} <br>
+@include('emails.partials.order-line-options')
 <hr>
 @endforeach
+@if($order->comment)
+**{{ __('product_options.order_comment') }}** {{ $order->comment }}
+@endif
 @if (($order->shipping_cost ?? 0) > 0)
 **{{ __('front.shipping') }}** {{ number_format($order->shipping_cost, 2) }} €
 @endif

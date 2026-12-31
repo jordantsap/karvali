@@ -7,7 +7,7 @@
   <section class="content-header">
     <h1>
       User : {{$user->username}}
-      @can ('update_users', App\Models\User::class)
+      @can ('update-users', App\Models\User::class)
         <small><a class="btn btn-primary" href="{{route('admin.users.edit', $user->id)}}">{{ __('panel.edit') }}</a></small>
       @endcan
     </h1>
@@ -49,7 +49,7 @@
             <div class="row">
               @foreach ($chunk as $role)
                 <div class="col-xs-3">
-                  {{ $role->name }}
+                  {{ \App\Services\RoleDisplay::name($role->name) }}
                 </div>
               @endforeach
             </div>

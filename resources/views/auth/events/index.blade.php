@@ -26,7 +26,7 @@
                   <th>{{ __('front.title') }}</th>
                   <th>{{ __('front.logo') }}</th>
                   <th>{{ __('front.description') }}</th>
-{{--                  @can ('view_events','update_events', App\Event::class)--}}
+{{--                  @can ('view-events', App\Event::class)--}}
                     <th>{{ __('front.actions') }}</th>
 {{--                  @endcan--}}
                 </tr>
@@ -40,19 +40,19 @@
                     <td><img width="150px" height="150px" src="{{asset('images/events/'.$event->logo)}}" alt="{{$event->title}}"></td>
                     <td>{{Str::limit($event->description, 20)}}</td>
                     <td>
-{{--                    @can ('update_events', App\Event::class)--}}
+{{--                    @can ('update-events', App\Event::class)--}}
                         <a class="btn btn-primary" href="{{route('owner.events.edit', $event->id)}}">{{ __('panel.edit') }}</a> -
 {{--                      @endcan--}}
-{{--                      @can ('view_events', App\Event::class)--}}
+{{--                      @can ('view-events', App\Event::class)--}}
                         <a class="btn btn-primary" href="{{route('owner.events.show', $event->id)}}">{{ __('panel.view') }}</a>
 {{--                      @endcan--}}
-{{--                      @can ('delete_events', App\Models\Event::class)--}}
+{{--                      @can ('delete-events', App\Models\Event::class)--}}
                           <form action="{{ route('owner.events.destroy', $event->id) }}"
                                 method="POST">
                               {{ csrf_field() }}
                               {{ method_field('DELETE') }}
                               <br>
-                              <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                              <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                           </form>
 {{--                      @endcan--}}
                     </td>
@@ -66,7 +66,7 @@
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('panel.image') }}</th>
                     <th>{{ __('front.description') }}</th>
-                    @can ('view_events','update_events', App\Event::class)
+                    @can ('view-events', App\Event::class)
                       <th>{{ __('front.actions') }}</th>
                     @endcan
                   </tr>

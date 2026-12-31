@@ -88,6 +88,22 @@ class Product extends Model implements TranslatableContract
         return $this->morphMany('App\Models\Like', 'likeable');
     }
 
+    // Ομάδες επιλογών (e-food) του προϊόντος, με σειρά εμφάνισης.
+    public function optionGroups(): HasMany
+    {
+        return $this->hasMany(ProductOptionGroup::class)
+            ->orderBy('sort_order')->orderBy('id');
+    }
+
+    // Μόνο ενεργές ομάδες με ενεργές επιλογές: ό,τι βλέπει/διαλέγει ο πελάτης.
+    // Φορτώνουμε ΟΛΕΣ τις μεταφράσεις (όχι withTranslation = μόνο τρέχουσα
+    // γλώσσα), αλλιώς το snapshot el/en στο checkout παίρνει fallback en.
+    public function activeOptionGroups(): HasMany
+    {
+        return $this->optionGroups()->where('active', 1)
+            ->with(['translations', 'activeOptions.translations']);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('active', 1);

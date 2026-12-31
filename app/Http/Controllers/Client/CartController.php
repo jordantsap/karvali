@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Controller;
 use Gloudemans\Shoppingcart\Facades\Cart;
 use App\Models\Product;
+use App\Services\ProductOptions;
+use App\Services\ShopTotals;
 
 class CartController extends Controller
 {
@@ -25,14 +27,45 @@ class CartController extends Controller
 //        return redirect()->back()->with($notification);
 //      }
 
-      if (Cart::instance('default')->count() == 0) {
+      $items = Cart::instance('default')->content();
+      if ($items->isEmpty()) {
         $notification = array(
           'message' => __('alerts.noproducts'),
           'alert-type' => 'warning'
         );
           return redirect()->route('front.companies')->with($notification);;
       }
-      return view('cart.cart');
+      // Τιμές/επιλογές ξαναδιαβάζονται από τη βάση (όχι από session),
+      // με τον ίδιο υπολογισμό συνόλων που χρεώνει το checkout.
+      $products = Product::where('active', 1)->whereIn('id', $items->pluck('id'))->get()->keyBy('id');
+      $cartLines = [];
+      $lines = [];
+      foreach ($items as $item) {
+          $product = $products->get($item->id);
+          $display = $product
+              ? ProductOptions::cartLineDisplay($product, $item->options)
+              : ['options' => [], 'unit_price' => 0, 'comment' => null];
+          $cartLines[$item->rowId] = $display;
+          if ($product) {
+              $lines[] = ['product' => $product, 'qty' => (int) $item->qty,
+                          'unit_price' => $display['unit_price']];
+          }
+      }
+      $calc = ShopTotals::calculate($lines, 'pickup', 'cash_on_delivery');
+      $shippingCalc = ShopTotals::calculate($lines, 'shipping', 'cash_on_delivery');
+      return view('cart.cart', [
+          'cartLines' => $cartLines,
+          'productsById' => $products,
+          'newSubtotal' => $calc['subtotal'], 'newTax' => $calc['vat'], 'newTotal' => $calc['total'],
+          'subtotal' => $calc['subtotal'], 'vat' => $calc['vat'],
+          'shipping' => $calc['shipping'], 'total' => $calc['total'], 'deposit' => $calc['deposit'],
+          'shippingCost' => $shippingCalc['shipping'],
+          'groups' => array_values($shippingCalc['groups']),
+          'deliveryMethod' => 'pickup', 'paymentMethod' => 'cash_on_delivery',
+          'vatPercent' => (float) config('shop.vat_percent'),
+          'depositPercent' => (float) config('shop.deposit_percent'),
+          'discount' => 0,
+      ]);
     }
 
     /**
@@ -43,26 +76,37 @@ class CartController extends Controller
      */
     public function store(Request $request)
     {
-      $duplicates = Cart::search(function ($cartItem, $rowId) use ($request) {
-          return $cartItem->id === $request->id;
-      });
-//      if ($duplicates->isNotEmpty()) {
-//        $notification = array(
-//          'message' => __('alerts.productincart'),
-//          'alert-type' => 'warning'
-//        );
-//          return redirect()->back()->with($notification);
-//      }
-        $product = Product::where('active', 1)->findOrFail($request->id);
-        Cart::instance('default')->add($product->id, $product->title ?? 'Product', 1, $product->price)
-        ->associate('App\Models\Product');
+        // Ο πελάτης στέλνει μόνο id προϊόντος, ids επιλογών, σχόλιο και
+        // ποσότητα. Τυχόν price/title στη φόρμα αγνοούνται εντελώς:
+        // τιμή και επιλογές επικυρώνονται/υπολογίζονται από τη βάση.
+        $data = $request->validate([
+            'id' => 'required|integer',
+            'quantity' => 'nullable|integer|min:1|max:99',
+            'options' => 'nullable|array',
+            'comment' => 'nullable|string|max:500',
+        ]);
+        $product = Product::where('active', 1)->findOrFail($data['id']);
+        // options έρχεται ανά ομάδα: options[group_id] (radio) ή
+        // options[group_id][] (checkbox). Τα κλειδιά αγνοούνται.
+        $optionIds = collect($data['options'] ?? [])->flatten()
+            ->map(fn ($id) => (int) $id)->filter(fn ($id) => $id > 0)->all();
+        $resolved = ProductOptions::resolve($product, $optionIds);
+        // Ίδιο προϊόν με άλλες επιλογές/σχόλιο = ξεχωριστή γραμμή
+        // (το rowId του καλαθιού βγαίνει από id + options).
+        Cart::instance('default')->add(
+            $product->id,
+            $product->title ?? 'Product',
+            (int) ($data['quantity'] ?? 1),
+            $resolved['unit_price'],
+            0,
+            ProductOptions::cartPayload($resolved['option_ids'], $data['comment'] ?? null)
+        )->associate('App\\Models\\Product');
         $notification = array(
           'message' => __('alerts.productadded'),
           'alert-type' => 'success'
         );
 
         return redirect()->back()->with($notification);
-        // exit();
     }
 
     /**

@@ -8,3 +8,5 @@
 @if(in_array($booking->payment_method, ['bank_transfer','deposit_transfer']) && config('booking.bank_iban'))
 <p>{{ __('front.bank') }}: {{ config('booking.bank_name') }} · IBAN: {{ config('booking.bank_iban') }} · {{ __('front.beneficiary') }}: {{ config('booking.bank_beneficiary') }} · {{ __('front.reason') }}: Booking #{{ $booking->id }}</p>
 @endif
+@if(($booking->extras_total ?? 0) > 0)<p>{{ __('front.room_total') }}: {{ number_format($booking->room_total, 2) }} € · {{ __('front.extras_total') }}: {{ number_format($booking->extras_total, 2) }} €</p>@endif
+@include('partials.booking-extras-summary')

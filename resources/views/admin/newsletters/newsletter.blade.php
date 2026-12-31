@@ -7,7 +7,7 @@
   <section class="content-header">
     <h1>
       Newsletter : {{$newsletter->email}}
-      @can ('update_newsletters', App\Models\Newsletter::class)
+      @can ('update-newsletters', App\Models\Newsletter::class)
         <small><a class="btn btn-primary" href="{{route('admin.newsletters.edit', $newsletter->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
       @endcan
     </h1>

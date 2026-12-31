@@ -96,7 +96,7 @@ class GroupController extends Controller
         $group->save();
 
         $notification = array(
-        'message' => 'Group added successfully',
+        'message' => __('panel.club_added'),
         'alert-type' => 'info'
         );
         return redirect(route('owner.groups.show',$group->id))->with($notification);
@@ -166,7 +166,7 @@ class GroupController extends Controller
        $group->save();
 
        $notification = array(
-       'message' => 'Group updated successfully',
+       'message' => __('panel.club_updated'),
        'alert-type' => 'info'
        );
        return redirect(route('owner.groups.show', $group->id))->with($notification);

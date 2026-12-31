@@ -6,7 +6,7 @@
     <section class="content-header">
       <h1>
         {{ __('panel.photos') }}
-        {{-- @can ('create_photos', App\Albumphoto::class) --}}
+        {{-- @can ('create-photos', App\Albumphoto::class) --}}
           <small><a class="btn btn-primary" href="{{route('admin.photos.create')}}">{{ __('panel.add_new') }}</a></small>
         {{-- @endcan --}}
       </h1>
@@ -26,7 +26,7 @@
                   <th>{{ __('panel.active') }}</th>
                   <th>{{ __('panel.album') }}</th>
                   <th>{{ __('panel.image') }}</th>
-                  {{-- @can ('view_photos','update_photos', App\Albumphoto::class) --}}
+                  {{-- @can ('view-photos', App\Albumphoto::class) --}}
                     <th>{{ __('front.actions') }}</th>
                   {{-- @endcan --}}
                 </tr>
@@ -43,19 +43,19 @@
                     </td>
                     <td><img width="150px" height="150px" src="{{asset('images/albumphotos/'.$photo->file)}}" alt="{{$photo->alt}}"></td>
                     <td>
-                    {{-- @can ('update_photos', App\Albumphoto::class) --}}
+                    {{-- @can ('update-photos', App\Albumphoto::class) --}}
                       <a class="btn btn-primary" href="{{route('admin.photos.edit', $photo->id)}}">{{ __('panel.edit') }}</a> -
                     {{-- @endcan --}}
-{{--                    @can ('view_photos', App\Albumphoto::class)--}}
+{{--                    @can ('view-photos', App\Albumphoto::class)--}}
                       <a class="btn btn-primary" href="{{route('admin.photos.show', $photo->id)}}">{{ __('panel.view') }}</a>
 {{--                    @endcan--}}
-{{--                        @can ('delete_photos', App\Models\Albumphoto::class)--}}
+{{--                        @can ('delete-photos', App\Models\Albumphoto::class)--}}
                             <form action="{{ route('admin.photos.destroy', $photo->id) }}"
                                   method="POST">
                                 {{ csrf_field() }}
                                 {{ method_field('DELETE') }}
                                 <br>
-                                <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                             </form>
 {{--                        @endcan--}}
                     </td>
@@ -69,7 +69,7 @@
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('panel.image') }}</th>
                     <th>{{ __('front.description') }}</th>
-                    {{-- @can ('view_photos','update_photos', App\Albumphoto::class) --}}
+                    {{-- @can ('view-photos', App\Albumphoto::class) --}}
                       <th>{{ __('front.actions') }}</th>
                     {{-- @endcan --}}
                   </tr>

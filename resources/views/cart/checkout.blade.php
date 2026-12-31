@@ -97,6 +97,11 @@
             </div>
           </div>
 
+          <div class="form-group{{ $errors->has('order_comment') ? ' has-error' : '' }}">
+            <label for="order_comment">{{ __('product_options.order_comment') }}</label>
+            <textarea name="order_comment" id="order_comment" class="form-control"
+              rows="3" maxlength="2000">{{ old('order_comment') }}</textarea>
+          </div>
           <div class="form-group">
             <label for="delivery_method">{{ __('front.delivery_method') }}</label>
             <select name="delivery_method" id="delivery_method" class="form-control">
@@ -132,7 +137,9 @@
             </div>
             <div class="col-xs-6">
               <ul class="list-group">
-                <li class="list-group-item">{{__('cart.productname')}}: {{ $dbProduct->title ?? $item->name }}</li>
+                <li class="list-group-item">{{__('cart.productname')}}: {{ $dbProduct->title ?? $item->name }}
+                  @include('cart.partials.line-options', ['display' => ($cartLines ?? [])[$item->rowId] ?? ['options' => [], 'comment' => null]])
+                </li>
                 <li class="list-group-item">{{__('cart.quantity')}}:
                   <select class="quantity" data-id="{{ $item->rowId }}">
                     <option {{ $item->qty == 1 ? 'selected' : '' }}>1</option>
@@ -147,8 +154,9 @@
                     <option {{ $item->qty == 10 ? 'selected' : '' }}>10</option>
                   </select>
                 </li>
-                <li class="list-group-item">{{__('cart.price')}}: {{ number_format($dbProduct->price ?? 0, 2) }} €</li>
-                <li class="list-group-item">{{__('cart.subtotal')}}: {{ number_format(($dbProduct->price ?? 0) * $item->qty, 2) }} €</li>
+                @php $unitPrice = ($cartLines ?? [])[$item->rowId]['unit_price'] ?? ($dbProduct->price ?? 0); @endphp
+                <li class="list-group-item">{{__('cart.price')}}: {{ number_format($unitPrice, 2) }} €</li>
+                <li class="list-group-item">{{__('cart.subtotal')}}: {{ number_format($unitPrice * $item->qty, 2) }} €</li>
               </ul>
             </div>
             <!-- end checkout-table -->

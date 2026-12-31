@@ -9,7 +9,7 @@
   <section class="content">
     <div class="box">
       <div class="box-header with-border">
-        <h3 class="box-title">{{ auth()->user()->username }} — {{ auth()->user()->getRoleNames()->implode(', ') }}</h3>
+        <h3 class="box-title">{{ auth()->user()->username }} — {{ auth()->user()->displayRoleNames() }}</h3>
       </div>
       <div class="box-body">
         {{-- My Activity κουτιά μόνο εδώ στο Dashboard, ίδια με μενού ανά ρόλο (RoleBoxes). --}}
@@ -29,6 +29,7 @@
             <p>{{ __('panel.plan') }} {{ auth()->user()->currentMembership->plan?->name }}</p>
             <p>{{ __('panel.start_date_2') }} {{ auth()->user()->currentMembership->start_date }}</p>
             <p>{{ __('panel.end_date_2') }} {{ auth()->user()->currentMembership->end_date }}</p>
+            @if(\Carbon\Carbon::parse(auth()->user()->currentMembership->end_date)->diffInDays(now())<=7)<div class="alert alert-warning">{{__('panel.membership_expiring_soon')}} <a href="{{route('admin.my-membership')}}">{{__('panel.renew')}}</a></div>@endif
           @else
             <p>{{ __('panel.you_do_not_have_an_active_subscription') }}</p>
           @endif

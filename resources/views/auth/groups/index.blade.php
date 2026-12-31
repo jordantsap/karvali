@@ -27,9 +27,7 @@
                   <th>{{ __('front.title') }}</th>
                   <th>{{ __('front.logo') }}</th>
                   <th>{{ __('front.description') }}</th>
-                  @can ('view-groups','update-groups', App\Group::class)
-                    <th>{{ __('front.actions') }}</th>
-                  @endcan
+                                      <th>{{ __('front.actions') }}</th>
                 </tr>
                 </thead>
                 @foreach ($groups as $group)
@@ -58,7 +56,7 @@
                                 {{ csrf_field() }}
                                 {{ method_field('DELETE') }}
                                 <br>
-                                <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                             </form>
                         @endcan
                     </td>
@@ -73,9 +71,7 @@
                       <th>{{ __('front.title') }}</th>
                       <th>{{ __('front.logo') }}</th>
                       <th>{{ __('front.description') }}</th>
-                    @can ('view-groups','update-groups', App\Model\Group::class)
-                      <th>{{ __('front.actions') }}</th>
-                    @endcan
+                                          <th>{{ __('front.actions') }}</th>
                   </tr>
                 </tfoot>
               </table>

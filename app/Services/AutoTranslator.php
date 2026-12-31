@@ -70,6 +70,13 @@ class AutoTranslator {
         return [null, $error];
     }
 
+    // Τίτλοι που επαναλαμβάνονται φυσικά (επιλογές προϊόντος) δεν
+    // παίρνουν επίθεμα γλώσσας· δες config/auto_translate.php.
+    private function isDedupeExempt($model): bool {
+        return in_array(get_class($model),
+            config('auto_translate.dedupe_unique_exempt', []), true);
+    }
+
     /**
      * Πριν την αποθήκευση: title/name/slug είναι μοναδικά σε όλο τον πίνακα
      * μεταφράσεων, οπότε ίδιο κείμενο σε el+en (π.χ. «Wifi») έσπαγε με
@@ -78,6 +85,7 @@ class AutoTranslator {
      * με μετρητή μέχρι μοναδικό και ως προς τη βάση.
      */
     public function dedupeUniqueTranslations($model): void {
+        if ($this->isDedupeExempt($model)) return;
         if (!method_exists($model, 'translations')) return;
         $prop = new \ReflectionProperty($model, 'translatedAttributes');
         $prop->setAccessible(true);
@@ -114,6 +122,7 @@ class AutoTranslator {
      * οπότε η δεύτερη γραμμή που φτάνει στη βάση παίρνει το επίθεμα.
      */
     public function dedupeTranslation($translation): void {
+        if ($this->isDedupeExempt($translation)) return;
         foreach (['title', 'name', 'slug'] as $attr) {
             $value = $translation->{$attr} ?? null;
             if (!filled($value) || !Schema::hasColumn($translation->getTable(), $attr)) continue;
@@ -252,6 +261,7 @@ class AutoTranslator {
             // Title/slug είναι μοναδικά σε όλο τον πίνακα: αν η μετάφραση
             // έδωσε το ίδιο (π.χ. όνομα), πρόσθεσε τη γλώσσα στο τέλος.
             foreach (['title', 'name', 'slug'] as $uniqueAttr) {
+                if ($this->isDedupeExempt($model)) break;
                 if (!in_array($uniqueAttr, $attrs) || !filled($translation->{$uniqueAttr})) continue;
                 // Και οι αδελφές μεταφράσεις στη μνήμη: η πηγή μπορεί να μην
                 // έχει γραφτεί ακόμη στη βάση (saved πριν το saveTranslations),

@@ -6,7 +6,7 @@
     <section class="content-header">
       <h1>
         {{ __('front.products') }}
-{{--        @can ('create_products', App\Models\Product::class)--}}
+{{--        @can ('create-products', App\Models\Product::class)--}}
           <small><a class="btn btn-primary" href="{{route('admin.products.create')}}">{{ __('panel.add_new') }}</a></small>
 {{--        @endcan--}}
       </h1>
@@ -26,7 +26,7 @@
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('front.logo') }}</th>
                     <th>{{ __('front.description') }}</th>
-{{--                    @can ('view_products','update_products', App\Models\Product::class)--}}
+{{--                    @can ('view-products', App\Models\Product::class)--}}
                       <th>{{ __('front.actions') }}</th>
 {{--                    @endcan--}}
                   </tr>
@@ -58,7 +58,7 @@
                                     {{ csrf_field() }}
                                     {{ method_field('DELETE') }}
                                     <br>
-                                    <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                    <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                                 </form>
 {{--                        @endcan--}}
                       </td>

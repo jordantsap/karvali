@@ -9,7 +9,7 @@ class BookingController extends Controller {
     public function index(Request $request) {
         $this->authorizeAdmin();
         $filters = $request->only(['status', 'from', 'to', 'search']);
-        $bookings = Booking::with('room.accommodation.user', 'user')
+        $bookings = Booking::with('room.accommodation.user', 'user', 'extras')
             ->filter($filters)->latest()->paginate(20)->withQueryString();
         return view('admin.bookings.index', compact('bookings', 'filters'));
     }

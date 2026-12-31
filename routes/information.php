@@ -17,5 +17,6 @@ Route::prefix('information-guides')->group(function() {
   Route::get('customer-help-services', 'Client\InformationController@ServicesPage')->name('services');
   Route::get('security-privacy', 'Client\InformationController@PrivacyPage')->name('privacy');
   Route::get('affiliates', 'Client\InformationController@AfilliatePage')->name('affiliates');
+  Route::get('advertisement-packages', 'Client\InformationController@PackagesPage')->name('packages.page');
   Route::get('how-to', 'Client\InformationController@HowToPage')->name('howto');
 });

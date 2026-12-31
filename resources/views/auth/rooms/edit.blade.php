@@ -9,6 +9,7 @@
                 {{ __('panel.edit_room') }}
                 <small>{{$room->title}}</small>
                 <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
+                <a class="btn btn-info" href="{{ route('owner.rooms.pricing', $room) }}">{{ __('panel.room_pricing') }}</a>
             </h1>
         </section>
 

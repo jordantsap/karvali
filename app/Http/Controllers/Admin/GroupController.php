@@ -22,7 +22,7 @@ class GroupController extends Controller
      */
     public function index(Request $request1)
     {
-//      $this->authorize('view-groups', 'App\Models\Group');
+//      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-groups'), 403);
         $groups = Group::orderBy('id', 'DESC')->paginate(10);
         return view('admin.groups.index', compact('groups'));
     }
@@ -34,7 +34,7 @@ class GroupController extends Controller
      */
     public function create()
     {
-      $this->authorize('create-groups', 'App\Group');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-groups'), 403);
       $grouptypes = GroupType::all();
         return view('admin.groups.create', compact('grouptypes'));
     }
@@ -75,7 +75,7 @@ class GroupController extends Controller
         $group->save();
 
         $notification = array(
-        'message' => 'Group added successfully',
+        'message' => __('panel.club_added'),
         'alert-type' => 'info'
         );
         return redirect(route('admin.groups.show',$group->id))->with($notification);
@@ -89,7 +89,7 @@ class GroupController extends Controller
      */
     public function show(Group $group)
     {
-      $this->authorize('view-groups', 'App\Group');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-groups'), 403);
       $categories = GroupType::all();
       $group = Group::with('category')->find($group->id);
         return view('admin.groups.group', compact('group','categories'));
@@ -103,7 +103,7 @@ class GroupController extends Controller
      */
     public function edit($id)
     {
-      $this->authorize('update-groups', 'App\Group');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-groups'), 403);
       $categories = GroupType::all();
       $group = Group::find($id);
         return view('admin.groups.edit', compact('group', 'categories'));
@@ -118,7 +118,7 @@ class GroupController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $this->authorize('update-groups', 'App\Group');
+        abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-groups'), 403);
         $request->validate([
           'user_id' => 'Auth::user()->id',
           'active' => 'integer',
@@ -246,7 +246,7 @@ class GroupController extends Controller
        $group->save();
 
        $notification = array(
-       'message' => 'Group updated successfully',
+       'message' => __('panel.club_updated'),
        'alert-type' => 'info'
        );
        return redirect(route('admin.teams.show', $group->id))->with($notification);
@@ -260,7 +260,7 @@ class GroupController extends Controller
      */
     public function destroy($id)
     {
-      $this->authorize('delete-groups', 'App\Group');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('delete-groups'), 403);
           Group::where('id',$id)->delete();
           $notification = array(
           'message' => 'User deleted successfully',

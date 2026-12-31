@@ -6,7 +6,7 @@
         <section class="content-header">
             <h1>
                 {{ __('panel.your_accommodations') }}
-{{--                @can ('create_companies', App\Company::class)--}}
+{{--                @can ('create-companies', App\Company::class)--}}
                     <small><a class="btn btn-primary" href="{{route('admin.accommodations.create')}}">{{ __('front.new') }}</a></small>
 {{--                @endcan--}}
             </h1>
@@ -27,7 +27,7 @@
                                     <th>{{ __('front.title') }}</th>
                                     <th>{{ __('panel.manager') }}</th>
                                     <th>{{ __('front.logo') }}</th>
-{{--                                    @can ('view_companies','update_companies', App\Company::class)--}}
+{{--                                    @can ('view-companies', App\Company::class)--}}
                                         <th>{{ __('front.actions') }}</th>
 {{--                                    @endcan--}}
                                 </tr>
@@ -46,19 +46,19 @@
                                         <td>{{$accommodation->manager}}</td>
                                         <td><img width="150px" height="150px" src="{{asset('images/accommodations/'.$accommodation->logo)}}" alt="{{$accommodation->title}}"></td>
                                         <td>
-{{--                                            @can ('update_companies', App\Company::class)--}}
+{{--                                            @can ('update-companies', App\Company::class)--}}
                                                 <a class="btn btn-primary" href="{{route('admin.accommodations.edit', $accommodation->id)}}">{{ __('panel.edit') }}</a> -
 {{--                                            @endcan--}}
-{{--                                            @can ('view_companies', App\Company::class)--}}
+{{--                                            @can ('view-companies', App\Company::class)--}}
                                                 <a class="btn btn-primary" href="{{route('admin.accommodations.show', $accommodation->id)}}">{{ __('panel.view') }}</a>
 {{--                                            @endcan--}}
-{{--                                            @can ('delete_companies', App\Models\Company::class)--}}
+{{--                                            @can ('delete-companies', App\Models\Company::class)--}}
                                                 <form action="{{ route('admin.accommodations.destroy', $accommodation->id) }}"
                                                       method="POST">
                                                     {{ csrf_field() }}
                                                     {{ method_field('DELETE') }}
                                                     <br>
-                                                    <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                                    <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                                                 </form>
 {{--                                            @endcan--}}
                                         </td>
@@ -71,7 +71,7 @@
                                     <th>{{ __('panel.active') }}</th>
                                     <th>{{ __('front.title') }}</th>
                                     <th>{{ __('panel.image') }}</th>
-{{--                                    @can ('view_companies','update_companies', App\Company::class)--}}
+{{--                                    @can ('view-companies', App\Company::class)--}}
                                         <th>{{ __('front.actions') }}</th>
 {{--                                    @endcan--}}
                                 </tr>

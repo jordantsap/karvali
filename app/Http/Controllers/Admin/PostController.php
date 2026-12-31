@@ -20,7 +20,8 @@ class PostController extends Controller
      */
     public function index()
     {
-      $posts = Post::orderBy('id', 'DESC')->paginate(10);
+      $posts = Post::when(auth()->user()->hasRole('Blogger'), fn ($q) => $q->where('user_id', auth()->id()))
+          ->orderBy('id', 'DESC')->paginate(10);
       return view('admin.posts.index', compact('posts'));
     }
 
@@ -85,11 +86,18 @@ class PostController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
+    private function authorizePost($post): void
+    {
+        abort_unless(auth()->user()->hasAnyRole(['Super-Admin', 'Admin'])
+            || (int) $post->user_id === (int) auth()->id(), 403);
+    }
+
     public function show($id)
     {
       $this->authorize('view-posts', 'App\Models\Post');
-      // $category = \App\Models\PostType::all();
-      $post = Post::find($id);
+      $post = Post::findOrFail($id);
+      $this->authorizePost($post);
+      $category = $post->category;
         return view('admin.posts.post', compact('post', 'category'));
     }
 
@@ -103,7 +111,8 @@ class PostController extends Controller
     {
       $this->authorize('update-posts', App\Models\Post::class);
       $categories = PostType::all();
-      $post = Post::find($id);
+      $post = Post::findOrFail($id);
+      $this->authorizePost($post);
         return view('admin.posts.edit', compact('post','categories'));
     }
 
@@ -126,7 +135,8 @@ class PostController extends Controller
      'image'=> 'image',
      ]);
 
-     $post = Post::find($id);
+     $post = Post::findOrFail($id);
+     $this->authorizePost($post);
      $post->title = $request->title;
      $post->meta_description = $request->input('meta_description');
      $post->meta_keywords = $request->input('meta_keywords');
@@ -166,8 +176,9 @@ class PostController extends Controller
      */
     public function destroy($id)
     {
-      $this->authorize('delete-posts', App\Models\Post::class);
-      $post = Post::find($id);
+      $post = Post::findOrFail($id);
+      abort_unless(auth()->user()->can('delete-posts')
+          || (int) $post->user_id === (int) auth()->id(), 403);
        $post->delete();
        $notification = array(
        'message' => 'Post deleted successfully',

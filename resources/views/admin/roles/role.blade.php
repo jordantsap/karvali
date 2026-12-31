@@ -6,8 +6,8 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      Role : {{$role->name}}
-      @can ('update_roles', App\Models\Role::class)
+      Role : {{ \App\Services\RoleDisplay::name($role->name) }}
+      @can ('update-roles', App\Models\Role::class)
         <small><a class="btn btn-primary" href="{{route('admin.roles.edit', $role->id)}}">{{ __('panel.edit') }}</a></small>
       @endcan
     </h1>

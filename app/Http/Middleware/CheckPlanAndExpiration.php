@@ -13,11 +13,11 @@ class CheckPlanAndExpiration {
         $active = $membership
             && strtolower((string) $membership->status) === 'active'
             && $membership->end_date
-            && \Carbon\Carbon::parse($membership->end_date)->isFuture();
+            && \Carbon\Carbon::parse($membership->end_date)->endOfDay()->isFuture();
         if (!$active) {
             // 'error' γίνεται toastr από php-flasher (καταναλώνει το flash),
             // 'membership_error' μένει στο session και φαίνεται στα alerts.
-            return redirect(route('front.homepage'))
+            return redirect(route('admin.my-membership'))
                 ->with('error', __('front.membership_expired'))
                 ->with('membership_error', __('front.membership_expired'));
         }

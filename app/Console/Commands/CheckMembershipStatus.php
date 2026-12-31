@@ -29,13 +29,14 @@ class CheckMembershipStatus extends Command
     public function handle()
     {
         $expiredMemberships = Membership::where('end_date', '<', now())
-            ->where('status', '=', 'active')
+            ->whereRaw('LOWER(status) = ?', ['active'])
             ->get();
 
         foreach ($expiredMemberships as $membership) {
             $membership->update(['status' => 'inactive']);
         }
 
+        foreach(Membership::with('user')->whereRaw('LOWER(status)=?',['active'])->whereBetween('end_date',[now()->addDays(6)->toDateString(),now()->addDays(7)->toDateString()])->get() as $m){try{\Illuminate\Support\Facades\Mail::raw(__('panel.membership_expiring_soon'),fn($msg)=>$msg->to($m->user->email)->subject(__('panel.my_membership')));}catch(\Throwable $e){}}
         $this->info('Updated expired memberships.');
     }
 

@@ -31,8 +31,8 @@ class UsersTableSeeder extends Seeder
         $company_management = Role::where('name','Company/Products Owner')->first();
         $accommodation_management = Role::where('name','Accommodation/Rooms Owner')->first();
 
-        $venue_management = Role::where('name','Venue/Event Owner')->first();
-        $group_management = Role::where('name','Group/Event Owner')->first();
+        $venue_management = Role::where('name','Venue/Events Owner')->first();
+        $group_management = Role::where('name','Group/Events Owner')->first();
         $blog_management = Role::where('name', 'Blogger')->first();
         $customer_role = Role::where('name','Customer')->first();
 

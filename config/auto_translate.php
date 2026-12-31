@@ -12,5 +12,14 @@ return [
         App\Models\GroupType::class, App\Models\PostType::class,
         App\Models\Amenity::class, App\Models\Attribute::class,
         App\Models\Plan::class,
+        App\Models\ProductOptionGroup::class, App\Models\ProductOption::class,
+    ],
+    // Μοντέλα των οποίων ο τίτλος ΔΕΝ είναι μοναδικός στον πίνακα:
+    // οι επιλογές προϊόντος επαναλαμβάνονται φυσικά («Μεγάλο», «Μέγεθος»)
+    // σε πολλά προϊόντα, οπότε δεν παίρνουν επίθεμα γλώσσας (EL)/(EN).
+    'dedupe_unique_exempt' => [
+        App\Models\ProductOptionGroup::class, App\Models\ProductOption::class,
+        App\Models\Translations\ProductOptionGroupTranslation::class,
+        App\Models\Translations\ProductOptionTranslation::class,
     ],
 ];

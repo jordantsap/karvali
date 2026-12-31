@@ -27,10 +27,15 @@ class Booking extends Model implements TranslatableContract
         'check_in_date' => 'date:Y-m-d',
         'check_out_date' => 'date:Y-m-d',
         'total_price' => 'decimal:2',
+        'room_total' => 'decimal:2',
+        'extras_total' => 'decimal:2',
+        'cancellation_fee_percent' => 'decimal:2',
+        'cancellation_fee' => 'decimal:2',
+        'cancelled_at' => 'datetime',
 //        'check_out_time' => 'date:d-m-Y',
 //        'check_in_time' => 'date:d-m-Y',
     ];
-    protected $fillable = ['check_in_date', 'check_out_date','room_id','user_id','adults','children', 'status','email','total_price','nights','payment_method','payment_status','amount_paid','deposit_amount'];
+    protected $fillable = ['check_in_date', 'check_out_date','room_id','user_id','adults','children', 'status','email','total_price','nights','payment_method','payment_status','amount_paid','deposit_amount','room_total','extras_total','cancellation_free_days','cancellation_fee_percent','cancellation_fee','cancelled_at'];
 
     protected array $translatedAttributes = [
         'name',
@@ -50,6 +55,11 @@ class Booking extends Model implements TranslatableContract
     {
         return $this->belongsTo(User::class);
     }
+    // Snapshot έξτρα της κράτησης (τίτλος el/en + τιμή όπως κρατήθηκαν).
+    public function extras()
+    {
+        return $this->hasMany(BookingExtra::class);
+    }
 
     // Επιτρεπτή ροή (owner/admin/πελάτης): Pending→Confirmed/Rejected/Cancelled,
     // Confirmed→Cancelled. Rejected/Cancelled είναι τελικές: δεν «ανασταίνονται».
@@ -65,15 +75,20 @@ class Booking extends Model implements TranslatableContract
 
     // Αλλαγή κατάστασης με κλείδωμα γραμμής: ο έλεγχος ξαναγίνεται μέσα στο
     // transaction, ώστε δύο ταυτόχρονες ενέργειες να μην περάσουν και οι δύο.
-    public function applyStatus(string $status): bool
+    public function applyStatus(string $status, array $extraAttributes = []): bool
     {
-        return DB::transaction(function () use ($status) {
+        return DB::transaction(function () use ($status, $extraAttributes) {
             $locked = static::whereKey($this->getKey())->lockForUpdate()->first();
             if (!$locked || !$locked->canTransitionTo($status)) {
                 return false;
             }
-            $locked->update(['status' => $status]);
-            $this->status = $status;
+            $attributes = array_merge($extraAttributes, ['status' => $status]);
+            if (in_array($status, [Status::CANCELEDBYADMIN, Status::CANCELEDBYUSER], true)
+                && empty($attributes['cancelled_at'])) {
+                $attributes['cancelled_at'] = now();
+            }
+            $locked->update($attributes);
+            $this->forceFill($attributes);
             return true;
         });
     }

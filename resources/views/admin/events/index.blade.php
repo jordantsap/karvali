@@ -6,9 +6,9 @@
     <section class="content-header">
       <h1>
         {{ __('front.events') }}
-        @can ('create-events', App\Models\Event::class)
+        @hasanyrole('Super-Admin|Admin')
           <small><a class="btn btn-primary" href="{{route('admin.events.create')}}">{{ __('front.new') }}</a></small>
-        @endcan
+        @endhasanyrole
       </h1>
     </section>
 
@@ -26,9 +26,7 @@
                   <th>{{ __('front.title') }}</th>
                   <th>{{ __('front.logo') }}</th>
                   <th>{{ __('front.description') }}</th>
-                  @can ('view-events','update-events', App\Models\Event::class)
-                    <th>{{ __('front.actions') }}</th>
-                  @endcan
+                                      <th>{{ __('front.actions') }}</th>
                 </tr>
                 </thead>
                 @foreach ($events as $event)
@@ -40,21 +38,21 @@
                     <td><img width="150px" height="150px" src="{{asset('images/events/'.$event->logo)}}" alt="{{$event->title}}"></td>
                     <td>{{Str::limit($event->description, 20)}}</td>
                     <td>
-                    @can ('update-events', App\Event::class)
+                    @hasanyrole('Super-Admin|Admin')
                         <a class="btn btn-primary" href="{{route('admin.events.edit', $event->id)}}">{{ __('panel.edit') }}</a> -
-                      @endcan
-                      @can ('view-events', App\Event::class)
+                      @endhasanyrole
+                      @hasanyrole('Super-Admin|Admin')
                         <a class="btn btn-primary" href="{{route('admin.events.show', $event->id)}}">{{ __('panel.view') }}</a>
-                      @endcan
-                      @can ('delete-events', App\Models\Event::class)
+                      @endhasanyrole
+                      @hasanyrole('Super-Admin|Admin')
                           <form action="{{ route('admin.events.destroy', $event->id) }}"
                                 method="POST">
                               {{ csrf_field() }}
                               {{ method_field('DELETE') }}
                               <br>
-                              <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                              <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                           </form>
-                      @endcan
+                      @endhasanyrole
                     </td>
                   </tr>
                   </tbody>
@@ -66,9 +64,7 @@
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('panel.image') }}</th>
                     <th>{{ __('front.description') }}</th>
-                    @can ('view-events','update-events', App\Event::class)
-                      <th>{{ __('front.actions') }}</th>
-                    @endcan
+                                          <th>{{ __('front.actions') }}</th>
                   </tr>
                 </tfoot>
               </table>

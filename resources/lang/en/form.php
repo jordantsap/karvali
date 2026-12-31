@@ -57,7 +57,7 @@ return [
     'adults' => 'Adults',
     'amenity' => 'Amenity',
     'cartconfirm' => 'The product was added to the cart',
-    'group' => 'Group',
+    'group' => 'Club',
     'kids' => 'Kids',
     'venue' => 'Venue',
 ];

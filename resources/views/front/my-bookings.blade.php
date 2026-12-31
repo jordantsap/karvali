@@ -13,7 +13,7 @@
 <td>{{ $booking->room?->accommodation?->title }}</td>
 <td>{{ $booking->room?->title }}</td>
 <td>{{ $booking->check_in_date }}</td><td>{{ $booking->check_out_date }}</td>
-<td>{{ $booking->nights }}</td><td>{{ number_format($booking->total_price,2) }} €</td><td>{{ $booking->status }}</td>
+<td>{{ $booking->nights }}</td><td>{{ number_format($booking->total_price,2) }} €@include('partials.booking-extras-summary')</td><td>{{ $booking->status }}</td>
 <td>{{ $booking->payment_method }} · {{ $booking->payment_status }}</td>
 <td>
 @if(in_array($booking->status, ['Pending','Confirmed']) && \Carbon\Carbon::parse($booking->check_in_date)->isFuture())

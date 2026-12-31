@@ -156,6 +156,14 @@ class RoomController extends Controller
     {
         $this->authorizeOwnership($room->accommodation->user_id ?? null);
         if ($request->filled('accommodation_id')) $this->authorizeOwnership(Accommodation::find($request->accommodation_id)?->user_id);
+        $request->validate([
+            'min_nights' => 'sometimes|nullable|integer|min:1|max:365',
+            'cancellation_free_days' => 'sometimes|nullable|integer|min:0|max:365',
+            'cancellation_fee_percent' => 'sometimes|nullable|numeric|min:0|max:100',
+        ]);
+        foreach (['min_nights', 'cancellation_free_days', 'cancellation_fee_percent'] as $field) {
+            if (!$request->filled($field)) $request->request->remove($field);
+        }
         $imageFields = GetInputsHelper::imageFields();
 
         $room->update($request->except(array_merge($imageFields, ['user_id', '_token', '_method'])));

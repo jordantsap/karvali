@@ -70,13 +70,13 @@ class RegisterController extends Controller
     public function showRegistrationForm($membership_title = null)
     {
 //        dd($membership_title);
-        $roles = Role::whereIn('id', [3, 4, 5,6])
+        $roles = Role::whereIn('name', self::ALLOWED_REGISTRATION_ROLES)
 //            ->withTranslation()
             ->get();
 //        $memberships = Membership::get();
-        $plans = Plan::withTranslation()->get();
+        $plans = Plan::forFront()->get();
 
-        return view('admin.register', compact('roles','plans', 'membership_title'));
+        session(['membership_title'=>$membership_title]); return view('admin.register', compact('roles','plans', 'membership_title'));
     }
 
 
@@ -109,6 +109,8 @@ class RegisterController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role' => ['required', 'integer', Rule::in($allowedRoleIds)],
+            'plan_id' => ['nullable', 'integer', Rule::exists('plans', 'id')->where('is_active', true)],
+            'membership_title' => ['nullable', 'string', 'max:100'],
 //            'membership_id' => [ 'required', 'integer'],
         ]);
     }
@@ -142,13 +144,7 @@ class RegisterController extends Controller
 
         // Create subscription
 //        $plan = Plan::find($data['plan_id']);
-        Membership::create([
-            'user_id' => $user->id,
-            'plan_id' => 1,
-            'start_date' => now(),
-            'end_date' => now()->addDays(30),
-            'status' => 'active',
-        ]);
+        $slug=$data['membership_title']??request('membership_title')??session('membership_title'); $plan=($data['plan_id']??null)?Plan::where('is_active',true)->find($data['plan_id']):($slug?Plan::whereTranslation('slug',$slug,'en')->where('is_active',true)->first():null); $plan=$plan?:Plan::whereTranslation('slug','free','en')->first()?:Plan::orderBy('price')->first(); if($plan){$paid=$plan->price>0; Membership::create(['user_id'=>$user->id,'plan_id'=>$plan->id,'start_date'=>now(),'end_date'=>now()->addDays(($paid?($plan->grace_days??7):$plan->duration)+(int)($plan->trial_days??0)),'status'=>'active','billing_period'=>'monthly','price_snapshot'=>$plan->price]);}
         // event(new Registered($user));
         // event(new UserRegistered($user));
 

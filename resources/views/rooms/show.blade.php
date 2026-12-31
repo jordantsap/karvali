@@ -191,6 +191,7 @@
                             </div>
                         </div>
                         <div data-blocked-calendar style="margin:15px 0"></div>
+                        @include('partials.booking-extras')
                         <button type="submit" class="btn btn-primary">{{ __('room_labels.submit') }}</button>
                     @include('partials.booking-payment')
 </form>

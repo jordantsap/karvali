@@ -6,7 +6,7 @@
     <section class="content-header">
       <h1>
         {{ __('panel.posts') }}
-        @can ('create_posts', App\Post::class)
+        @can ('create-posts')
           <small><a class="btn btn-primary" href="{{route('admin.posts.create')}}">{{ __('panel.add_new') }}</a></small>
         @endcan
       </h1>
@@ -28,7 +28,7 @@
                   <th>{{ __('front.title') }}</th>
                   <th>{{ __('panel.image') }}</th>
                   <th>{{ __('front.description') }}</th>
-                  @can ('view_posts','update_posts', App\Post::class)
+                  @can ('view-posts', App\Post::class)
                     <th>{{ __('front.actions') }}</th>
                   @endcan
                 </tr>
@@ -47,21 +47,21 @@
                     <td><img width="150px" height="150px" src="{{asset('images/posts/'.$post->image)}}" alt="{{$post->title}}"></td>
                     <td>{{Str::limit($post->description, 20)}}</td>
                     <td>
-                    @can ('update_posts', App\Models\Post::class)
+                    @if (auth()->user()->hasAnyRole(['Super-Admin','Admin']) || $post->user_id === auth()->id())
                       <a class="btn btn-primary" href="{{route('admin.posts.edit', $post->id)}}">{{ __('panel.edit') }}</a> -
-                    @endcan
-                    @can ('view_posts', App\Models\Post::class)
+                    @endif
+                    @if (auth()->user()->hasAnyRole(['Super-Admin','Admin']) || $post->user_id === auth()->id())
                       <a class="btn btn-primary" href="{{route('admin.posts.show', $post->id)}}">{{ __('panel.view') }}</a>
-                    @endcan
-                    @can ('delete_posts', App\Models\Post::class)
+                    @endif
+                    @if (auth()->user()->can('delete-posts') || $post->user_id === auth()->id())
                         <form action="{{ route('admin.posts.destroy', $post->id) }}"
                               method="POST">
                             {{ csrf_field() }}
                             {{ method_field('DELETE') }}
                             <br>
-                            <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                            <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                         </form>
-                    @endcan
+                    @endif
                     </td>
                   </tr>
                   </tbody>
@@ -73,7 +73,7 @@
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('panel.image') }}</th>
                     <th>{{ __('front.description') }}</th>
-                    @can ('view_posts','update_posts', App\Post::class)
+                    @can ('view-posts', App\Post::class)
                       <th>{{ __('front.actions') }}</th>
                     @endcan
                   </tr>

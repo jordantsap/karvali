@@ -9,6 +9,7 @@
       {{ __('panel.edit_product') }}
       <small>{{$product->title}}</small>
       <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a>
+      <a class="btn btn-primary" href="{{ route('admin.products.options.index', $product->id) }}">{{ __('product_options.manage') }}</a>
     </h1>
   </section>
 

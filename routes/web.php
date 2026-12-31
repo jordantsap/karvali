@@ -76,7 +76,7 @@ Route::as('front.')->group(function () {
     Route::get('/accommodations/{accommodationId}/available-dates', 'AccommodationController@getAvailableDates')->name('accommodations.available-dates');
 
     Route::get('rooms', [\App\Http\Controllers\Client\RoomController::class, 'index'])->name('rooms');
-    Route::get('rooms/{room:slug}', [\App\Http\Controllers\Client\RoomController::class, 'show'])->name('room.show');
+    Route::get('rooms/{room}', [\App\Http\Controllers\Client\RoomController::class, 'show'])->name('room.show');
 
     Route::redirect('/rooms/{room}/book', 'Client\BookingController@create')->name('bookings.create');
 

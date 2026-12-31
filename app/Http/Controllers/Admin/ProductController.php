@@ -23,7 +23,7 @@ class ProductController extends Controller
     public function index()
     {
 
-      $this->authorize('view-products', 'App\Product');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-products'), 403);
 
         $products = Product::orderBy('id', 'DESC')
 
@@ -42,7 +42,7 @@ class ProductController extends Controller
      */
     public function create()
     {
-//        $this->authorize('create-products', 'App\Models\Product');
+//        abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-products'), 403);
         $producttypes = ProductType::all();
         return view('admin.products.create', compact('producttypes'));
     }
@@ -151,7 +151,7 @@ class ProductController extends Controller
     public function show($id)
     {
       // dd($product);
-//        $this->authorize('view-products', Product::class);
+//        abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-products'), 403);
 
         $product = Product::whereTranslation('id',$id)
         ->with('category')->withTranslation()->first();
@@ -167,7 +167,7 @@ class ProductController extends Controller
      */
     public function edit($id)
     {
-      $this->authorize('update-products', 'App\Product');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-products'), 403);
       $categories = ProductType::all();
       $product = Product::find($id);
 
@@ -311,7 +311,7 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
-      $this->authorize('delete-products', 'App\Product');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('delete-products'), 403);
       Product::where('id',$id)->delete();
       $notification = array(
       'message' => 'User deleted successfully',

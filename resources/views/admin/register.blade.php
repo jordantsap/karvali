@@ -16,6 +16,19 @@
             {{ csrf_field() }}
 
             <livewire:dropdown/>
+            <input type="hidden" name="membership_title" value="{{ $membership_title ?? '' }}">
+            <div class="form-group">
+              <label for="plan_id" class="col-md-4 control-label">{{ __('packages.choose_plan') }}</label>
+              <div class="col-md-6">
+                <select id="plan_id" class="form-control" name="plan_id">
+                  @foreach($plans as $plan)
+                    <option value="{{ $plan->id }}" @selected(old('plan_id', optional($plans->first(fn($p) => $p->slugEn() === ($membership_title ?? '')))->id) == $plan->id)>
+                      {{ $plan->name }} — {{ number_format((float) $plan->price, 2) }}€/{{ __('packages.month') }}@if($plan->yearly_price !== null) · {{ number_format((float) $plan->yearly_price, 2) }}€/{{ __('packages.year') }}@endif
+                    </option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
 
               <div class="form-group{{ $errors->has('fullname') ? ' has-error' : '' }}">
               <label for="fullname" class="col-md-4 control-label">

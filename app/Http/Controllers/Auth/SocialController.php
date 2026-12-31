@@ -42,7 +42,7 @@ class SocialController extends Controller {
                 }
                 $user->forceFill(['provider' => $provider, 'provider_id' => (string) $social->getId(),
                     'facebookid' => $provider === 'facebook' ? (string) $social->getId() : $user->facebookid,
-                    'email_verified_at' => $user->email_verified_at ?? now(), 'active' => 1])->save();
+                    'email_verified_at' => $user->email_verified_at ?? now()])->save();
             } else {
                 $user = new User();
                 $user->forceFill([
@@ -61,6 +61,7 @@ class SocialController extends Controller {
                 }
             }
         }
+        if (!empty($user->blocked_at)) { return redirect()->route('login')->withErrors(['social' => __('front.account_blocked')]); }
         Auth::login($user, true);
         return redirect()->route('admin.dashboard');
     }

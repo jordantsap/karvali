@@ -30,7 +30,7 @@ class CompanyController extends Controller
      */
     public function index()
     {
-      $this->authorize('view-companies', 'App\Models\Company');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-companies'), 403);
       $companies = Company::orderBy('id', 'DESC')->where('user_id', auth()->user()->id)->paginate(10);
         return view('admin.companies.index', compact('companies'));
     }
@@ -42,7 +42,7 @@ class CompanyController extends Controller
      */
     public function create()
     {
-      $this->authorize('create-companies', 'App\Company');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-companies'), 403);
       $companytypes = CompanyType::all();
       return view('admin.companies.create', compact('companytypes'));
     }
@@ -179,7 +179,7 @@ class CompanyController extends Controller
      */
     public function edit($id)
     {
-      $this->authorize('update-companies', 'App\Company');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-companies'), 403);
       $categories = CompanyType::all();
       $company = Company::find($id);
 
@@ -195,7 +195,7 @@ class CompanyController extends Controller
      */
     public function update(Request $request, $id)
     {
-      $this->authorize('update-companies', 'App\Company');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-companies'), 403);
       $this->validate($request, array(
         'user_id' => 'integer|Auth::user()->id',
         'title' => 'required|min:5|max:100',
@@ -344,7 +344,7 @@ class CompanyController extends Controller
      */
     public function show($id)
     {
-      $this->authorize('view-companies', 'App\Company');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-companies'), 403);
       $company = Company::find($id);
       return view('admin.companies.company', compact('company'));
     }
@@ -357,7 +357,7 @@ class CompanyController extends Controller
      */
     public function destroy($id)
     {
-      $this->authorize('delete-companies', 'App\Company');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('delete-companies'), 403);
       $company = Company::find($id);
        $company->delete();
        $notification = array(

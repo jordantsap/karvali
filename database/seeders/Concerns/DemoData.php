@@ -23,8 +23,8 @@ trait DemoData {
     protected function ensureMembership(User $user): void {
         $plan = Plan::first();
         if (!$plan) return;
-        Membership::updateOrCreate(['user_id' => $user->id, 'plan_id' => $plan->id],
-            ['status' => 'active', 'start_date' => now()->subMonth(), 'end_date' => now()->addYear()]);
+        Membership::updateOrCreate(['user_id' => $user->id],
+            ['plan_id' => $plan->id, 'status' => 'active', 'start_date' => now()->subMonth(), 'end_date' => now()->addYear()]);
     }
     protected function typeId(string $model, string $greekTitle): int {
         $type = $model::first();

@@ -11,7 +11,9 @@ use App\Models\Company;
 use App\Models\CompanyType;
 use App\Models\Event;
 use App\Models\Group;
+use App\Models\Membership;
 use App\Models\Newsletter;
+use App\Models\Plan;
 use App\Models\Order;
 use App\Models\Permission;
 use App\Models\Post;
@@ -40,8 +42,10 @@ class RoleBoxes
         if ($user->hasRole('Super-Admin')) {
             $add('panel.roles', Role::count(), 'admin.roles.index');
             $add('panel.permissions', Permission::count(), 'admin.permissions.index');
+            $add('panel.pricing_settings', Plan::count(), 'admin.plan-settings');
         }
         if ($user->hasAnyRole(['Super-Admin', 'Admin'])) {
+            $add('panel.memberships', Membership::count(), 'admin.memberships.index');
             $add('panel.all_bookings', Booking::count(), 'admin.bookings.index');
             $add('panel.all_orders', Order::count(), 'admin.orders.index');
             $add('panel.users', User::count(), 'admin.users.index');
@@ -63,6 +67,11 @@ class RoleBoxes
         if ($user->hasRole('Customer')) {
             $add('front.my_bookings', $user->bookings()->count(), 'front.my-bookings');
             $add('front.my_orders', $user->orders()->count(), 'front.my-orders');
+        }
+        if ($user->hasAnyRole(['Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner'])) {
+            $membership = $user->memberships()->latest('end_date')->first();
+            $days = $membership ? max(0, now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($membership->end_date)->startOfDay(), false)) : 0;
+            $add('panel.my_membership', (int) $days, 'admin.my-membership');
         }
         if ($user->hasRole('Company/Products Owner')) {
             $add('panel.companies', $user->companies()->count(), 'owner.companies.index');

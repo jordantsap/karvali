@@ -27,9 +27,7 @@
                   <th>{{ __('front.title') }}</th>
                   <th>{{ __('panel.manager') }}</th>
                   <th>{{ __('front.logo') }}</th>
-                  @can ('view-companies','update-companies', App\Company::class)
-                    <th>{{ __('front.actions') }}</th>
-                  @endcan
+                                      <th>{{ __('front.actions') }}</th>
                 </tr>
                 </thead>
                 @foreach ($companies as $company)
@@ -58,7 +56,7 @@
                                 {{ csrf_field() }}
                                 {{ method_field('DELETE') }}
                                 <br>
-                                <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                             </form>
                         @endcan
                     </td>
@@ -71,7 +69,7 @@
                     <th>{{ __('panel.active') }}</th>
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('panel.image') }}</th>
-                    @can ('view_companies','update_companies', App\Company::class)
+                    @can ('view-companies', App\Company::class)
                       <th>{{ __('front.actions') }}</th>
                     @endcan
                   </tr>

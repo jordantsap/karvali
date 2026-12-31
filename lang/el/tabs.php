@@ -2,7 +2,7 @@
 
 return [
     'eventsheader' => 'Εκδηλώσεις',
-    'groupsheader' => 'Σύλλογοι',
+    'groupsheader' => 'Κλαμπ (Σύλλογοι)',
     'blogheader' => 'Τα Νέα μας!',
     'contactheader' => 'Αποστολή μυνήματος!',
     'contactname' => 'Όνομα',

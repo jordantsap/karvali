@@ -19,7 +19,7 @@ class EventController extends Controller
      */
     public function index()
     {
-      $this->authorize('view-events', 'App\Event');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-events'), 403);
         $events = Event::orderBy('id', 'DESC')->paginate(10);
         return view('admin.events.index', compact('events'));
     }
@@ -31,7 +31,7 @@ class EventController extends Controller
      */
     public function create()
     {
-      $this->authorize('create-events', 'App\Event');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-events'), 403);
         return view('admin.events.create');
     }
 
@@ -43,7 +43,7 @@ class EventController extends Controller
      */
     public function store(Request $request)
     {
-        $this->authorize('create-events', 'App\Event');
+        abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-events'), 403);
         $this->validate($request, array(
           'user_id' => 'integer|Auth::user()->id',
           'title' => 'required|min:5|max:100',
@@ -152,7 +152,7 @@ class EventController extends Controller
      */
     public function show($id)
     {
-      $this->authorize('view_events', 'App\Event');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-events'), 403);
       $event = Event::find($id);
         return view('admin.events.event', compact('event'));
     }
@@ -165,7 +165,7 @@ class EventController extends Controller
      */
     public function edit($id)
     {
-      $this->authorize('update-events', 'App\Event');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-events'), 403);
       $event = Event::find($id);
         return view('admin.events.edit', compact('event'));
     }
@@ -179,7 +179,7 @@ class EventController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $this->authorize('update-events', 'App\Event');
+        abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-events'), 403);
         $this->validate($request, array(
           'user_id' => 'integer|Auth::user()->id',
           'title' => 'required|min:5|max:100',
@@ -324,7 +324,7 @@ class EventController extends Controller
      */
     public function destroy($id)
     {
-      $this->authorize('delete-events', 'App\Event');
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('delete-events'), 403);
           Event::where('id',$id)->delete();
           $notification = array(
           'message' => 'User deleted successfully',

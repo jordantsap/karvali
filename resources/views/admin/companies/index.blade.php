@@ -6,9 +6,9 @@
     <section class="content-header">
       <h1>
         {{ __('panel.companies') }}
-        @can ('create-companies', App\Models\Company::class)
+        @hasanyrole('Super-Admin|Admin')
           <small><a class="btn btn-primary" href="{{route('admin.companies.create')}}">{{ __('front.new') }}</a></small>
-        @endcan
+        @endhasanyrole
       </h1>
     </section>
 
@@ -27,9 +27,7 @@
                   <th>{{ __('front.title') }}</th>
                   <th>{{ __('panel.manager') }}</th>
                   <th>{{ __('front.logo') }}</th>
-                  @can ('view-companies','update-companies', App\Models\Company::class)
-                    <th>{{ __('front.actions') }}</th>
-                  @endcan
+                                      <th>{{ __('front.actions') }}</th>
                 </tr>
                 </thead>
                 @foreach ($companies as $company)
@@ -46,21 +44,21 @@
                     <td>{{$company->manager}}</td>
                     <td><img width="150px" height="150px" src="{{asset('images/companies/'.$company->logo)}}" alt="{{$company->title}}"></td>
                     <td>
-                    @can ('update-companies', App\Models\Company::class)
+                    @hasanyrole('Super-Admin|Admin')
                       <a class="btn btn-primary" href="{{route('admin.companies.edit', $company->id)}}">{{ __('panel.edit') }}</a> -
-                    @endcan
-                    @can ('view-companies', App\Models\Company::class)
+                    @endhasanyrole
+                    @hasanyrole('Super-Admin|Admin')
                       <a class="btn btn-primary" href="{{route('admin.companies.show', $company->id)}}">{{ __('panel.view') }}</a>
-                      @endcan
-                        @can ('delete-companies', App\Models\Company::class)
+                      @endhasanyrole
+                        @hasanyrole('Super-Admin|Admin')
                             <form action="{{ route('admin.companies.destroy', $company->id) }}"
                                   method="POST">
                                 {{ csrf_field() }}
                                 {{ method_field('DELETE') }}
                                 <br>
-                                <button type="submit" class="btn btn-primary">{{ __('panel.delete') }}</button>
+                                <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
                             </form>
-                        @endcan
+                        @endhasanyrole
                     </td>
                   </tr>
                   </tbody>
@@ -71,9 +69,7 @@
                     <th>{{ __('panel.active') }}</th>
                     <th>{{ __('front.title') }}</th>
                     <th>{{ __('panel.image') }}</th>
-                    @can ('view-companies','update-companies', App\Company::class)
-                      <th>{{ __('front.actions') }}</th>
-                    @endcan
+                                          <th>{{ __('front.actions') }}</th>
                   </tr>
                 </tfoot>
               </table>

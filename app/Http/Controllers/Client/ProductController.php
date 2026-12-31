@@ -24,7 +24,10 @@ class ProductController extends Controller
   public function show($slug)
   {
     $product = Product::whereTranslation('slug', $slug)
-    ->with(['company','category','likes','comments'])->first();
+    ->with(['company','category','likes','comments',
+            'activeOptionGroups' => fn ($q) => $q->withTranslation()])
+    ->first();
+    abort_if(!$product, 404);
 
       return view('products.show', compact('product'));
   }

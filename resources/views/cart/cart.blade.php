@@ -44,6 +44,7 @@
               <tr>
                 <td><img src="{{ asset($item->model->logo) }}" alt="{{ $item->model->title }}" width="100px" height="100px"></td>
                 <td>{{ $item->model->title }}<br>
+                  @include('cart.partials.line-options', ['display' => ($cartLines ?? [])[$item->rowId] ?? ['options' => [], 'comment' => null]])
                   <div class="divider"></div>
                   <a target="_blank" href="{{route('front.company',$item->model->company->slug)}}">{{ $item->model->company->title }}</a>
                 </td>
@@ -63,7 +64,8 @@
                       <option {{ $item->qty == 10 ? 'selected' : '' }}>10</option>
                   </select>
                 </td>
-                <td>{{ $item->subtotal }}€</td>
+                <td>{{ number_format((($cartLines ?? [])[$item->rowId]['unit_price'] ?? $item->price) * $item->qty, 2) }}€
+                  <br><small>{{ number_format(($cartLines ?? [])[$item->rowId]['unit_price'] ?? $item->price, 2) }} € × {{ $item->qty }}</small></td>
                 <td><a target="_blank" href="{{route('front.product',$item->model->slug) }}" class="btn btn-primary btn-block">
                   {{__('cart.product')}}</a>
                   <br>
@@ -92,9 +94,9 @@
       <div class="col-xs-8">
         <div class="panel panel-primary">
           <ul class="list-group">
-            <li class="list-group-item">{{__('cart.tax').' '.config('cart.tax')}}% : {{ Cart::tax() }} €</li>
-            <li class="list-group-item">{{__('cart.subtotal')}}: {{ Cart::subtotal() }} €</li>
-            <li class="list-group-item">{{__('cart.finaltotal')}}: {{ Cart::total() }} €</li>
+            <li class="list-group-item">{{__('cart.subtotal')}}: {{ number_format($subtotal ?? 0, 2) }} €</li>
+            <li class="list-group-item">{{__('cart.tax').' '.rtrim(rtrim(number_format($vatPercent ?? config('shop.vat_percent'), 2), '0'), '.')}}% : {{ number_format($vat ?? 0, 2) }} €</li>
+            <li class="list-group-item">{{__('cart.finaltotal')}}: {{ number_format($total ?? 0, 2) }} €</li>
           </ul>
         </div>
       </div>

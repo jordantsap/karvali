@@ -6,7 +6,7 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      {{ __('panel.edit_role') }} {{$role->name}}
+      {{ __('panel.edit_role') }} {{ \App\Services\RoleDisplay::name($role->name) }}
 
     </h1>
   </section>

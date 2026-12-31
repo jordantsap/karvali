@@ -7,7 +7,7 @@
   <section class="content-header">
     <h1>
       Post : {{$post->title}}
-      @can ('update_posts', App\Post::class)
+      @can ('update-posts', App\Post::class)
         <small><a class="btn btn-primary" href="{{route('admin.posts.edit', $post->id)}}">{{ __('panel.edit') }}</a> - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
       @endcan
     </h1>

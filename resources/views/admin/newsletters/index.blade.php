@@ -6,9 +6,9 @@
     <section class="content-header">
       <h1>
         {{ __('panel.newsletters') }}
-        @can ('create_newsletters', App\Models\Newsletter::class)
+        @hasanyrole('Super-Admin|Admin')
           <small><a class="btn btn-primary" href="{{route('admin.newsletters.create')}}">{{ __('front.new') }}</a></small>
-        @endcan
+        @endhasanyrole
       </h1>
     </section>
 
@@ -25,9 +25,9 @@
                   <th>{{ __('front.name') }}</th>
                   <th>{{ __('panel.e_mail_3') }}</th>
                   <th>{{ __('panel.created_at') }}</th>
-                  @can ('view_newsletters','update_newsletters', App\Models\Newsletter::class)
+                  @hasanyrole('Super-Admin|Admin')
                     <th>{{ __('front.actions') }}</th>
-                  @endcan
+                  @endhasanyrole
                 </tr>
                 </thead>
                 @foreach ($newsletters as $newsletter)
@@ -37,12 +37,18 @@
                     <td>{{$newsletter->name}}</td>
                     <td>{{$newsletter->email}}</td>
                     <td>{{$newsletter->created_at}}</td>
-                    <td>@can ('update_newsletters', App\Models\Newsletter::class)
+                    <td>@hasanyrole('Super-Admin|Admin')
                       <a class="btn btn-primary" href="{{route('admin.newsletters.edit', $newsletter->id)}}">{{ __('panel.edit') }}</a> -
-                    @endcan
-                    @can ('view_newsletters', App\Models\Newsletter::class)
+                    @endhasanyrole
+                    @hasanyrole('Super-Admin|Admin')
                       <a class="btn btn-primary" href="{{route('admin.newsletters.show', $newsletter->id)}}">{{ __('panel.view') }}</a>
-                      @endcan
+                      @endhasanyrole
+                    @hasanyrole('Super-Admin|Admin')
+                        <form action="{{ route('admin.newsletters.destroy', $newsletter->id) }}" method="POST" style="display:inline">
+                            {{ csrf_field() }}{{ method_field('DELETE') }}
+                            <button type="submit" class="btn btn-danger">{{ __('panel.delete') }}</button>
+                        </form>
+                    @endhasanyrole
                     </td>
                   </tr>
                   </tbody>
@@ -53,9 +59,9 @@
                     <th>{{ __('front.name') }}</th>
                     <th>{{ __('panel.e_mail') }}</th>
                     <th>{{ __('panel.created_at') }}</th>
-                    @can ('view_newsletters','update_newsletters', App\Models\Newsletter::class)
+                    @hasanyrole('Super-Admin|Admin')
                       <th>{{ __('front.actions') }}</th>
-                    @endcan
+                    @endhasanyrole
                   </tr>
                 </tfoot>
               </table>

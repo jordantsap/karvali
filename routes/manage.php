@@ -23,11 +23,30 @@ Route::middleware(['auth', 'verified','checkPlanAndExpiration'])
 
         Route::resource('products', ProductController::class);
 
+        // Επιλογές προϊόντος (e-food): ομάδες + επιλογές ανά προϊόν.
+        Route::get('products/{product}/options', [\App\Http\Controllers\Owner\ProductOptionController::class, 'index'])->name('products.options.index');
+        Route::post('products/{product}/options/groups', [\App\Http\Controllers\Owner\ProductOptionController::class, 'storeGroup'])->name('products.options.groups.store');
+        Route::put('products/{product}/options/groups/{group}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'updateGroup'])->name('products.options.groups.update');
+        Route::delete('products/{product}/options/groups/{group}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'destroyGroup'])->name('products.options.groups.destroy');
+        Route::post('products/{product}/options/groups/{group}/options', [\App\Http\Controllers\Owner\ProductOptionController::class, 'storeOption'])->name('products.options.store');
+        Route::put('products/{product}/options/{option}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'updateOption'])->name('products.options.update');
+        Route::delete('products/{product}/options/{option}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'destroyOption'])->name('products.options.destroy');
+
         Route::resource('accommodations', \App\Http\Controllers\Owner\AccommodationController::class);
 
         Route::resource('amenities', AmenityController::class);
 
         Route::resource('rooms', RoomController::class);
+
+        // B1-B3: εποχικές τιμές / έξτρα / πολιτική ανά δωμάτιο (owner ή Admin/Super-Admin).
+        Route::get('rooms/{room}/pricing', [\App\Http\Controllers\Owner\RoomPricingController::class, 'index'])->name('rooms.pricing');
+        Route::put('rooms/{room}/pricing/policy', [\App\Http\Controllers\Owner\RoomPricingController::class, 'updatePolicy'])->name('rooms.pricing.policy');
+        Route::post('rooms/{room}/pricing/seasonal', [\App\Http\Controllers\Owner\RoomPricingController::class, 'storeSeasonal'])->name('rooms.pricing.seasonal.store');
+        Route::put('rooms/{room}/pricing/seasonal/{seasonal}', [\App\Http\Controllers\Owner\RoomPricingController::class, 'updateSeasonal'])->name('rooms.pricing.seasonal.update');
+        Route::delete('rooms/{room}/pricing/seasonal/{seasonal}', [\App\Http\Controllers\Owner\RoomPricingController::class, 'destroySeasonal'])->name('rooms.pricing.seasonal.destroy');
+        Route::post('rooms/{room}/pricing/extras', [\App\Http\Controllers\Owner\RoomPricingController::class, 'storeExtra'])->name('rooms.pricing.extras.store');
+        Route::put('rooms/{room}/pricing/extras/{extra}', [\App\Http\Controllers\Owner\RoomPricingController::class, 'updateExtra'])->name('rooms.pricing.extras.update');
+        Route::delete('rooms/{room}/pricing/extras/{extra}', [\App\Http\Controllers\Owner\RoomPricingController::class, 'destroyExtra'])->name('rooms.pricing.extras.destroy');
 
         Route::get('bookings', [\App\Http\Controllers\Owner\BookingController::class, 'index'])->name('bookings.index');
         Route::post('bookings/{booking}/confirm', [\App\Http\Controllers\Owner\BookingController::class, 'confirm'])->name('bookings.confirm');
@@ -66,6 +85,10 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
     Route::put('profile', 'Admin\ProfileController@update')->name('profile.update');
     Route::put('profile/password', 'Admin\ProfileController@updatePassword')->name('profile.password');
     Route::put('profile/email', 'Admin\ProfileController@updateEmail')->name('profile.email');
+    Route::get('my-membership',[\App\Http\Controllers\Admin\MyMembershipController::class,'show'])->name('my-membership');
+    Route::post('my-membership/cancel',[\App\Http\Controllers\Admin\MyMembershipController::class,'cancel'])->name('my-membership.cancel');
+    Route::post('my-membership/auto-renew',[\App\Http\Controllers\Admin\MyMembershipController::class,'autoRenew'])->name('my-membership.auto-renew');
+    Route::post('my-membership/renew',[\App\Http\Controllers\Admin\MyMembershipController::class,'renew'])->name('my-membership.renew');
 
     // Blogger writes posts; Super-Admin/Admin manage them too.
     Route::middleware('role:Super-Admin|Admin|Blogger')->group(function () {
@@ -76,12 +99,22 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
     Route::middleware('role:Super-Admin')->group(function () {
         Route::resource('roles', 'Admin\RoleController');
         Route::resource('permissions', 'Admin\PermissionController');
+        Route::get('plan-settings',[\App\Http\Controllers\Admin\PlanSettingsController::class,'index'])->name('plan-settings');
+        Route::put('plan-settings',[\App\Http\Controllers\Admin\PlanSettingsController::class,'update'])->name('plan-settings.update');
+        // Membership user block/unblock/delete/cancel: Super-Admin only.
+        Route::post('memberships/{membership}/cancel',[\App\Http\Controllers\Admin\MembershipController::class,'cancel'])->name('memberships.cancel');
+        Route::post('membership-users/{user}/block',[\App\Http\Controllers\Admin\MembershipController::class,'block'])->name('membership-users.block');
+        Route::post('membership-users/{user}/unblock',[\App\Http\Controllers\Admin\MembershipController::class,'unblock'])->name('membership-users.unblock');
+        Route::delete('membership-users/{user}',[\App\Http\Controllers\Admin\MembershipController::class,'deleteUser'])->name('membership-users.destroy');
     });
 
     // Everything else in /manage is admin-only. Owners use /owner/*.
     Route::middleware('role:Super-Admin|Admin')->group(function () {
         Route::resource('adverts', 'Admin\AdvertController');
         Route::resource('users', 'Admin\UserController');
+        Route::get('memberships',[\App\Http\Controllers\Admin\MembershipController::class,'index'])->name('memberships.index');
+        Route::post('memberships/{membership}/extend',[\App\Http\Controllers\Admin\MembershipController::class,'extend'])->name('memberships.extend');
+        Route::post('membership-payments/{payment}/confirm',[\App\Http\Controllers\Admin\MembershipController::class,'confirmPayment'])->name('payments.confirm');
         Route::resource('photos', 'Admin\AlbumPhotoController');
         Route::resource('newsletters', 'Admin\NewsletterController');
         Route::resource('albums', 'Admin\AlbumController');
@@ -90,6 +123,14 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
         Route::resource('companies', 'Admin\CompanyController');
         Route::resource('company-types', \App\Http\Controllers\Admin\CompanyTypeController::class);
         Route::resource('products', 'Admin\ProductController');
+        // Επιλογές προϊόντος (e-food) και από το admin panel.
+        Route::get('products/{product}/options', [\App\Http\Controllers\Owner\ProductOptionController::class, 'index'])->name('products.options.index');
+        Route::post('products/{product}/options/groups', [\App\Http\Controllers\Owner\ProductOptionController::class, 'storeGroup'])->name('products.options.groups.store');
+        Route::put('products/{product}/options/groups/{group}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'updateGroup'])->name('products.options.groups.update');
+        Route::delete('products/{product}/options/groups/{group}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'destroyGroup'])->name('products.options.groups.destroy');
+        Route::post('products/{product}/options/groups/{group}/options', [\App\Http\Controllers\Owner\ProductOptionController::class, 'storeOption'])->name('products.options.store');
+        Route::put('products/{product}/options/{option}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'updateOption'])->name('products.options.update');
+        Route::delete('products/{product}/options/{option}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'destroyOption'])->name('products.options.destroy');
         Route::resource('attributes', \App\Http\Controllers\Admin\AttributeController::class);
         Route::resource('product-types', \App\Http\Controllers\Admin\ProductTypeController::class);
         Route::resource('fields', \App\Http\Controllers\Admin\FieldController::class);

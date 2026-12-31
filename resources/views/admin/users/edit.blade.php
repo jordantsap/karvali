@@ -53,7 +53,7 @@
                           @if ($role->id == $user->id)
                               {{'checked'}}
                             @endif
-                        >{{ $role->name }}
+                        >{{ \App\Services\RoleDisplay::name($role->name) }}
                       </div>
                   @endforeach
               </div>

@@ -8,6 +8,7 @@ use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Room;
 use App\Services\EventService;
+use App\Services\RoomPricing;
 use App\Services\SafeMailer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -39,7 +40,10 @@ class BookingController extends Controller
             'children' => 'nullable|integer|min:0|max:100',
             'email' => 'nullable|email|max:255',
             'payment_method' => 'nullable|in:cash_on_arrival,bank_transfer,deposit_transfer',
+            'extras' => 'nullable|array|max:50',
+            'extras.*' => 'integer',
         ]);
+        $extraIds = $data['extras'] ?? [];
 
         $checkInDate = $data['check_in_date'];
         $checkOutDate = $data['check_out_date'];
@@ -59,7 +63,7 @@ class BookingController extends Controller
         // ταυτόχρονα αιτήματα για τις ίδιες ημερομηνίες να μην περάσουν και
         // τα δύο. Το δεύτερο περιμένει, ξαναελέγχει και απορρίπτεται.
         $booking = DB::transaction(function () use (
-            $room, $data, $checkInDate, $checkOutDate, $adults, $children, $nights, $paymentMethod
+            $room, $data, $checkInDate, $checkOutDate, $adults, $children, $nights, $paymentMethod, $extraIds
         ) {
             $lockedRoom = Room::whereKey($room->getKey())->lockForUpdate()->firstOrFail();
 
@@ -82,6 +86,14 @@ class BookingController extends Controller
                 ]);
             }
 
+            // Μία τιμολόγηση για όλα: εποχικές τιμές + έξτρα + προκαταβολή + snapshot πολιτικής.
+            $quote = app(RoomPricing::class)->quote($lockedRoom, $checkInDate, $checkOutDate, $extraIds, $paymentMethod);
+            if (!$quote['meets_min_nights']) {
+                throw ValidationException::withMessages([
+                    'check_out_date' => __('front.booking_min_nights', ['nights' => $quote['min_nights']]),
+                ]);
+            }
+
             $booking = Booking::create([
                 'room_id' => $lockedRoom->id,
                 'user_id' => auth()->id(),
@@ -92,14 +104,21 @@ class BookingController extends Controller
                 'adults' => $adults,
                 'children' => $children,
                 'status' => Status::PENDING,
-                'nights' => $nights,
-                'total_price' => $nights * $lockedRoom->price,
+                'nights' => $quote['nights'],
+                'room_total' => $quote['room_total'],
+                'extras_total' => $quote['extras_total'],
+                'total_price' => $quote['total'],
+                'cancellation_free_days' => $quote['cancellation_free_days'],
+                'cancellation_fee_percent' => $quote['cancellation_fee_percent'],
                 'payment_method' => $paymentMethod,
                 'payment_status' => $paymentMethod === 'cash_on_arrival'
                     ? 'unpaid' : 'awaiting_transfer',
-                'deposit_amount' => $paymentMethod === 'deposit_transfer'
-                    ? round($nights * $lockedRoom->price * config('booking.deposit_percent') / 100, 2) : 0,
+                'deposit_amount' => $quote['deposit_amount'],
             ]);
+            foreach ($quote['extras'] as $extra) {
+                $booking->extras()->create($extra);
+            }
+            $booking->load('extras');
             $booking->setRelation('room', $lockedRoom);
             return $booking;
         });
@@ -157,7 +176,7 @@ class BookingController extends Controller
     // Οι κρατήσεις μου: μόνο του συνδεδεμένου χρήστη.
     public function myBookings()
     {
-        $bookings = Booking::with('room.accommodation')
+        $bookings = Booking::with('room.accommodation', 'extras')
             ->where('user_id', auth()->id())
             ->latest('check_in_date')->paginate(20);
         return view('front.my-bookings', compact('bookings'));
@@ -171,9 +190,11 @@ class BookingController extends Controller
             || \Carbon\Carbon::parse($booking->check_in_date)->isPast()) {
             return back()->withErrors(['cancel' => __('front.cannot_cancel_booking')]);
         }
-        if (!$booking->applyStatus(Status::CANCELEDBYUSER)) {
+        $fee = app(RoomPricing::class)->cancellationFee($booking);
+        if (!$booking->applyStatus(Status::CANCELEDBYUSER, ['cancellation_fee' => $fee])) {
             return back()->withErrors(['cancel' => __('front.cannot_cancel_booking')]);
         }
+        $booking->load('extras');
         $recipients = array_filter([
             $booking->room?->accommodation?->user?->email,
             $booking->room?->accommodation?->email,
@@ -182,28 +203,51 @@ class BookingController extends Controller
             SafeMailer::sendTo($recipient, new \App\Mail\BookingCancelled($booking),
                 ['booking_id' => $booking->id]);
         }
-        return back()->with('success', __('front.booking_cancelled'));
+        return back()->with('success', $fee > 0
+            ? __('front.booking_cancelled_with_fee', ['fee' => number_format($fee, 2)])
+            : __('front.booking_cancelled'));
     }
 
     // JSON για το JavaScript: τιμή και διαθεσιμότητα, πάντα από τον server.
     public function quote(Request $request, $roomId)
     {
         $room = Room::findOrFail($roomId);
+        // Τα έξτρα έρχονται ως extras[]=1&extras[]=2 ή extras=1,2 (από το JS).
+        if (is_string($request->input('extras'))) {
+            $request->merge(['extras' => array_filter(explode(',', $request->input('extras')))]);
+        }
         $data = $request->validate([
             'check_in_date' => 'required|date|after_or_equal:today',
             'check_out_date' => 'required|date|after:check_in_date',
             'payment_method' => 'nullable|in:cash_on_arrival,bank_transfer,deposit_transfer',
+            'extras' => 'nullable|array|max:50',
+            'extras.*' => 'integer',
         ]);
-        $nights = Carbon::parse($data['check_in_date'])->diffInDays(Carbon::parse($data['check_out_date']));
-        $total = $nights * $room->price;
+        try {
+            $quote = app(RoomPricing::class)->quote($room, $data['check_in_date'], $data['check_out_date'],
+                $data['extras'] ?? [], $data['payment_method'] ?? null);
+        } catch (ValidationException $e) {
+            return response()->json(['available' => false, 'message' => __('front.extra_not_available')], 422);
+        }
+        $available = (int) $room->active === 1
+            && $quote['meets_min_nights']
+            && $quote['nights'] <= max(1, (int) config('booking.max_nights', 365))
+            && $room->isAvailable($data['check_in_date'], $data['check_out_date']);
         return response()->json([
-            'available' => (int) $room->active === 1
-                && $nights <= max(1, (int) config('booking.max_nights', 365))
-                && $room->isAvailable($data['check_in_date'], $data['check_out_date']),
-            'nights' => $nights,
-            'total_price' => number_format($total, 2, '.', ''),
-            'deposit_amount' => ($data['payment_method'] ?? null) === 'deposit_transfer'
-                ? round($total * config('booking.deposit_percent') / 100, 2) : 0,
+            'available' => $available,
+            'message' => !$quote['meets_min_nights']
+                ? __('front.booking_min_nights', ['nights' => $quote['min_nights']])
+                : ($available ? null : __('front.room_not_available')),
+            'nights' => $quote['nights'],
+            'min_nights' => $quote['min_nights'],
+            'nightly' => $quote['nightly'],
+            'room_total' => number_format($quote['room_total'], 2, '.', ''),
+            'extras' => $quote['extras'],
+            'extras_total' => number_format($quote['extras_total'], 2, '.', ''),
+            'total_price' => number_format($quote['total'], 2, '.', ''),
+            'deposit_amount' => $quote['deposit_amount'],
+            'cancellation_free_days' => $quote['cancellation_free_days'],
+            'cancellation_fee_percent' => $quote['cancellation_fee_percent'],
         ]);
     }
 }
