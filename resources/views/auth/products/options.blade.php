@@ -17,6 +17,26 @@
             </div>
         @endif
 
+        {{-- Πρότυπα τύπου καταστήματος (E1): ένα πάτημα, μόνο ό,τι λείπει. --}}
+        <div class="box">
+            <div class="box-header with-border">
+                <h3 class="box-title">{{ __('product_options.templates') }}</h3>
+            </div>
+            <div class="box-body">
+                <p>{{ __('product_options.templates_help') }}</p>
+                @foreach(['food','coffee','grocery','clothing','general'] as $template)
+                <form method="post" style="display:inline-block;margin:0 6px 6px 0"
+                      action="{{ route($routePrefix . '.products.options.template', $product->id) }}">
+                    @csrf
+                    <input type="hidden" name="template" value="{{ $template }}">
+                    <button type="submit" class="btn btn-info">
+                        {{ __('product_options.template_' . $template) }}
+                    </button>
+                </form>
+                @endforeach
+            </div>
+        </div>
+
         {{-- Υπάρχουσες ομάδες με τις επιλογές τους --}}
         @forelse($product->optionGroups as $group)
         <div class="box">

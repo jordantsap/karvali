@@ -49,4 +49,12 @@ return [
     'group_required' => 'In group ":group" choose at least :min option(s).',
     'group_max' => 'In group ":group" you can choose up to :max option(s).',
     'min_gt_max' => 'Minimum selections cannot be more than maximum selections.',
+    'templates' => 'Shop-type templates',
+    'templates_help' => 'Choose a shop type and ingredient groups/options will be created for this product. Applying again does not duplicate; afterwards you can edit prices/ingredients or delete them.',
+    'template_food' => 'Food / sandwich',
+    'template_coffee' => 'Coffee',
+    'template_grocery' => 'Grocery',
+    'template_clothing' => 'Clothing',
+    'template_general' => 'General shop (no template)',
+    'template_applied' => 'Template applied: :groups new groups, :options new options.',
 ];

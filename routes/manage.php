@@ -26,6 +26,7 @@ Route::middleware(['auth', 'verified','checkPlanAndExpiration'])
         // Επιλογές προϊόντος (e-food): ομάδες + επιλογές ανά προϊόν.
         Route::get('products/{product}/options', [\App\Http\Controllers\Owner\ProductOptionController::class, 'index'])->name('products.options.index');
         Route::post('products/{product}/options/groups', [\App\Http\Controllers\Owner\ProductOptionController::class, 'storeGroup'])->name('products.options.groups.store');
+        Route::post('products/{product}/options/template', [\App\Http\Controllers\Owner\ProductOptionController::class, 'applyTemplate'])->name('products.options.template');
         Route::put('products/{product}/options/groups/{group}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'updateGroup'])->name('products.options.groups.update');
         Route::delete('products/{product}/options/groups/{group}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'destroyGroup'])->name('products.options.groups.destroy');
         Route::post('products/{product}/options/groups/{group}/options', [\App\Http\Controllers\Owner\ProductOptionController::class, 'storeOption'])->name('products.options.store');
@@ -134,6 +135,7 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
         // Επιλογές προϊόντος (e-food) και από το admin panel.
         Route::get('products/{product}/options', [\App\Http\Controllers\Owner\ProductOptionController::class, 'index'])->name('products.options.index');
         Route::post('products/{product}/options/groups', [\App\Http\Controllers\Owner\ProductOptionController::class, 'storeGroup'])->name('products.options.groups.store');
+        Route::post('products/{product}/options/template', [\App\Http\Controllers\Owner\ProductOptionController::class, 'applyTemplate'])->name('products.options.template');
         Route::put('products/{product}/options/groups/{group}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'updateGroup'])->name('products.options.groups.update');
         Route::delete('products/{product}/options/groups/{group}', [\App\Http\Controllers\Owner\ProductOptionController::class, 'destroyGroup'])->name('products.options.groups.destroy');
         Route::post('products/{product}/options/groups/{group}/options', [\App\Http\Controllers\Owner\ProductOptionController::class, 'storeOption'])->name('products.options.store');

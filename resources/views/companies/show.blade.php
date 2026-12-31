@@ -1,7 +1,7 @@
 ﻿@extends('layouts.main')
 @section('title', $company->name.' '.$company->title)
-@section('meta_description', $company->category->name.' '.__('head.company').' '.$company->meta_description)
-@section('meta_keywords', $company->meta_keywords.'  '. $company->category->name.' '.__('head.company'))
+@section('meta_description', $company->category?->name.' '.__('head.company').' '.$company->meta_description)
+@section('meta_keywords', $company->meta_keywords.'  '. $company->category?->name.' '.__('head.company'))
 
 @section('head-js')
     <script type='text/javascript'
@@ -27,7 +27,7 @@
 
                 <div class="col-xs-6">
                     <div class="col-xs-9">
-                        <h3>{{__('single.category')}} {{ $company->category->name }}</h3>
+                        <h3>{{__('single.category')}} {{ $company->category?->name }}</h3>
                         <h3>{{__('single.manager')}} {{ $company->manager }}</h3>
                         <h3>{{__('single.telephone')}} {{ $company->telephone }}</h3>
                         <h3>{{__('single.morninghours')}} {{ $company->morningtime }}</h3>
@@ -134,94 +134,7 @@
                 </div>
             </div>
 
-            <div class="row"><br>
-
-                <div class="col-xs-12">
-                    <h1 class="text-center">{{__('single.products')}} {{$company->title}}</h1>
-                    <div class="divider"></div>
-                    <br>
-                </div>
-
-                @if(count($company->products->where('active',1)) > 0)
-                    <table class="table">
-                        <thead>
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">{{ __('front.title') }}</th>
-                            <th scope="col">{{ __('front.category') }}</th>
-                            <th scope="col">{{ __('front.logo') }}</th>
-                            <th scope="col">{{ __('front.price') }}</th>
-                            <th scope="col">{{ __('front.description') }}</th>
-                            <th scope="col">{{ __('front.add_to_cart') }}</th>
-                        </tr>
-                        </thead>
-                        @foreach($company->products->where('active',1) as $product)
-                            <tbody>
-                            <tr>
-                                <th scope="row">{{$product->id}}</th>
-                                <td>{{$product->title}}</td>
-                                <td>{{$product->category->title}}</td>
-                                <td><img class="img-thumbnail" src="{{asset($product->logo)}}" alt="{{$product->title}}"></td>
-                                <td>{{$product->price}}</td>
-                                <td>{{$product->description}}</td>
-                                <td>
-                                    
-                                    <button type="button" class="btn btn-primary" data-toggle="modal"
-                                            data-target="#{{ $product->id }}">
-                                        {{ __('single.addtocart') }}
-                                    </button>
-                                    
-                                </td>
-                            </tr>
-                            </tbody>
-                            <!-- Modal -->
-                            <div class="modal fade" id="{{ $product->id }}" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                                <div class="modal-dialog" role="document">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                        <img width="100%" src="{{asset($product->logo)}}" alt="">
-                                            <h5 class="modal-title" id="exampleModalLabel">{{$product->title}}</h5>
-                                            <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('front.close') }}">
-                                                <span aria-hidden="true">&times;</span>
-                                            </button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <form id="cartstore" action="{{ route('cart.store') }}" method="post">
-                                                {{ csrf_field() }}
-                                                <div class="container">
-                                                    @foreach($product->attributes as $attribute)
-                                                        <div class="row">
-                                                            {{$attribute->title}}
-                                                        @foreach ($product->attributes as $attribute)
-                                                                <input type="{{ $attribute->attributeType->type }}" value="{{ $attribute->pivot->value }}" id="">
-                                                                <label for="{{ $attribute->pivot->value }}">{{ $attribute->pivot->value }}</label>
-                                                        @endforeach
-                                                        </div>
-                                                    @endforeach
-                                                </div>
-                                                <input type="hidden" name="id" value="{{ $product->id }}">
-                                                <input type="hidden" name="title" value="{{ $product->title }}">
-                                                <input type="hidden" name="price" value="{{ $product->price }}">
-                                                <input id="btn" type="submit" class="btn btn-primary btn-block"
-                                                       value="{{ __('single.addtocart') }}">
-                                            </form>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-danger" data-dismiss="modal">{{ __('front.close') }}</button>
-
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-{{--                            modal end--}}
-
-                        @endforeach
-                    </table>
-                @else
-                    <p class="text-center">{{ __('front.no_published_products') }}</p>
-                @endif
-
-            </div>
+            @include('companies.partials.shop-menu', ['company' => $company, 'menuGroups' => $menuGroups])
             {{-- comments --}}
             <div class="row">
                 <div class="col-xs-12" id="comments">

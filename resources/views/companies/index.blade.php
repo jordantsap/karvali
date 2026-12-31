@@ -52,7 +52,8 @@
                                         <a
                                             href="{{ route('front.company', $company->slug) }}">{{ Str::limit($company->title, 20) }}</a>
                                     </h2>
-                                    {{$company->products->count() .' '. __('single.products')}}
+                                    {{ ($company->products_count ?? $company->products->count()) .' '. __('single.products') }}
+                                    @include('companies.partials.shop-meta', ['company' => $company])
                                     <div class="row" id="likecomment">
                                         <div class="col-xs-6 text-center">
                                             <i class="fa fa-3x fa-thumbs-up"></i><span
@@ -66,7 +67,7 @@
                                     <div class="row">
                                         <div class="col-xs-12">
                                             <h3><b>{{ __('page.category') }}</b> <a
-                                                    href="{{ route('front.companies-category', $company->category->slug) }}">{{ $company->category->title }}</a>
+                                                    href="{{ route('front.companies-category', $company->category?->slug) }}">{{ $company->category?->title }}</a>
                                             </h3>
                                         </div>
                                     </div>

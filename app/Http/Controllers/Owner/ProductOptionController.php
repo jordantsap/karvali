@@ -9,6 +9,7 @@ use App\Models\ProductOptionGroup;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use App\Services\ShopTypeTemplates;
 
 /**
  * Διαχείριση επιλογών προϊόντος (ομάδες + επιλογές) από τον ιδιοκτήτη
@@ -76,6 +77,21 @@ class ProductOptionController extends Controller
         abort_unless((int) $option->group->product_id === (int) $product->id, 404);
         $option->delete();
         return back()->with('success', __('product_options.option_deleted'));
+    }
+
+    // Πρότυπο τύπου καταστήματος (φαγητό/καφές/...): δημιουργεί μόνο
+    // όσες ομάδες/επιλογές λείπουν, ο ιδιοκτήτης τις επεξεργάζεται μετά.
+    public function applyTemplate(Request $request, Product $product)
+    {
+        $this->authorizeProduct($product);
+        $data = $request->validate([
+            'template' => ['required', Rule::in(ShopTypeTemplates::KEYS)],
+        ]);
+        $created = ShopTypeTemplates::apply($product, $data['template']);
+        return back()->with('success', __('product_options.template_applied', [
+            'groups' => $created['groups_created'],
+            'options' => $created['options_created'],
+        ]));
     }
 
     // Ιδιοκτησία μέσω εταιρείας του προϊόντος (company.user_id)· αν το
