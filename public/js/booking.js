@@ -4,23 +4,28 @@ document.querySelectorAll('form[data-booking-form]').forEach(function (form) {
   var checkIn = form.querySelector('[name="check_in_date"]');
   var checkOut = form.querySelector('[name="check_out_date"]');
   var method = form.querySelector('[name="payment_method"]');
+  var extras = form.querySelectorAll('[data-booking-extra]');
   if (!box || !checkIn || !checkOut) return;
   function update() {
     if (!checkIn.value || !checkOut.value) { box.textContent = ''; return; }
+    var chosen = Array.prototype.filter.call(extras, function (el) { return el.checked; })
+      .map(function (el) { return el.value; }).join(',');
     var url = form.dataset.quoteUrl + '?check_in_date=' + encodeURIComponent(checkIn.value)
       + '&check_out_date=' + encodeURIComponent(checkOut.value)
-      + '&payment_method=' + encodeURIComponent(method ? method.value : 'cash_on_arrival');
+      + '&payment_method=' + encodeURIComponent(method ? method.value : 'cash_on_arrival')
+      + (chosen ? '&extras=' + encodeURIComponent(chosen) : '');
     fetch(url, {headers: {'Accept': 'application/json'}})
       .then(function (r) { return r.json(); })
       .then(function (d) {
         box.textContent = d.available
           ? d.nights + ' νύχτες · Σύνολο ' + d.total_price + ' €'
             + (d.deposit_amount > 0 ? ' · Προκαταβολή ' + d.deposit_amount + ' €' : '')
-          : 'Οι ημερομηνίες δεν είναι διαθέσιμες.';
+          : (d.message || 'Οι ημερομηνίες δεν είναι διαθέσιμες.');
       })
       .catch(function () { box.textContent = ''; });
   }
   [checkIn, checkOut, method].forEach(function (el) { if (el) el.addEventListener('change', update); });
+  Array.prototype.forEach.call(extras, function (el) { el.addEventListener('change', update); });
 });
 
 // Κλεισμένες ημερομηνίες: απλό ημερολόγιο 2 μηνών + απενεργοποίηση επιλογών.
