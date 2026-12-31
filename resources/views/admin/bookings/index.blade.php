@@ -1,10 +1,15 @@
 @extends('admin.layouts.app')
 @section('content')
-<div class="card"><div class="card-body">
-<h3>{{ __('panel.all_bookings') }}</h3>
+<div class="content-wrapper">
+  <section class="content-header"><h1>{{ __('panel.all_bookings') }}</h1></section>
+  <section class="content">
+    <div class="box"><div class="box-body">
+@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+@if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 @include('partials.booking-filters', ['action' => route('admin.bookings.index')])
-<table class="table">
-<tr><th>#</th><th>{{ __('panel.guest') }}</th><th>{{ __('panel.owner') }}</th><th>{{ __('panel.accommodation') }}</th><th>{{ __('panel.room') }}</th><th>{{ __('front.check_in') }}</th><th>{{ __('front.check_out') }}</th><th>{{ __('front.total') }}</th><th>{{ __('panel.status') }}</th><th>{{ __('front.payment') }}</th><th></th></tr>
+<div class="table-responsive"><table class="table table-bordered table-hover">
+<thead><tr><th>#</th><th>{{ __('panel.guest') }}</th><th>{{ __('panel.owner') }}</th><th>{{ __('panel.accommodation') }}</th><th>{{ __('panel.room') }}</th><th>{{ __('front.check_in') }}</th><th>{{ __('front.check_out') }}</th><th>{{ __('front.total') }}</th><th>{{ __('panel.status') }}</th><th>{{ __('front.payment') }}</th><th></th></tr></thead>
+<tbody>
 @forelse($bookings as $booking)
 <tr>
 <td>{{ $booking->id }}</td>
@@ -19,6 +24,8 @@
 @empty
 <tr><td colspan="11">{{ __('front.no_bookings') }}</td></tr>
 @endforelse
-</table>{{ $bookings->links() }}
-</div></div>
+</tbody></table></div>{{ $bookings->links() }}
+    </div></div>
+  </section>
+</div>
 @endsection

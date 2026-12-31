@@ -377,4 +377,11 @@ return [
     'cannot_change_order_status' => 'This status change is not allowed.',
     'cannot_change_booking_status' => 'This booking status change is not allowed.',
     'all_orders' => 'All orders',
+    'my_profile' => 'My profile', 'profile_saved' => 'Profile saved.',
+    'password_changed' => 'Password changed.', 'email_changed' => 'Email changed. Verification will be needed when it is enabled.',
+    'fullname' => 'Full name', 'tel' => 'Telephone', 'mobile' => 'Mobile', 'avatar' => 'Photo',
+    'rooms' => 'Rooms', 'save' => 'Save', 'change_password' => 'Change password',
+    'current_password' => 'Current password', 'new_password' => 'New password', 'confirm_password' => 'Confirm password',
+    'change_email' => 'Change email', 'email' => 'Email', 'membership_status' => 'Membership status',
+    'no_active_membership' => 'No active membership.', 'my_activity' => 'My activity',
 ];

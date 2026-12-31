@@ -62,6 +62,10 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
     Route::get('/', 'Admin\HomeController@index');
     Route::get('dashboard', 'Admin\HomeController@index')->name('dashboard');
     Route::get('payments', 'Client\InformationController@PaymentsPage')->name('payments');
+    Route::get('profile', 'Admin\ProfileController@show')->name('profile');
+    Route::put('profile', 'Admin\ProfileController@update')->name('profile.update');
+    Route::put('profile/password', 'Admin\ProfileController@updatePassword')->name('profile.password');
+    Route::put('profile/email', 'Admin\ProfileController@updateEmail')->name('profile.email');
 
     // Blogger writes posts; Super-Admin/Admin manage them too.
     Route::middleware('role:Super-Admin|Admin|Blogger')->group(function () {

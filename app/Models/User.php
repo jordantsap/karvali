@@ -31,7 +31,10 @@ class User extends Authenticatable // implements MustVerifyEmail
         'provider_id',
         'twitterid',
         'email_verified_at',
+        'avatar',
     ];
+
+    protected $casts = ['email_verified_at' => 'datetime', 'active' => 'boolean'];
 
     /**
      * The attributes that should be hidden for arrays.
@@ -105,6 +108,7 @@ class User extends Authenticatable // implements MustVerifyEmail
         return $this->hasManyThrough(Room::class, Accommodation::class);
     }
 
+    public function orders() { return $this->hasMany(Order::class); }
     public function comments()
     {
         return $this->hasMany('App\Models\Comment');

@@ -377,4 +377,11 @@ return [
     'cannot_change_order_status' => 'Αυτή η αλλαγή κατάστασης δεν επιτρέπεται.',
     'cannot_change_booking_status' => 'Αυτή η αλλαγή κατάστασης κράτησης δεν επιτρέπεται.',
     'all_orders' => 'Όλες οι παραγγελίες',
+    'my_profile' => 'Το προφίλ μου', 'profile_saved' => 'Το προφίλ αποθηκεύτηκε.',
+    'password_changed' => 'Ο κωδικός άλλαξε.', 'email_changed' => 'Το email άλλαξε. Θα χρειαστεί επαλήθευση όταν ενεργοποιηθεί.',
+    'fullname' => 'Ονοματεπώνυμο', 'tel' => 'Τηλέφωνο', 'mobile' => 'Κινητό', 'avatar' => 'Φωτογραφία',
+    'rooms' => 'Δωμάτια', 'save' => 'Αποθήκευση', 'change_password' => 'Αλλαγή κωδικού',
+    'current_password' => 'Τρέχων κωδικός', 'new_password' => 'Νέος κωδικός', 'confirm_password' => 'Επιβεβαίωση κωδικού',
+    'change_email' => 'Αλλαγή email', 'email' => 'Email', 'membership_status' => 'Κατάσταση συνδρομής',
+    'no_active_membership' => 'Δεν υπάρχει ενεργή συνδρομή.', 'my_activity' => 'Η δραστηριότητά μου',
 ];

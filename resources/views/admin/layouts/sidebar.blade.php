@@ -5,12 +5,13 @@
     <!-- sidebar menu: : style can be found in sidebar.less -->
 
     <ul class="sidebar-menu">
-        <li class="active"><a href="{{ route('admin.dashboard') }}">
-          <i class="fas fa-tachometer-alt"></i> <span>{{ Auth::user()->username}} : {{ Auth::user()->id}}</span></a>
+        <li class="header">{{ Auth::user()->username }} — {{ Auth::user()->getRoleNames()->implode(', ') }}</li>
+        <li><a href="{{ route('admin.dashboard') }}">
+          <i class="fas fa-tachometer-alt"></i> <span>{{ __('panel.dashboard') }}</span></a>
         </li>
-        <li> <a>
-            <i class="fas fa-tachometer-alt"></i>
-            <span> {{ auth()->user()->getRoleNames()}}</a> </span></li>
+        <li><a href="{{ route('admin.profile') }}">
+          <i class="fas fa-user-circle"></i> <span>{{ __('panel.my_profile') }}</span></a>
+        </li>
 
 {{--        <li class="dropdown">--}}
 {{--            <a href="#" class="dropdown-toggle" data-toggle="dropdown">--}}
@@ -33,17 +34,8 @@
 
         @hasanyrole('Super-Admin|Admin')
 
-        <!-- <li><a href="{{ route('admin.adverts.index') }}">
-          <i class="fas fa-puzzle-piece"></i> <span>Adverts!</span></a>
-        </li> -->
 
-        <!-- <li><a href="{{ route('admin.albums.index') }}">
-          <i class="fas fa-images"></i> <span>Albums</span></a>
-        </li> -->
 
-        <!-- <li><a href="{{ route('admin.photos.index') }}">
-          <i class="fas fa-images"></i> <span>Album Photos</span></a>
-        </li> -->
 
         @hasrole('Super-Admin')
           <li><a href="{{ route('admin.roles.index') }}">
@@ -64,11 +56,11 @@
           <li><a href="{{ route('admin.users.index') }}">
             <i class="fas fa-user"></i> <span>{{ __('panel.users') }}</span></a></li>
 
-        <li><a href="{{ route('admin.newsletters.index') }}"><i class="fas fa-book"></i> <span>{{ __('panel.newsletters') }}</span></a></li>
+        <li><a href="{{ route('admin.newsletters.index') }}"><i class="fas fa-envelope"></i> <span>{{ __('panel.newsletters') }}</span></a></li>
 
-        <li><a href="{{ route('admin.accommodations.index') }}"><i class="fas fa-book"></i> <span>{{ __('panel.accommodations') }}</span></a></li>
+        <li><a href="{{ route('admin.accommodations.index') }}"><i class="fas fa-bed"></i> <span>{{ __('panel.accommodations') }}</span></a></li>
 
-        <li><a href="{{ route('admin.accommodation-types.index') }}"><i class="fas fa-book"></i> <span>{{ __('panel.accommodation_types') }}</span></a></li>
+        <li><a href="{{ route('admin.accommodation-types.index') }}"><i class="fas fa-list"></i> <span>{{ __('panel.accommodation_types') }}</span></a></li>
 
         <li><a href="{{ route('admin.posts.index') }}">
           <i class="fas fa-newspaper"></i> <span>{{ __('panel.posts') }}</span></a></li>
@@ -77,17 +69,17 @@
           <i class="fas fa-shopping-bag"></i> <span>{{ __('panel.companies') }}</span></a></li>
 
         <li><a href="{{ route('admin.company-types.index') }}">
-                <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>{{ __('panel.company_types') }}</span></a></li>
+                <i class="fas fa-list" aria-hidden="true"></i> <span>{{ __('panel.company_types') }}</span></a></li>
 
 
           <li><a href="{{ route('admin.products.index') }}">
-            <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>{{ __('front.products') }}</span></a></li>
+            <i class="fas fa-box" aria-hidden="true"></i> <span>{{ __('front.products') }}</span></a></li>
 
         <li><a href="{{ route('admin.product-types.index') }}">
-                <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>{{ __('panel.product_types') }}</span></a></li>
+                <i class="fas fa-list" aria-hidden="true"></i> <span>{{ __('panel.product_types') }}</span></a></li>
 
         <li><a href="{{ route('admin.attributes.index') }}">
-                <i class="fas fa-shopping-cart" aria-hidden="true"></i> <span>{{ __('panel.attributes') }}</span></a></li>
+                <i class="fas fa-tags" aria-hidden="true"></i> <span>{{ __('panel.attributes') }}</span></a></li>
 
             <li><a href="{{ route('admin.teams.index') }}">
                     <i class="fas fa-users" aria-hidden="true"></i> <span>{{ __('panel.groups_teams') }}</span></a></li>
@@ -109,12 +101,6 @@
             <i class="fas fa-calendar-check"></i> <span>{{ __('front.my_bookings') }}</span></a></li>
           <li><a href="{{ route('front.my-orders') }}">
             <i class="fas fa-shopping-cart"></i> <span>{{ __('front.my_orders') }}</span></a></li>
-          <li><a href="{{ route('front.accommodations') }}">
-            <i class="fas fa-bed"></i> <span>{{ __('panel.accommodations') }}</span></a></li>
-          <li><a href="{{ route('front.companies') }}">
-            <i class="fas fa-shopping-bag"></i> <span>{{ __('panel.markets') }}</span></a></li>
-          <li><a href="{{ route('front.products') }}">
-            <i class="fas fa-shopping-cart"></i> <span>{{ __('front.products') }}</span></a></li>
         @endhasrole
 
         @include('auth.sidebar')
