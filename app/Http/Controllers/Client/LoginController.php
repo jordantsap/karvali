@@ -26,18 +26,22 @@ class LoginController extends Controller
 
     public function showLoginForm()
     {
-        session()->put('previousUrl', url()->previous());
-
         return view('auth.customer.login');
     }
+
     /**
-     * Get the post register / login redirect path.
-     *
-     * @return string
+     * Μετά το login κάθε χρήστης πάει στην αρχική του admin (dashboard),
+     * με το sidebar του δικού του ρόλου. Το route name κρατάει τη γλώσσα
+     * του URL (el/en) σωστή.
      */
-    public function redirectTo ()
+    protected function authenticated(Request $request, $user)
     {
-        return session()->get('previousUrl', '/');
+        return redirect()->route('admin.dashboard');
+    }
+
+    public function redirectTo()
+    {
+        return route('admin.dashboard');
     }
 
 }

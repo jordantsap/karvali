@@ -12,6 +12,7 @@ use App\Providers\RouteServiceProvider;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -78,6 +79,14 @@ class RegisterController extends Controller
         return view('admin.register', compact('roles','plans', 'membership_title'));
     }
 
+
+    /**
+     * Μετά την εγγραφή (auto-login) ο owner πάει στο dashboard.
+     */
+    protected function registered(Request $request, $user)
+    {
+        return redirect()->route('admin.dashboard');
+    }
 
     /**
      * Get a validator for an incoming registration request.

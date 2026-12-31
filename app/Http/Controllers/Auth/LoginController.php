@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
@@ -39,4 +40,12 @@ class LoginController extends Controller
         $this->middleware('guest')->except('logout');
     }
 
+    /**
+     * Μετά το login κάθε χρήστης πάει στην αρχική του admin (dashboard),
+     * με το sidebar του δικού του ρόλου.
+     */
+    protected function authenticated(Request $request, $user)
+    {
+        return redirect()->route('admin.dashboard');
+    }
 }

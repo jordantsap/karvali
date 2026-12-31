@@ -62,7 +62,7 @@ class SocialController extends Controller {
             }
         }
         Auth::login($user, true);
-        return redirect()->intended('/');
+        return redirect()->route('admin.dashboard');
     }
     private function uniqueUsername(string $name): string {
         $base = Str::slug($name) ?: 'user';

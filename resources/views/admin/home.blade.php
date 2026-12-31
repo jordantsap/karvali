@@ -33,13 +33,13 @@
           @hasrole('Customer')
           @if(auth()->user()->bookings())
               @foreach(auth()->user()->bookings() as $booking)
-                  {{$booking->user->email}}
+                  {{$booking->user?->email}}
               @endforeach
           @endif
           @else
           @if(auth()->user()->currentMembership && auth()->user()->currentMembership->end_date > now())
               <p>{{ __('panel.you_have_an_active_subscription') }}</p>
-              <p>{{ __('panel.plan') }} {{ auth()->user()->currentMembership->plan->name }}</p>
+              <p>{{ __('panel.plan') }} {{ auth()->user()->currentMembership->plan?->name }}</p>
               <p>{{ __('panel.start_date_2') }} {{ auth()->user()->currentMembership->start_date }}</p>
               <p>{{ __('panel.end_date_2') }} {{ auth()->user()->currentMembership->end_date }}</p>
           @else

@@ -25,7 +25,7 @@ class SocialLoginTest extends TestCase {
     }
     public function test_new_social_user_created_and_logged_in_as_customer() {
         $this->mockSocial('g-123', 'Maria Papadopoulou', 'maria@example.test');
-        $this->get('/auth/google/callback')->assertRedirect('/');
+        $this->get('/auth/google/callback')->assertRedirect('/manage/dashboard');
         $user = User::where('email', 'maria@example.test')->first();
         $this->assertNotNull($user);
         $this->assertSame('google', $user->provider);
@@ -38,7 +38,7 @@ class SocialLoginTest extends TestCase {
         $existing = User::create(['fullname' => 'Nikos', 'username' => 'nikos',
             'email' => 'nikos@example.test', 'password' => Hash::make('password123')]);
         $this->mockSocial('g-999', 'Nikos', 'nikos@example.test');
-        $this->get('/auth/google/callback')->assertRedirect('/');
+        $this->get('/auth/google/callback')->assertRedirect('/manage/dashboard');
         $this->assertSame(1, User::count());
         $this->assertSame('g-999', $existing->fresh()->provider_id);
         $this->assertAuthenticatedAs($existing);
