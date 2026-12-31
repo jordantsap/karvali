@@ -14,7 +14,7 @@ class EventDatesFilterTest extends TestCase {
         $this->withoutMiddleware(\App\Http\Middleware\Language::class);
         Http::fake();
         $this->owner = User::create(['fullname' => 'Owner', 'username' => 'evowner',
-            'email' => 'evowner@example.test', 'password' => Hash::make('password123')]);
+            'email' => 'evowner@example.test', 'password' => self::passwordHash()]);
     }
     private function makeEvent(string $title, Carbon $start, Carbon $end, int $active = 1): Event {
         $e = new Event();

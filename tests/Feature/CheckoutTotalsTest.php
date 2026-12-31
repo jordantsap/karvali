@@ -14,7 +14,7 @@ class CheckoutTotalsTest extends TestCase {
         $this->withoutMiddleware(\App\Http\Middleware\Language::class);
         Http::fake();
         $this->seller = User::create(['fullname' => 'Seller', 'username' => 'seller9',
-            'email' => 'seller9@example.test', 'password' => Hash::make('password123')]);
+            'email' => 'seller9@example.test', 'password' => self::passwordHash()]);
         $this->companyA = $this->makeCompany('shop-a9', 'shopa9@example.test');
         $this->companyB = $this->makeCompany('shop-b9', 'shopb9@example.test');
         $this->productA = $this->makeProduct($this->companyA, 'prod-a9', 10, 5);

@@ -16,7 +16,7 @@
           <td>{{ rtrim(rtrim(number_format((float) $plan->commission_products, 2), '0'), '.') }}%</td>
           <td>{{ rtrim(rtrim(number_format((float) $plan->commission_rooms, 2), '0'), '.') }}%</td>
           <td>{{ __('packages.limit_shops', ['count' => $plan->limit_shops ?? __('packages.unlimited')]) }} · {{ __('packages.limit_products', ['count' => $plan->limit_products ?? __('packages.unlimited')]) }} · {{ __('packages.limit_rooms', ['count' => $plan->limit_rooms ?? __('packages.unlimited')]) }} · {{ __('packages.limit_events', ['count' => $plan->limit_events ?? __('packages.unlimited')]) }}</td>
-          <td><a class="btn btn-primary" href="{{ route('register.member', ['membership_title' => $plan->slugEn()]) }}">{{ __('packages.register') }}</a></td>
+          <td><a class="btn btn-primary" href="{{ route('register', ['membership_title' => $plan->slugEn()]) }}">{{ __('packages.register') }}</a></td>
         </tr>
       @endforeach
       </tbody>

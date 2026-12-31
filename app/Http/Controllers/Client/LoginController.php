@@ -26,7 +26,7 @@ class LoginController extends Controller
 
     public function showLoginForm()
     {
-        return view('auth.customer.login');
+        return view('auth.login');
     }
 
     /**
@@ -43,12 +43,12 @@ class LoginController extends Controller
             $request->session()->regenerateToken();
             return redirect()->route('login')->withErrors(['social' => __('front.account_blocked')]);
         }
-        return redirect()->route('admin.dashboard');
+        return \App\Services\HomeRedirect::redirect($user);
     }
 
     public function redirectTo()
     {
-        return route('admin.dashboard');
+        return route(\App\Services\HomeRedirect::routeName(auth()->user()));
     }
 
 

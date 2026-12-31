@@ -32,7 +32,7 @@ class NewsletterUnifyTest extends TestCase {
         Role::create(['name' => 'Admin']);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         $admin = User::create(['fullname' => 'Admin', 'username' => 'newsadmin',
-            'email' => 'newsadmin@example.test', 'password' => Hash::make('password123')]);
+            'email' => 'newsadmin@example.test', 'password' => self::passwordHash()]);
         $admin->assignRole('Admin');
 
         $this->post('/subscribers', ['name' => 'Giannis', 'email' => 'giannis@example.test']);

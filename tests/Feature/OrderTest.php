@@ -13,7 +13,7 @@ class OrderTest extends TestCase {
         parent::setUp();
         $this->withoutMiddleware(\App\Http\Middleware\Language::class);
         $this->seller = User::create(['fullname' => 'Seller', 'username' => 'seller1',
-            'email' => 'seller@example.test', 'password' => Hash::make('password123')]);
+            'email' => 'seller@example.test', 'password' => self::passwordHash()]);
         $this->companyA = $this->makeCompany('shop-a', 'shopa@example.test');
         $this->companyB = $this->makeCompany('shop-b', 'shopb@example.test');
         $this->productA = $this->makeProduct($this->companyA, 'prod-a', 10, 5);

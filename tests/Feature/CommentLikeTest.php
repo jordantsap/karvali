@@ -14,7 +14,7 @@ class CommentLikeTest extends TestCase {
         $this->withoutMiddleware(\App\Http\Middleware\Language::class);
         Http::fake();
         $this->user = User::create(['fullname' => 'Commenter', 'username' => 'commenter1',
-            'email' => 'commenter@example.test', 'password' => Hash::make('password123')]);
+            'email' => 'commenter@example.test', 'password' => self::passwordHash()]);
         $this->company = new Company();
         $this->company->forceFill(['user_id' => $this->user->id, 'email' => 'shop@example.test',
             'active' => 1, 'delivery' => 'Yes']);

@@ -21,7 +21,7 @@ class HighSecurityTest extends TestCase {
     }
     private function makeUser(string $name, string $role, ?string $membershipEnd = '+30 days'): User {
         $u = User::create(['fullname' => $name, 'username' => $name,
-            'email' => $name . '@example.test', 'password' => Hash::make('password123')]);
+            'email' => $name . '@example.test', 'password' => self::passwordHash()]);
         $u->forceFill(['email_verified_at' => now()])->save();
         $u->assignRole($role);
         if ($membershipEnd) Membership::create(['user_id' => $u->id, 'plan_id' => Plan::first()->id,

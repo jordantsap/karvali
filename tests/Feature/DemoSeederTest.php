@@ -7,13 +7,14 @@ use Illuminate\Support\Facades\{Hash, Http};
 use Tests\TestCase;
 class DemoSeederTest extends TestCase {
     use RefreshDatabase;
+    protected function setUp(): void { parent::setUp(); config(['auto_translate.enabled' => true]); }
     public function test_demo_accommodations_have_active_rooms_and_english_translation() {
         Http::fake(['api.mymemory.translated.net/*' => Http::response(
             ['responseData' => ['translatedText' => 'Translated demo text']])]);
         $role = Role::create(['name' => 'Accommodation/Rooms Owner']);
         $owner = new User();
         $owner->forceFill(['username' => 'accommodationManager', 'fullname' => 'Demo Owner',
-            'email' => 'accommodation@example.test', 'password' => Hash::make('password123'),
+            'email' => 'accommodation@example.test', 'password' => self::passwordHash(),
             'active' => 1, 'email_verified_at' => now()])->save();
         $owner->roles()->attach($role);
         $plan = new Plan();

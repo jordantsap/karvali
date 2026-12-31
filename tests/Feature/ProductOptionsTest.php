@@ -54,7 +54,7 @@ class ProductOptionsTest extends TestCase
     private function makeUser(string $username, string $role, bool $membership): User
     {
         $u = User::create(['fullname' => $username, 'username' => $username,
-            'email' => $username . '@example.test', 'password' => Hash::make('password123')]);
+            'email' => $username . '@example.test', 'password' => self::passwordHash()]);
         $u->forceFill(['email_verified_at' => now()])->save();
         $u->assignRole($role);
         if ($membership) {

@@ -6,6 +6,7 @@ use App\Mail\OrderReceived;
 use App\Models\Order;
 use App\Models\OrderProduct;
 use App\Models\OrderProductOption;
+use App\Models\Company;
 use App\Models\Product;
 use App\Services\ProductOptions;
 use App\Services\ShopTotals;
@@ -66,6 +67,7 @@ class CheckoutController extends Controller
                 if (!$product) {
                     throw ValidationException::withMessages(['cart' => __('front.product_unavailable')]);
                 }
+                if (!empty($product->sold_out)) { throw ValidationException::withMessages(['cart' => __('front.product_sold_out', ['title' => $product->title])]); }
                 if ((int) $product->stock < (int) $groupItems->sum('qty')) {
                     throw ValidationException::withMessages(['cart' => __('front.not_enough_stock', ['title' => $product->title])]);
                 }
@@ -91,6 +93,9 @@ class CheckoutController extends Controller
             // δείχνει η σελίδα checkout (ShopTotals) — καμία απόκλιση.
             $calc = ShopTotals::calculate($lines, $data['delivery_method'], $data['payment_method']);
             foreach ($calc['groups'] as $companyId => $groupTotals) {
+                $company = $companyId ? Company::find($companyId) : null;
+                if ($company && isset($company->orders_open) && !$company->orders_open) { throw ValidationException::withMessages(['cart' => __('front.company_closed')]); }
+                if ($company && (float)($company->minimum_order ?? 0) > 0 && (float)$groupTotals['subtotal'] < (float)$company->minimum_order) { throw ValidationException::withMessages(['cart' => __('front.minimum_order', ['amount' => number_format((float)$company->minimum_order,2)])]); }
                 $group = collect($lines)->filter(fn ($l) => ($l['product']->company_id ?? 0) == $companyId);
                 $subtotal = $groupTotals['subtotal'];
                 $vat = $groupTotals['vat'];

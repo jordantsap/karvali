@@ -76,7 +76,7 @@ class RegisterController extends Controller
 //        $memberships = Membership::get();
         $plans = Plan::forFront()->get();
 
-        session(['membership_title'=>$membership_title]); return view('admin.register', compact('roles','plans', 'membership_title'));
+        session(['membership_title'=>$membership_title]); return view('auth.admin.register', compact('roles','plans', 'membership_title'));
     }
 
 

@@ -65,7 +65,8 @@
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi"
-        ]
+        ],
+        "test": "php -d memory_limit=512M vendor/bin/phpunit --no-coverage"
     },
     "extra": {
         "laravel": {

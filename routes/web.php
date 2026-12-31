@@ -12,17 +12,24 @@ Route::get('lang/{language}', ['as' => 'lang.switch', 'uses' => 'LanguageControl
 Route::get('search', 'SearchController@getresults')->name('searchresults');
 
 Route::middleware(['guest'])->group(function() {
+    // Όλοι οι ρόλοι, και Customer: ένα σκέτο /login. Μετά: Customer frontend, άλλοι backend.
+    // Εγγραφή επαγγελματία σκέτο /register.
+    Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
+    Route::post('login', 'Auth\LoginController@login')->name('login.post');
+    Route::get('register/{membership_title?}', [App\Http\Controllers\Auth\RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('register', 'Auth\RegisterController@register')->name('register.post');
 
-    Route::get('customer/register', [App\Http\Controllers\Client\AuthRequestController::class, 'create'])
-        ->name('register.customer');
+    // Παλιό customer/login -> σκέτο /login για όλους.
+    Route::redirect('customer/login', 'login');
+    Route::post('customer/login', 'Auth\LoginController@login')->name('postuserlogin');
+    // Εγγραφή Customer ξεχωριστά.
+    Route::get('customer/register', [App\Http\Controllers\Client\AuthRequestController::class, 'create'])->name('customer.register');
+    Route::post('customer/register', [AuthRequestController::class,'store'])->name('postregister.customer');
 
-    Route::post('customer/register', [AuthRequestController::class,'store'])
-        ->name('postregister.customer');
-
-    Route::get('customer/login', [App\Http\Controllers\Client\LoginController::class,'showLoginForm'])
-        ->name('userlogin');
-
-    Route::post('customer/login', 'Client\LoginController@login')->name('postuserlogin');
+    // Παλιά admin URL -> σκέτα.
+    Route::redirect('admin/login', 'login');
+    Route::redirect('admin/register', 'register');
+    Route::redirect('admin/register/{membership_title}', 'register/{membership_title}');
 
     //Password reset routes
     Route::get('reset', 'Auth\ForgotPasswordController@showLinkRequestForm')
@@ -32,19 +39,25 @@ Route::middleware(['guest'])->group(function() {
     Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')
         ->name('guest.password.reset');
     Route::post('password/reset', 'Auth\ResetPasswordController@reset')->name('password.update');
+    Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
+    Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email');
+    Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
 });
 //VERIFY ROUTES
 // Route::get('email/verify', 'Auth\VerificationController@show')->name('verification.notice');
 // Route::get('email/verify/{id}', 'Auth\VerificationController@verify')->name('verification.verify');
 
-Route::get('register/{membership_title?}', [App\Http\Controllers\Auth\RegisterController::class, 'showRegistrationForm'])->name('register.member');
+// ΜΗΝ ξαναδηλώσεις GET register/{membership_title?}: ίδιο method+URI σβήνει το name('register').
 
-Auth::routes(['verify' => true]);
+// Email verification + password confirm (πρώην Auth::routes, χωρίς /login,/register).
+Route::get('email/verify', 'Auth\VerificationController@show')->name('verification.notice')->middleware('auth');
+Route::get('email/verify/{id}/{hash}', 'Auth\VerificationController@verify')->name('verification.verify')->middleware(['auth','signed','throttle:6,1']);
+Route::post('email/resend', 'Auth\VerificationController@resend')->name('verification.resend')->middleware(['auth','throttle:6,1']);
+Route::get('password/confirm', 'Auth\ConfirmPasswordController@showConfirmForm')->name('password.confirm')->middleware('auth');
+Route::post('password/confirm', 'Auth\ConfirmPasswordController@confirm')->middleware('auth');
 
 Route::post('logout', 'Auth\LoginController@logout')->name('logout');
 
-// EMAIL RESEND ROUTES
-Route::get('email/resend', 'Auth\VerificationController@resend')->name('verification.resend');
 
 Route::post('subscribers', 'Client\SubscriberController@store')->name('subscribers.store')->middleware('throttle:5,1');
 // Διαγραφή newsletter μόνο με signed σύνδεσμο (από email/admin).
@@ -83,6 +96,7 @@ Route::as('front.')->group(function () {
     Route::post('/rooms/{room}/book', [BookingController::class, 'store'])->name('bookings.store')->middleware('throttle:5,1');
     Route::get('/rooms/{room}/quote', [BookingController::class, 'quote'])->name('bookings.quote');
     Route::get('/rooms/{room}/blocked-dates', [BookingController::class, 'blockedDates'])->name('bookings.blocked-dates');
+    Route::get('my-account', [\App\Http\Controllers\Client\AccountController::class, 'index'])->middleware('auth')->name('my-account');
     Route::get('my-bookings', [BookingController::class, 'myBookings'])->middleware('auth')->name('my-bookings');
     Route::post('my-bookings/{booking}/cancel', [BookingController::class, 'cancelMine'])->middleware('auth')->name('my-bookings.cancel');
     Route::get('my-orders', [\App\Http\Controllers\Client\OrderController::class, 'myOrders'])->middleware('auth')->name('my-orders');

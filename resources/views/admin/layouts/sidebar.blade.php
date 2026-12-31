@@ -105,6 +105,9 @@
             <i class="fas fa-shopping-cart"></i> <span>{{ __('front.my_orders') }}</span></a></li>
         @endhasrole
 
+        @hasrole('Company/Products Owner')
+          <li><a href="{{ route('owner.pro-orders.index') }}"><i class="fas fa-bell"></i> <span>{{ __('panel.pro_orders') }}</span></a></li>
+        @endhasrole
         @hasanyrole('Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner')
           <li><a href="{{ route('admin.my-membership') }}"><i class="fas fa-id-card"></i> <span>{{ __('panel.my_membership') }}</span></a></li>
         @endhasanyrole

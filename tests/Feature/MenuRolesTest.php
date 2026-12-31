@@ -65,7 +65,7 @@ class MenuRolesTest extends TestCase
             'fullname' => $username,
             'username' => $username,
             'email' => $username . '@example.test',
-            'password' => Hash::make('password123'),
+            'password' => self::passwordHash(),
         ]);
         $user->forceFill(['email_verified_at' => now(), 'active' => 1])->save();
         $user->assignRole($role);
@@ -181,7 +181,8 @@ class MenuRolesTest extends TestCase
             'Admin' => $admin,
             'Company/Products Owner' => [
                 '/owner/companies' => 'panel.companies', '/owner/products' => 'front.products',
-                '/owner/orders' => 'front.my_orders', '/owner/attributes' => 'panel.attributes', '/manage/my-membership' => 'panel.my_membership',
+                '/owner/orders' => 'front.my_orders', '/owner/pro-orders' => 'panel.pro_orders',
+                '/owner/attributes' => 'panel.attributes', '/manage/my-membership' => 'panel.my_membership',
             ],
             'Accommodation/Rooms Owner' => [
                 '/owner/accommodations' => 'panel.accommodations', '/owner/rooms' => 'panel.rooms',
@@ -232,6 +233,20 @@ class MenuRolesTest extends TestCase
 
                 $this->assertStringNotContainsString('panel.', $html, "$role $page raw panel key");
                 $this->assertStringNotContainsString('front.', $html, "$role $page raw front key");
+
+                // Ο αριθμός στο κουτί συνδρομής εξηγείται: «30 ημέρες
+                // μένουν» / «30 days left» (makeUser: λήξη σε 30 ημέρες).
+                // Αριθμός + κατηγορία μαζί στο h3 (και 0), κατηγορία όχι ξανά από κάτω σε <p>.
+                foreach ($expected[$role] as $path => $labelKey) {
+                    if ($labelKey === 'panel.my_membership') continue;
+                    $this->assertMatchesRegularExpression('/<h3[^>]*>\d+ '.preg_quote(__($labelKey), '/').'<\/h3>/', $html, "$role box count+label $labelKey");
+                    $this->assertStringNotContainsString('<p>'.__($labelKey).'</p>', $html, "$role box label repeated $labelKey");
+                }
+                if (in_array($role, ['Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner'], true)) {
+                    $this->assertStringContainsString('<h3 style="font-size:30px">'.__('panel.membership_days_left', ['days' => 30]).'</h3>', $html, "$role membership days big");
+                    $this->assertSame('30 ημέρες μένουν', __('panel.membership_days_left', ['days' => 30], 'el'));
+                    $this->assertSame('30 days left', __('panel.membership_days_left', ['days' => 30], 'en'));
+                }
             }
         }
     }

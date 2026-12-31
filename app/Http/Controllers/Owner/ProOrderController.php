@@ -1,0 +1,34 @@
+<?php
+namespace App\Http\Controllers\Owner;
+use App\Http\Controllers\Controller;
+use App\Mail\OrderStatusChanged;
+use App\Models\{Company,Order,Product};
+use App\Services\SafeMailer;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+class ProOrderController extends Controller {
+ private function companies(){return Company::where('user_id',auth()->id())->with('products')->get();}
+ private function own(Order $o){$this->authorizeOwnership($o->company?->user_id);}
+ public function index(){ $companies=$this->companies(); $orders=$this->ordersQuery()->latest()->limit(50)->get(); return view('owner.pro-orders.index',compact('companies','orders')); }
+ private function ordersQuery(){return Order::with('company','lines')->whereHas('company',fn($q)=>$q->where('user_id',auth()->id()));}
+ public function poll(Request $r){ $after=(int)$r->query('after',0); $orders=$this->ordersQuery()->where('id','>',$after)->where('status','Pending')->latest()->get();
+  return response()->json(['pending'=>$this->ordersQuery()->where('status','Pending')->count(),'new'=>$orders->map(fn($o)=>['id'=>$o->id,'total'=>(string)$o->billing_total,'name'=>$o->billing_name])->values()]); }
+ public function accept(Request $r,Order $order){ $this->own($order); $d=$r->validate(['prep_minutes'=>'required|integer|min:1|max:480']);
+  if(!$order->applyStatus('Confirmed')) return back()->withErrors(['status'=>__('panel.cannot_change_order_status')]);
+  $order->forceFill(['prep_minutes'=>$d['prep_minutes'],'accepted_at'=>now(),'estimated_ready_at'=>now()->addMinutes($d['prep_minutes'])])->save(); $this->mail($order);
+  return back()->with('success',__('panel.order_accepted')); }
+ public function status(Request $r,Order $order){ $this->own($order); $d=$r->validate(['status'=>'required|in:Rejected,Shipped,ReadyForPickup,Completed,Cancelled']);
+  if(!$order->applyStatus($d['status'])) return back()->withErrors(['status'=>__('panel.cannot_change_order_status')]); $this->mail($order); return back()->with('success',__('panel.order').' #'.$order->id.': '.$d['status']); }
+ private function mail(Order $o){ if($o->billing_email) SafeMailer::queue(new OrderStatusChanged($o,$o->billing_email),['order_id'=>$o->id]); }
+ public function print(Order $order){ $this->own($order); $order->load('company','lines'); return view('owner.pro-orders.print',compact('order')); }
+ public function settings(Request $r,Company $company){ $this->authorizeOwnership($company->user_id);
+  $d=$r->validate(['orders_open'=>'nullable|boolean','minimum_order'=>'required|numeric|min:0|max:10000','delivery_minutes'=>'required|integer|min:1|max:1440']);
+  $company->forceFill(['orders_open'=>$r->boolean('orders_open'),'minimum_order'=>$d['minimum_order'],'delivery_minutes'=>$d['delivery_minutes']])->save();
+  return back()->with('success',__('panel.settings_saved')); }
+ public function soldOut(Product $product){ $this->authorizeOwnership($product->company?->user_id); $product->forceFill(['sold_out'=>!$product->sold_out])->save(); return back()->with('success',__('panel.settings_saved')); }
+ public function report(Request $r): StreamedResponse { $q=$this->ordersQuery();
+  if($r->filled('from'))$q->whereDate('created_at','>=',$r->query('from')); if($r->filled('to'))$q->whereDate('created_at','<=',$r->query('to'));
+  $orders=$q->latest()->get();
+  return response()->streamDownload(function()use($orders){$h=fopen('php://output','w');fputcsv($h,['id','date','company','customer','phone','status','delivery','subtotal','vat','shipping','total','payment','prep_minutes']);
+   foreach($orders as $o)fputcsv($h,[$o->id,$o->created_at,$o->company?->title,$o->billing_name,$o->billing_phone,$o->status,$o->delivery_method,$o->billing_subtotal,$o->billing_tax,$o->shipping_cost,$o->billing_total,$o->payment_method,$o->prep_minutes]);fclose($h);},'orders-report.csv',['Content-Type'=>'text/csv']); }
+}

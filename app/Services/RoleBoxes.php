@@ -35,8 +35,15 @@ class RoleBoxes
     public static function forUser(User $user): array
     {
         $boxes = [];
-        $add = function (string $labelKey, int $count, string $route) use (&$boxes) {
-            $boxes[] = ['label' => __($labelKey), 'count' => $count, 'url' => route($route)];
+        $add = function (string $labelKey, int $count, string $route, ?string $countLabelKey = null) use (&$boxes) {
+            $boxes[] = [
+                'label' => __($labelKey),
+                'count' => $count,
+                // Επεξήγηση αριθμού όταν δεν είναι πλήθος εγγραφών
+                // (π.χ. συνδρομή: «30 ημέρες μένουν» / «30 days left»).
+                'count_label' => $countLabelKey ? __($countLabelKey, ['days' => $count]) : null,
+                'url' => route($route),
+            ];
         };
 
         if ($user->hasRole('Super-Admin')) {
@@ -71,12 +78,13 @@ class RoleBoxes
         if ($user->hasAnyRole(['Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner'])) {
             $membership = $user->memberships()->latest('end_date')->first();
             $days = $membership ? max(0, now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($membership->end_date)->startOfDay(), false)) : 0;
-            $add('panel.my_membership', (int) $days, 'admin.my-membership');
+            $add('panel.my_membership', (int) $days, 'admin.my-membership', 'panel.membership_days_left');
         }
         if ($user->hasRole('Company/Products Owner')) {
             $add('panel.companies', $user->companies()->count(), 'owner.companies.index');
             $add('front.products', $user->products()->count(), 'owner.products.index');
             $add('front.my_orders', Order::whereHas('company', fn ($q) => $q->where('user_id', $user->id))->count(), 'owner.orders.index');
+            $add('panel.pro_orders', Order::where('status', 'Pending')->whereHas('company', fn ($q) => $q->where('user_id', $user->id))->count(), 'owner.pro-orders.index');
             $add('panel.attributes', Attribute::count(), 'owner.attributes.index');
         }
         if ($user->hasRole('Accommodation/Rooms Owner')) {

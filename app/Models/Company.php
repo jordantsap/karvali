@@ -44,7 +44,7 @@ class Company extends Model implements TranslatableContract
     'facebook',
     'twitter',
     'active',
-    'creditcard',
+    'creditcard','orders_open','minimum_order','delivery_minutes',
     // 'description',
   ];
 
@@ -107,7 +107,7 @@ class Company extends Model implements TranslatableContract
 
     protected $casts = [
         'days' => 'array',
-        'schedule' => 'array',
+        'schedule' => 'array','orders_open'=>'boolean','minimum_order'=>'decimal:2',
     ];
 
 

@@ -1,5 +1,5 @@
-@extends('layouts.user')
-@section('title', __('panel.user_login'))
+@extends('layouts.main')
+@section('title', __('front.login'))
 @section('meta_description', __('meta.loginpagedescription'))
 @section('meta_keywords', 'login, sign in')
 @section('content')
@@ -7,10 +7,10 @@
     <div class="row">
         <div class="col-md-8 col-md-offset-2">
             <div class="panel panel-default">
-                <div class="panel-heading">{{ __('form.loginheader') }}</div>
+                <div class="panel-heading">{{ __('front.login') }}</div>
 
                 <div class="panel-body">
-                    <form class="form-horizontal" method="POST" action="{{ route('postuserlogin') }}">
+                    <form class="form-horizontal" method="POST" action="{{ route('login.post') }}">
                         {{ csrf_field() }}
 
                         <div class="form-group{{ $errors->has('email') ? ' has-error' : '' }}">
@@ -60,15 +60,14 @@
                                 <a id="btn" class="btn btn-default" href="{{ route('password.request') }}">
                                     {{ __('form.passwordrequest') }}?
                                 </a>
-                                {{-- <div class="row col-xs-12">
-                                  <br>
-                                  Not register yet?
-                                  <a id="btn" class="btn btn-default" href="{{ route('register') }}">{{ __('form.register') }}</a>
-                                </div> --}}
+                                <div class="row col-xs-12" style="margin-top:10px">
+                                  <a id="btn" class="btn btn-default" href="{{ route('customer.register') }}">{{ __('front.customer_register') }}</a>
+                                  <a id="btn" class="btn btn-default" href="{{ route('register') }}">{{ __('front.admin_register') }}</a>
+                                </div>
                             </div>
                         </div>
                     </form>
-                    @include('partials.social-buttons')
+                    @include('partials.social-buttons', ['socialCustomerNote' => true])
                     {{-- <div class="row">
                       <h1 class="page-header text-center">{{ __('form.sociallogin') }}</h1>
                       <div class="col-xs-3">

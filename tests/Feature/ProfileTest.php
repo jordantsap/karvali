@@ -12,7 +12,7 @@ class ProfileTest extends TestCase {
     protected function setUp(): void { parent::setUp(); $this->withoutMiddleware(\App\Http\Middleware\Language::class);
         foreach (['Super-Admin','Admin','Company/Products Owner','Accommodation/Rooms Owner','Venue/Events Owner','Group/Events Owner','Blogger','Customer'] as $r) Role::create(['name'=>$r]);
         app(PermissionRegistrar::class)->forgetCachedPermissions(); }
-    private function user($name='alice',$role='Customer'){ $u=User::create(['fullname'=>$name,'username'=>$name,'email'=>$name.'@example.test','password'=>Hash::make('password123')]);
+    private function user($name='alice',$role='Customer'){ $u=User::create(['fullname'=>$name,'username'=>$name,'email'=>$name.'@example.test','password'=>self::passwordHash()]);
         $u->forceFill(['email_verified_at'=>now(),'active'=>1])->save(); $u->assignRole($role); return $u; }
     public function test_guest_cannot_open_profile(){ $this->get('/manage/profile')->assertRedirect(); }
     public function test_user_edits_own_profile_and_avatar(){

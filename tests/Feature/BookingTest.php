@@ -21,7 +21,7 @@ class BookingTest extends TestCase {
         $this->room->forceFill(['accommodation_id' => $acc->id, 'room_type_id' => $roomType->id, 'price' => 50, 'active' => 1, 'capacity' => 4])->save();
     }
     private function makeOwner(string $name): User {
-        $u = User::create(['fullname' => $name, 'username' => $name, 'email' => $name.'@example.test', 'password' => Hash::make('password123')]);
+        $u = User::create(['fullname' => $name, 'username' => $name, 'email' => $name.'@example.test', 'password' => self::passwordHash()]);
         $u->forceFill(['email_verified_at' => now()])->save();
         $u->assignRole('Accommodation/Rooms Owner');
         Membership::create(['user_id' => $u->id, 'plan_id' => Plan::first()->id, 'start_date' => now(), 'end_date' => now()->addDays(30), 'status' => 'active']);

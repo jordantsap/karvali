@@ -23,7 +23,7 @@
           </ul>
         </div>
         <div class="col-footer text-center">
-          <a href="{{ route('register.member', ['membership_title' => $plan->slugEn()]) }}" title="{{ __('packages.register_user') }}" class="btn btn-block btn-lg btn-primary">{{ __('packages.register') }}</a>
+          <a href="{{ route('register', ['membership_title' => $plan->slugEn()]) }}" title="{{ __('packages.register_user') }}" class="btn btn-block btn-lg btn-primary">{{ __('packages.register') }}</a>
           <a href="{{ route('packages.page') }}#plan-{{ $plan->id }}" class="btn btn-info" title="{{ __('packages.more_info') }}"><i class="fas fa-info"></i> {{ __('packages.more_info') }}</a>
         </div>
       </div>

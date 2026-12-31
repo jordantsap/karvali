@@ -25,7 +25,7 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
-                return redirect()->route('admin.dashboard');
+                return \App\Services\HomeRedirect::redirect(Auth::guard($guard)->user());
             }
         }
 

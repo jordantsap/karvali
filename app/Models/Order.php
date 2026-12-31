@@ -11,7 +11,7 @@ class Order extends Model
   protected $table = 'orders';
 
     protected $fillable = [
-        'customer_id', 'user_id', 'company_id', 'status', 'payment_method', 'payment_status', 'amount_paid', 'deposit_amount', 'delivery_method', 'shipping_cost', 'billing_email', 'billing_name', 'billing_address', 'billing_city', 'billing_province', 'billing_postalcode', 'billing_phone', 'billing_subtotal', 'billing_tax', 'billing_total', 'billing_other_info', 'comment',
+        'customer_id', 'user_id', 'company_id', 'status', 'payment_method', 'payment_status', 'amount_paid', 'deposit_amount', 'delivery_method', 'shipping_cost', 'billing_email', 'billing_name', 'billing_address', 'billing_city', 'billing_province', 'billing_postalcode', 'billing_phone', 'billing_subtotal', 'billing_tax', 'billing_total', 'billing_other_info', 'comment','prep_minutes','accepted_at','estimated_ready_at',
     ];
 
     public function customer(): BelongsTo
@@ -43,7 +43,7 @@ class Order extends Model
 
     protected $casts = [
         'billing_subtotal' => 'decimal:2', 'billing_total' => 'decimal:2',
-        'shipping_cost' => 'decimal:2', 'amount_paid' => 'decimal:2', 'deposit_amount' => 'decimal:2',
+        'shipping_cost' => 'decimal:2', 'amount_paid' => 'decimal:2', 'deposit_amount' => 'decimal:2','accepted_at'=>'datetime','estimated_ready_at'=>'datetime',
     ];
 
     // Φίλτρα λίστας: status, from, to (ημερομηνία παραγγελίας), search (αγοραστής).

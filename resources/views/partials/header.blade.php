@@ -94,7 +94,7 @@
                         <li class="dropdown">
                             @guest()
                                 
-                                <a href="{{url('manage')}}">
+                                <a href="{{ auth()->user() && \App\Services\HomeRedirect::isCustomerOnly(auth()->user()) ? route('front.my-account') : route('admin.dashboard') }}">
 
                                     <span class="glyphicon glyphicon-user" style="font-size:19px;"
                                           aria-hidden="true"></span>
@@ -104,7 +104,7 @@
                                 
                             @endguest
                             @auth ('web')
-                                <a href="{{url('manage')}}">
+                                <a href="{{ auth()->user() && \App\Services\HomeRedirect::isCustomerOnly(auth()->user()) ? route('front.my-account') : route('admin.dashboard') }}">
 
                                     <span class="glyphicon glyphicon-user" style="font-size:19px;"
                                           aria-hidden="true"></span>
@@ -117,16 +117,16 @@
                                 
                                 @guest('web')
                                     <li>
-                                        <a href="{{ route('userlogin') }}">{{ __('header.login') }}</a>
+                                        <a href="{{ route('login') }}">{{ __('header.login') }}</a>
                                     </li>
                                     <li role="separator" class="divider"></li>
                                     <li>
-                                        <a href="{{ route('register.customer') }}">{{ __('header.register') }}</a>
+                                        <a href="{{ route('customer.register') }}">{{ __('header.register') }}</a>
                                     </li>
                                 @endguest
                                 @auth('web')
                                     <li>
-                                        <a href="{{ route('admin.dashboard') }}">{{ __('header.account') }}</a>
+                                        <a href="{{ \App\Services\HomeRedirect::isCustomerOnly(auth()->user()) ? route('front.my-account') : route('admin.dashboard') }}">{{ __('header.account') }}</a>
                                     </li>
                                     <li role="separator" class="divider"></li>
                                     <li>

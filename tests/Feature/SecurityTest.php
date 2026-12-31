@@ -55,7 +55,7 @@ class SecurityTest extends TestCase
             'fullname' => $username,
             'username' => $username,
             'email' => $username . '@example.test',
-            'password' => Hash::make('password123'),
+            'password' => self::passwordHash(),
         ]);
         $user->forceFill(['email_verified_at' => now()])->save();
         $user->assignRole($role);

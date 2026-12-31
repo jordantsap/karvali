@@ -23,6 +23,8 @@ class LoginController extends Controller
 
     use AuthenticatesUsers;
 
+    public function showLoginForm() { return view('auth.login'); }
+
     /**
      * Where to redirect users after login.
      *
@@ -53,7 +55,7 @@ class LoginController extends Controller
             $request->session()->regenerateToken();
             return redirect()->route('login')->withErrors(['social' => __('front.account_blocked')]);
         }
-        return redirect()->route('admin.dashboard');
+        return \App\Services\HomeRedirect::redirect($user);
     }
 
 }

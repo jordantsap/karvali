@@ -2,7 +2,7 @@
 use App\Models\{Membership,Payment,Plan,User}; use Illuminate\Foundation\Testing\RefreshDatabase; use Spatie\Permission\Models\Role; use Tests\TestCase;
 class MembershipPricingTest extends TestCase{use RefreshDatabase;
  protected function setUp():void{parent::setUp();$this->withoutMiddleware(\App\Http\Middleware\Language::class);foreach(['Super-Admin','Admin','Company/Products Owner','Accommodation/Rooms Owner','Venue/Events Owner','Group/Events Owner','Blogger','Customer'] as $r)Role::create(['name'=>$r]);}
- private function user($role){static $n=0;$n++;$u=User::create(['fullname'=>'User'.$n,'username'=>'user'.$n,'email'=>'user'.$n.'@example.test','password'=>\Illuminate\Support\Facades\Hash::make('password123')]);$u->forceFill(['email_verified_at'=>now(),'active'=>1])->save();$u->assignRole($role);return $u;}
+ private function user($role){static $n=0;$n++;$u=User::create(['fullname'=>'User'.$n,'username'=>'user'.$n,'email'=>'user'.$n.'@example.test','password'=>self::passwordHash()]);$u->forceFill(['email_verified_at'=>now(),'active'=>1])->save();$u->assignRole($role);return $u;}
  private function plan($slug='main',$price=10){$p=Plan::create(['price'=>$price,'yearly_price'=>$price*10,'duration'=>30,'commission_products'=>$slug==='free'?5:0,'commission_rooms'=>$slug==='free'?8:0,'grace_days'=>7,'is_active'=>true,'payment_methods'=>['cash']]);foreach(['en','el'] as $l){$t=$p->translateOrNew($l);$t->name=ucfirst($slug);$t->slug=$l==='en'?$slug:$slug.'-el';$t->status='Active';$t->description='x';}$p->save();return $p;}
  public function test_super_admin_pricing_only_and_update(){$p=$this->plan();$this->actingAs($this->user('Admin'))->get('/manage/plan-settings')->assertForbidden();$this->actingAs($this->user('Super-Admin'))->put('/manage/plan-settings',['plans'=>[$p->id=>['price'=>12,'yearly_price'=>120,'duration'=>30,'commission_products'=>0,'commission_rooms'=>0,'is_active'=>1,'payment_methods'=>['cash']]]])->assertRedirect();$this->assertEquals(12,$p->fresh()->price);}
  public function test_group_manager_menu_create_links(){$u=$this->user('Group/Events Owner');Membership::create(['user_id'=>$u->id,'plan_id'=>$this->plan()->id,'start_date'=>now(),'end_date'=>now()->addDays(30),'status'=>'active']);$this->actingAs($u)->get('/manage/dashboard')->assertOk()->assertSee('/owner/groups')->assertSee('/owner/groups/create')->assertSee('/owner/clubevents')->assertSee('/owner/clubevents/create');}
@@ -56,7 +56,7 @@ class MembershipPricingTest extends TestCase{use RefreshDatabase;
   $this->actingAs($super)->post('/manage/membership-users/'.$owner->id.'/block')->assertRedirect();
   $this->assertFalse((bool)$owner->fresh()->active); $this->assertNotNull($owner->fresh()->blocked_at);
   auth()->logout();
-  $this->post('/customer/login',['email'=>$owner->email,'password'=>'password123'])->assertSessionHasErrors();
+  $this->post('/login',['email'=>$owner->email,'password'=>'password123'])->assertSessionHasErrors();
   $this->assertGuest();
   $this->actingAs($super)->post('/manage/membership-users/'.$owner->id.'/unblock')->assertRedirect();
   $this->assertTrue((bool)$owner->fresh()->active);

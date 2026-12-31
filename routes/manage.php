@@ -62,6 +62,14 @@ Route::middleware(['auth', 'verified','checkPlanAndExpiration'])
         Route::post('orders/{order}/reject', [\App\Http\Controllers\Owner\OrderController::class, 'reject'])->name('orders.reject');
         Route::post('orders/{order}/cancel', [\App\Http\Controllers\Owner\OrderController::class, 'cancel'])->name('orders.cancel');
         Route::post('orders/{order}/mark-paid', [\App\Http\Controllers\Owner\OrderController::class, 'markPaid'])->name('orders.mark-paid');
+        Route::get('pro-orders', [\App\Http\Controllers\Owner\ProOrderController::class, 'index'])->name('pro-orders.index');
+        Route::get('pro-orders/poll', [\App\Http\Controllers\Owner\ProOrderController::class, 'poll'])->name('pro-orders.poll');
+        Route::get('pro-orders/report', [\App\Http\Controllers\Owner\ProOrderController::class, 'report'])->name('pro-orders.report');
+        Route::post('pro-orders/{order}/accept', [\App\Http\Controllers\Owner\ProOrderController::class, 'accept'])->name('pro-orders.accept');
+        Route::post('pro-orders/{order}/status', [\App\Http\Controllers\Owner\ProOrderController::class, 'status'])->name('pro-orders.status');
+        Route::get('pro-orders/{order}/print', [\App\Http\Controllers\Owner\ProOrderController::class, 'print'])->name('pro-orders.print');
+        Route::put('pro-orders/companies/{company}/settings', [\App\Http\Controllers\Owner\ProOrderController::class, 'settings'])->name('pro-orders.settings');
+        Route::post('pro-orders/products/{product}/sold-out', [\App\Http\Controllers\Owner\ProOrderController::class, 'soldOut'])->name('pro-orders.sold-out');
 
         Route::resource('room-types', RoomTypeController::class);
 

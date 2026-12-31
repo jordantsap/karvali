@@ -7,12 +7,13 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 class AutoTranslateTest extends TestCase {
     use RefreshDatabase;
+    protected function setUp(): void { parent::setUp(); config(['auto_translate.enabled' => true]); }
     public function test_venue_saved_in_greek_gets_english_translation() {
         Http::fake(['api.mymemory.translated.net/*' => Http::response([
             'responseData' => ['translatedText' => 'Translated text'],
         ])]);
         $venue = new Venue();
-        $user = User::create(['fullname' => 'v', 'username' => 'venueuser' . uniqid(), 'email' => uniqid() . '@example.test', 'password' => Hash::make('password123')]);
+        $user = User::create(['fullname' => 'v', 'username' => 'venueuser' . uniqid(), 'email' => uniqid() . '@example.test', 'password' => self::passwordHash()]);
         $venue->forceFill(['active' => 1, 'telephone' => '2510000000', 'user_id' => $user->id]);
         $venue->translateOrNew('el')->title = 'Ταβέρνα Καρβάλη';
         $venue->translateOrNew('el')->slug = 'taverna-karvali';
@@ -23,7 +24,7 @@ class AutoTranslateTest extends TestCase {
     public function test_existing_translation_is_not_overwritten() {
         Http::fake();
         $venue = new Venue();
-        $user = User::create(['fullname' => 'v', 'username' => 'venueuser' . uniqid(), 'email' => uniqid() . '@example.test', 'password' => Hash::make('password123')]);
+        $user = User::create(['fullname' => 'v', 'username' => 'venueuser' . uniqid(), 'email' => uniqid() . '@example.test', 'password' => self::passwordHash()]);
         $venue->forceFill(['active' => 1, 'telephone' => '2510000000', 'user_id' => $user->id]);
         $venue->translateOrNew('el')->title = 'Ταβέρνα';
         foreach (['meta_description','meta_keywords','description','manager'] as $a) { $venue->translateOrNew('el')->{$a} = 'x'; $venue->translateOrNew('en')->{$a} = 'x'; }

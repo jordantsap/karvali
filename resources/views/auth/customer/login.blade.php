@@ -1,4 +1,4 @@
-@extends('layouts.user')
+@extends('layouts.main')
 @section('title', __('panel.user_login'))
 @section('meta_description', __('meta.loginpagedescription'))
 @section('meta_keywords', 'login, sign in')
@@ -7,7 +7,7 @@
     <div class="row">
         <div class="col-md-8 col-md-offset-2">
             <div class="panel panel-default">
-                <div class="panel-heading">{{ __('form.loginheader') }}</div>
+                <div class="panel-heading">{{ __('front.customer_login') }}</div>
 
                 <div class="panel-body">
                     <form class="form-horizontal" method="POST" action="{{ route('postuserlogin') }}">
@@ -63,7 +63,7 @@
                                 {{-- <div class="row col-xs-12">
                                   <br>
                                   Not register yet?
-                                  <a id="btn" class="btn btn-default" href="{{ route('register.customer') }}">{{ __('form.register') }}</a>
+                                  <a id="btn" class="btn btn-default" href="{{ route('customer.register') }}">{{ __('form.register') }}</a>
                                 </div> --}}
                             </div>
                         </div>

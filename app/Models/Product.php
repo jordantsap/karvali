@@ -43,7 +43,7 @@ class Product extends Model implements TranslatableContract
         'sku',
         'price',
         'stock',
-        'active',
+        'active','sold_out',
     ];
 
     public function attributes()

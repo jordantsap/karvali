@@ -11,7 +11,7 @@
         <h1 class="text-center">{{__('register.maintitle')}}<br>
           <small class="text-center">{{__('register.subtitle')}}</small>
         </h1>
-        <form class="form-group" method="POST" action="{{ route('register') }}">
+        <form class="form-group" method="POST" action="{{ route('customer.register') }}">
         <div class="col-xs-10">
             {{ csrf_field() }}
 

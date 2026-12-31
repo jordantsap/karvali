@@ -9,7 +9,7 @@
      @include('partials.alerts')
     <div class="col-xs-12 col-sm-8 col-sm-offset-2">
       <div class="panel panel-default">
-        <div class="panel-heading">{{ __('form.registerheader') }}</div>
+        <div class="panel-heading">{{ __('front.customer_register') }}</div>
 
         <div class="panel-body">
           <form class="form-horizontal" method="POST" action="{{ route('postregister.customer') }}">

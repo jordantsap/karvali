@@ -34,7 +34,7 @@ class CommentRequest extends FormRequest
     public function messages()
     {
         return [
-            'email.unique' => 'You already have an account with this email address. Please <a href="customer/login">login</a> to continue.',
+            'email.unique' => 'You already have an account with this email address. Please <a href="login">login</a> to continue.',
         ];
     }
 }

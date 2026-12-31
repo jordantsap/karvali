@@ -9,6 +9,7 @@ use Tests\TestCase;
 class RealisticDemoSeederTest extends TestCase
 {
     use RefreshDatabase;
+    protected function setUp(): void { parent::setUp(); config(['auto_translate.enabled' => true]); }
 
     public function test_realistic_demo_seeder_is_idempotent_and_varied()
     {

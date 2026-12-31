@@ -25,7 +25,7 @@ class SocialLoginTest extends TestCase {
     }
     public function test_new_social_user_created_and_logged_in_as_customer() {
         $this->mockSocial('g-123', 'Maria Papadopoulou', 'maria@example.test');
-        $this->get('/auth/google/callback')->assertRedirect('/manage/dashboard');
+        $this->get('/auth/google/callback')->assertRedirect('/my-account');
         $user = User::where('email', 'maria@example.test')->first();
         $this->assertNotNull($user);
         $this->assertSame('google', $user->provider);
@@ -36,16 +36,17 @@ class SocialLoginTest extends TestCase {
     }
     public function test_existing_email_is_linked_and_logged_in() {
         $existing = User::create(['fullname' => 'Nikos', 'username' => 'nikos',
-            'email' => 'nikos@example.test', 'password' => Hash::make('password123')]);
+            'email' => 'nikos@example.test', 'password' => self::passwordHash()]);
+        $existing->assignRole('Customer');
         $this->mockSocial('g-999', 'Nikos', 'nikos@example.test');
-        $this->get('/auth/google/callback')->assertRedirect('/manage/dashboard');
+        $this->get('/auth/google/callback')->assertRedirect('/my-account');
         $this->assertSame(1, User::count());
         $this->assertSame('g-999', $existing->fresh()->provider_id);
         $this->assertAuthenticatedAs($existing);
     }
     public function test_unverified_or_unknown_email_is_not_linked() {
         $existing = User::create(['fullname' => 'Eleni', 'username' => 'eleni',
-            'email' => 'eleni@example.test', 'password' => Hash::make('password123')]);
+            'email' => 'eleni@example.test', 'password' => self::passwordHash()]);
         $this->mockSocial('g-111', 'Eleni', 'eleni@example.test', null);
         $this->get('/auth/google/callback')->assertRedirect('/login')->assertSessionHasErrors('social');
         $this->assertNull($existing->fresh()->provider_id);
@@ -54,7 +55,7 @@ class SocialLoginTest extends TestCase {
     public function test_privileged_account_is_never_linked_via_social() {
         Role::create(['name' => 'Admin']);
         $admin = User::create(['fullname' => 'Boss', 'username' => 'boss',
-            'email' => 'boss@example.test', 'password' => Hash::make('password123')]);
+            'email' => 'boss@example.test', 'password' => self::passwordHash()]);
         $admin->assignRole('Admin');
         $this->mockSocial('g-222', 'Boss', 'boss@example.test', true);
         $this->get('/auth/google/callback')->assertRedirect('/login')->assertSessionHasErrors('social');

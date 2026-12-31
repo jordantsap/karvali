@@ -17,8 +17,9 @@
           @foreach($counters ?? [] as $c)
           <div class="col-md-3">
             <div class="small-box bg-aqua">
-              <div class="inner"><h3>{{ $c['count'] }}</h3><p>{{ $c['label'] }}</p></div>
-              <a href="{{ $c['url'] }}" class="small-box-footer">{{ $c['label'] }} <i class="fa fa-arrow-circle-right"></i></a>
+              {{-- Αριθμός + κατηγορία μαζί πάνω (π.χ. «0 Δωμάτια»)· η κατηγορία δεν ξαναγράφεται από κάτω. --}}
+              <div class="inner"><h3 style="font-size:30px">{{ !empty($c['count_label']) ? $c['count_label'] : $c['count'].' '.$c['label'] }}</h3></div>
+              <a href="{{ $c['url'] }}" class="small-box-footer">{{ __('panel.more_info') }} <i class="fa fa-arrow-circle-right"></i></a>
             </div>
           </div>
           @endforeach

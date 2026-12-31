@@ -63,7 +63,7 @@ class SocialController extends Controller {
         }
         if (!empty($user->blocked_at)) { return redirect()->route('login')->withErrors(['social' => __('front.account_blocked')]); }
         Auth::login($user, true);
-        return redirect()->route('admin.dashboard');
+        return \App\Services\HomeRedirect::redirect($user);
     }
     private function uniqueUsername(string $name): string {
         $base = Str::slug($name) ?: 'user';

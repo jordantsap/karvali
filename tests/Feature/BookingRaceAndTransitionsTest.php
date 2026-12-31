@@ -26,7 +26,7 @@ class BookingRaceAndTransitionsTest extends TestCase {
     }
     private function makeUser(string $name, string $role, bool $membership = false): User {
         $u = User::create(['fullname' => $name, 'username' => $name, 'email' => $name.'@example.test',
-            'password' => Hash::make('password123')]);
+            'password' => self::passwordHash()]);
         $u->forceFill(['email_verified_at' => now()])->save();
         $u->assignRole($role);
         if ($membership) Membership::create(['user_id' => $u->id, 'plan_id' => Plan::first()->id,
