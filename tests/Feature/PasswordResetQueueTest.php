@@ -31,10 +31,11 @@ class PasswordResetQueueTest extends TestCase
     public function test_forgot_password_queues_notification_and_answers_immediately_el()
     {
         Notification::fake();
+        app()->setLocale('el');
 
-        $this->from('/el/password/reset')
-            ->post('/el/password/email', ['email' => 'reset@example.test'])
-            ->assertRedirect('/el/password/reset')
+        $this->from('/password/reset')
+            ->post('/password/email', ['email' => 'reset@example.test'])
+            ->assertRedirect('/password/reset')
             ->assertSessionHas('message', fn ($m) =>
                 str_contains($m, 'reset@example.test') && str_contains($m, 'ουρά αποστολής'))
             ->assertSessionHas('alert-type', 'info');
@@ -48,10 +49,11 @@ class PasswordResetQueueTest extends TestCase
     public function test_unknown_email_gets_same_generic_message_and_no_notification_en()
     {
         Notification::fake();
+        app()->setLocale('en');
 
-        $this->from('/en/password/reset')
-            ->post('/en/password/email', ['email' => 'missing@example.test'])
-            ->assertRedirect('/en/password/reset')
+        $this->from('/password/reset')
+            ->post('/password/email', ['email' => 'missing@example.test'])
+            ->assertRedirect('/password/reset')
             ->assertSessionHas('message', fn ($m) =>
                 str_contains($m, 'missing@example.test')
                 && str_contains($m, 'queued for sending'))
@@ -76,10 +78,11 @@ class PasswordResetQueueTest extends TestCase
 
     public function test_token_reset_changes_password_and_shows_exact_toast()
     {
+        app()->setLocale('el');
         $token = Password::broker()->createToken($this->user);
 
-        $this->from('/el/password/reset/' . $token)
-            ->post('/el/password/reset', [
+        $this->from('/password/reset/' . $token)
+            ->post('/password/reset', [
                 'token' => $token,
                 'email' => 'reset@example.test',
                 'password' => 'newpassword123',
@@ -97,14 +100,15 @@ class PasswordResetQueueTest extends TestCase
     public function test_forgot_password_post_is_throttled()
     {
         Notification::fake();
+        app()->setLocale('en');
 
         for ($i = 0; $i < 5; $i++) {
-            $this->from('/en/password/reset')
-                ->post('/en/password/email', ['email' => 'missing@example.test'])
-                ->assertRedirect('/en/password/reset');
+            $this->from('/password/reset')
+                ->post('/password/email', ['email' => 'missing@example.test'])
+                ->assertRedirect('/password/reset');
         }
 
-        $this->post('/en/password/email', ['email' => 'missing@example.test'])
+        $this->post('/password/email', ['email' => 'missing@example.test'])
             ->assertStatus(429);
     }
 }
