@@ -87,6 +87,11 @@ class Company extends Model implements TranslatableContract
 
 
 
+    public function adverts()
+    {
+        return $this->morphMany(\App\Models\unused\Advert::class, 'advertable');
+    }
+
     public function scopeActive($query)
     {
         return $query->where('active', 1);

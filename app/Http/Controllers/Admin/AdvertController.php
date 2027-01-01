@@ -114,7 +114,6 @@ class AdvertController extends Controller
      */
     public function update(Request $request, Advert $advert)
     {
-      $this->authorize('update_adverts', 'App\Advert');
       $this->validate($request, array(
         'active' => 'nullable',
         'link_title' => 'required|max:50',

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Accommodation;
+use App\Models\unused\Advert;
 use App\Models\AccommodationType;
 use App\Models\Amenity;
 use App\Models\Attribute;
@@ -57,6 +58,7 @@ class RoleBoxes
             $add('panel.all_orders', Order::count(), 'admin.orders.index');
             $add('panel.users', User::count(), 'admin.users.index');
             $add('panel.newsletters', Newsletter::count(), 'admin.newsletters.index');
+            $add('panel.adverts', Advert::count(), 'admin.adverts.index');
             $add('panel.accommodations', Accommodation::count(), 'admin.accommodations.index');
             $add('panel.accommodation_types', AccommodationType::count(), 'admin.accommodation-types.index');
             $add('panel.posts', Post::count(), 'admin.posts.index');

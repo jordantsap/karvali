@@ -15,6 +15,7 @@ return [
     'ad_banner' => 'Διαφημιστικό μπάνερ',
     'add_new' => 'Προσθήκη Νέου',
     'admin' => 'Διαχειριστής',
+    'adverts' => 'Διαφημίσεις',
     'advertisement_image' => 'Εικόνα Διαφήμισης',
     'advertisement_name' => 'Όνομα Διαφήμισης',
     'advertisement_type' => 'Τύπος Διαφήμισης',

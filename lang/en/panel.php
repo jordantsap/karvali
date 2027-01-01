@@ -15,6 +15,7 @@ return [
     'ad_banner' => 'Ad banner',
     'add_new' => 'Add New',
     'admin' => 'Admin',
+    'adverts' => 'Adverts',
     'advertisement_image' => 'Advertisement Image',
     'advertisement_name' => 'Advertisement Name',
     'advertisement_type' => 'Advertisement Type',

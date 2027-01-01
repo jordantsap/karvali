@@ -167,6 +167,7 @@ class MenuRolesTest extends TestCase
             '/manage/memberships' => 'panel.memberships',
             '/manage/bookings' => 'panel.all_bookings', '/manage/orders' => 'panel.all_orders',
             '/manage/users' => 'panel.users', '/manage/newsletters' => 'panel.newsletters',
+            '/manage/adverts' => 'panel.adverts',
             '/manage/accommodations' => 'panel.accommodations',
             '/manage/accommodation-types' => 'panel.accommodation_types',
             '/manage/posts' => 'panel.posts', '/manage/companies' => 'panel.companies',

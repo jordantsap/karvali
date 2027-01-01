@@ -51,12 +51,18 @@ class UnusedCleanupTest extends TestCase
         $this->post('/open-hours')->assertNotFound();
 
         $admin = $this->superAdmin();
-        foreach (['/manage/albums', '/manage/photos', '/manage/adverts'] as $url) {
+        foreach (['/manage/albums', '/manage/photos'] as $url) {
             $this->actingAs($admin)->get($url)->assertNotFound();
         }
-        foreach (['admin.albums.index', 'admin.photos.index', 'admin.adverts.index'] as $name) {
+        foreach (['admin.albums.index', 'admin.photos.index'] as $name) {
             $this->assertFalse(Route::has($name), $name);
         }
+        // Adverts + top partial restored by owner request: live for Super-Admin.
+        $this->assertTrue(Route::has('admin.adverts.index'));
+        $this->actingAs($admin)->get('/manage/adverts')->assertOk()->assertSee(__('panel.adverts'));
+        $this->assertTrue(view()->exists('partials.top'));
+        $this->assertTrue(view()->exists('home.advert'));
+        $this->assertTrue(class_exists('App\\Models\\unused\\Advert'));
     }
 
     public function test_dashboard_assets_kept_and_old_theme_assets_deleted()
@@ -137,7 +143,6 @@ class UnusedCleanupTest extends TestCase
     {
         foreach ([
             'App\\Models\\unused\\Album',
-            'App\\Models\\unused\\Advert',
             'App\\Models\\Category',
             'App\\Models\\Customer',
             'App\\Models\\Subscriber',

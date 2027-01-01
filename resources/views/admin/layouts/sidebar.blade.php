@@ -60,6 +60,8 @@
 
         <li><a href="{{ route('admin.newsletters.index') }}"><i class="fas fa-envelope"></i> <span>{{ __('panel.newsletters') }}</span></a></li>
 
+        <li><a href="{{ route('admin.adverts.index') }}"><i class="fas fa-bullhorn"></i> <span>{{ __('panel.adverts') }}</span></a></li>
+
         <li><a href="{{ route('admin.accommodations.index') }}"><i class="fas fa-bed"></i> <span>{{ __('panel.accommodations') }}</span></a></li>
 
         <li><a href="{{ route('admin.accommodation-types.index') }}"><i class="fas fa-list"></i> <span>{{ __('panel.accommodation_types') }}</span></a></li>
