@@ -6,6 +6,7 @@
       <div class="col-xs-12">
 
         <h1 class="text-center">{{__('cart.checkout')}}</h1>
+        @include('cart.partials.checkout-steps', ['activeStep' => 2])
         <div class="divider"></div>
         
       </div>
@@ -123,6 +124,7 @@
 
       <div class="col-xs-6">
         <h2>{{__('cart.costs')}}</h2>
+          @include('cart.partials.shop-groups')
           @include('cart.partials.totals')
           <div class="divider"></div><br>
 

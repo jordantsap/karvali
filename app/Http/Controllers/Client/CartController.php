@@ -29,11 +29,9 @@ class CartController extends Controller
 
       $items = Cart::instance('default')->content();
       if ($items->isEmpty()) {
-        $notification = array(
-          'message' => __('alerts.noproducts'),
-          'alert-type' => 'warning'
-        );
-          return redirect()->route('front.companies')->with($notification);;
+          return view('cart.cart', ['cartLines' => [], 'productsById' => collect(),
+              'subtotal' => 0, 'vat' => 0, 'total' => 0, 'shippingCost' => 0,
+              'groups' => [], 'vatPercent' => (float) config('shop.vat_percent')]);
       }
       // Τιμές/επιλογές ξαναδιαβάζονται από τη βάση (όχι από session),
       // με τον ίδιο υπολογισμό συνόλων που χρεώνει το checkout.

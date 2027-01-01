@@ -25,6 +25,9 @@
 
                 <div class="collapse navbar-collapse" id="app-navbar-collapse">
                     <ul class="nav navbar-nav navbar-right">
+                        <li>
+                            <a href="{{ route('front.companies') }}" id="buy-products-link"><strong>{{ __('front.buy_products') }}</strong></a>
+                        </li>
                         
                         <li>
                             <a href="{{ route('front.accommodations') }}">{{ __('header.accommodation') }}

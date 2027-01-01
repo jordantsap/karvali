@@ -11,6 +11,14 @@
       <div class="col-xs-12">
 
         <h1 class="text-center"><a class="btn btn-success" href="javascript:history.back()">{{__('cart.goback')}}</a> - {{__('cart.cart')}}</h1>
+        @include('cart.partials.checkout-steps', ['activeStep' => 1])
+        @if(Cart::count() == 0)
+          <div class="text-center" id="empty-cart">
+            <p>{{ __('front.empty_cart_buy') }}</p>
+            <a href="{{ route('front.companies') }}" class="btn btn-success btn-lg">{{ __('front.buy_products') }}</a>
+          </div>
+          @include('partials.buy-steps')
+        @endif
         <div class="divider"></div>
         
       </div>
@@ -86,6 +94,7 @@
       </div>
       @if(Cart::count() > 0)
       <div class="col-xs-12">
+        @include('cart.partials.shop-groups')
         <h1 class="text-center">{{__('cart.orderdetails')}}</h1>
         <div class="divider"></div>
         <br>
@@ -122,7 +131,7 @@
 
   </div>
 </div>
-@include('cart.checkout')
+@if(Cart::count() > 0) @include('cart.checkout') @endif
 @endsection
 @section('extra-js')
 

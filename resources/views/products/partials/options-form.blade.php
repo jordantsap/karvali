@@ -79,6 +79,11 @@
     </p>
 
     <button id="btn" type="submit" class="btn btn-primary btn-block">{{ __('single.addtocart') }}</button>
+    <div id="sticky-buy-bar" style="position:sticky;bottom:0;z-index:20;background:#fff;border-top:2px solid #337ab7;padding:10px;margin-top:10px">
+        <strong>{{ __('product_options.total') }}: <span data-option-total>{{ number_format($product->price, 2) }}</span> €</strong>
+        <small>({{ __('product_options.without_vat') }})</small>
+        <button type="submit" class="btn btn-success btn-block">{{ __('single.addtocart') }}</button>
+    </div>
 </form>
 <script>
 (function () {
@@ -87,7 +92,7 @@
     var base = parseFloat(form.getAttribute('data-base-price')) || 0;
     var quantity = form.querySelector('[name="quantity"]');
     var unitEl = form.querySelector('[data-option-unit-price]');
-    var totalEl = form.querySelector('[data-option-total]');
+    var totalEls = form.querySelectorAll('[data-option-total]');
     function update(changed) {
         // Checkbox ομάδες: μην αφήνεις περισσότερες από το max.
         if (changed && changed.type === 'checkbox' && changed.checked && changed.dataset.groupMax) {
@@ -101,7 +106,7 @@
         if (unit < 0) unit = 0;
         var qty = Math.max(1, parseInt(quantity.value, 10) || 1);
         unitEl.textContent = unit.toFixed(2);
-        totalEl.textContent = (unit * qty).toFixed(2);
+        totalEls.forEach(function (el) { el.textContent = (unit * qty).toFixed(2); });
     }
     form.querySelectorAll('.product-option').forEach(function (input) {
         input.addEventListener('change', function () { update(input); });
