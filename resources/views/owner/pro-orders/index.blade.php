@@ -1,31 +1,192 @@
-<!doctype html><html lang="{{ app()->getLocale() }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ __('panel.pro_orders') }}</title><style>body{font-family:Arial,sans-serif;background:#111;color:#fff;margin:0;padding:20px}h1{font-size:42px}.card{background:#222;border-radius:16px;padding:20px;margin:16px 0;font-size:22px}.pending{border:6px solid #f5c518}.flash{animation:f .6s infinite alternate}@keyframes f{from{background:#222}to{background:#7a5b00}}button,input,select{font-size:22px;padding:14px;border-radius:10px}button{background:#28a745;color:#fff;border:0}.reject{background:#dc3545}.grey{background:#555}a{color:#8ecbff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}</style></head>
-<body><h1>{{ __('panel.pro_orders') }} <span id="pending"></span></h1>
-<button onclick="enableSound()">{{ __('panel.enable_sound') }}</button>
-<a href="{{ route('owner.pro-orders.report') }}">{{ __('panel.csv_report') }}</a>
-@if(session('success'))<p>{{ session('success') }}</p>@endif @if($errors->any())<p>{{ $errors->first() }}</p>@endif
-@foreach($companies as $company)<div class="card"><h2>{{ $company->title }}</h2>
-<form method="post" action="{{ route('owner.pro-orders.settings',$company) }}">@csrf @method('PUT')
-<label><input type="checkbox" name="orders_open" value="1" @checked($company->orders_open)> {{ __('panel.orders_open') }}</label>
-<label>{{ __('panel.minimum_order') }} <input name="minimum_order" type="number" step="0.01" min="0" value="{{ $company->minimum_order }}"></label>
-<label>{{ __('panel.delivery_minutes') }} <input name="delivery_minutes" type="number" min="1" value="{{ $company->delivery_minutes }}"></label>
-<button>{{ __('panel.save') }}</button></form>
-@foreach($company->products as $product)<form method="post" action="{{ route('owner.pro-orders.sold-out',$product) }}" style="display:inline">@csrf
-<button class="{{ $product->sold_out?'reject':'grey' }}">{{ $product->title }}: {{ $product->sold_out?__('panel.sold_out'):__('panel.available') }}</button></form>@endforeach</div>@endforeach
-<div class="grid">@foreach($orders as $order)<div class="card {{ $order->status=='Pending'?'pending':'' }}" data-order="{{ $order->id }}">
-<h2>#{{ $order->id }} {{ $order->status }} — {{ number_format($order->billing_total,2) }}€</h2>
-<p>{{ $order->billing_name }} · {{ $order->billing_phone }} · {{ $order->delivery_method }} · {{ $order->created_at }}</p>
-@if($order->estimated_ready_at)<p>{{ __('panel.ready_at') }}: {{ $order->estimated_ready_at }}</p>@endif
-<ul>@foreach($order->lines as $line)<li>{{ $line->quantity }} × {{ $line->title }} @foreach($line->options as $op) [{{ app()->getLocale()=='el'?$op->group_title_el:$op->group_title_en }}: {{ app()->getLocale()=='el'?$op->option_title_el:$op->option_title_en }}] @endforeach @if($line->comment)({{ $line->comment }})@endif</li>@endforeach</ul>
-@if($order->comment)<p>{{ $order->comment }}</p>@endif
-<a target="_blank" href="{{ route('owner.pro-orders.print',$order) }}">{{ __('panel.print_80') }}</a>
-@if($order->status=='Pending')<form method="post" action="{{ route('owner.pro-orders.accept',$order) }}">@csrf
-<input name="prep_minutes" type="number" value="20" min="1" max="480"> {{ __('panel.minutes') }} <button>{{ __('panel.accept') }}</button></form>
-<form method="post" action="{{ route('owner.pro-orders.status',$order) }}">@csrf<input type="hidden" name="status" value="Rejected"><button class="reject">{{ __('panel.reject') }}</button></form>@endif
-@foreach(['Shipped','ReadyForPickup','Completed','Cancelled'] as $st)<form method="post" action="{{ route('owner.pro-orders.status',$order) }}" style="display:inline">@csrf<input type="hidden" name="status" value="{{ $st }}"><button class="grey">{{ $st }}</button></form>@endforeach
-</div>@endforeach</div>
-<script>let last={{ $orders->max('id') ?? 0 }},audio=null;function enableSound(){audio=new(window.AudioContext||window.webkitAudioContext)();beep();}
-function beep(){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;o.connect(g);g.connect(audio.destination);o.start();setTimeout(()=>o.stop(),700);}
-setInterval(async()=>{let r=await fetch("{{ route('owner.pro-orders.poll') }}?after="+last);let d=await r.json();document.getElementById('pending').textContent='('+d.pending+')';
-if(d.new.length){last=Math.max(...d.new.map(x=>x.id));beep();document.body.classList.add('flash');setTimeout(()=>location.reload(),1500);}},10000);</script>
-</body></html>
+@extends('admin.layouts.app')
+@section('content')
+<div class="content-wrapper">
+    <section class="content-header">
+        <h1>
+            {{ __('panel.pro_orders') }}
+            <small id="pending" data-label="{{ __('panel.pending_orders') }}"></small>
+        </h1>
+    </section>
+
+    <section class="content">
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="alert alert-danger">{{ $errors->first() }}</div>
+        @endif
+
+        <div class="box box-primary">
+            <div class="box-body">
+                <button type="button" class="btn btn-primary btn-lg" onclick="enableSound()">
+                    <i class="fas fa-volume-up"></i> {{ __('panel.enable_sound') }}
+                </button>
+                <a class="btn btn-default btn-lg" href="{{ route('owner.pro-orders.report') }}">
+                    <i class="fas fa-file-csv"></i> {{ __('panel.csv_report') }}
+                </a>
+            </div>
+        </div>
+
+        @foreach($companies as $company)
+            <div class="box box-primary">
+                <div class="box-header with-border">
+                    <h3 class="box-title">{{ $company->title }}</h3>
+                </div>
+                <div class="box-body">
+                    <form method="post" action="{{ route('owner.pro-orders.settings', $company) }}" class="row">
+                        @csrf
+                        @method('PUT')
+                        <div class="col-md-3">
+                            <div class="checkbox">
+                                <label>
+                                    <input type="checkbox" name="orders_open" value="1" @checked($company->orders_open)>
+                                    {{ __('panel.orders_open') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>{{ __('panel.minimum_order') }}</label>
+                                <input class="form-control" name="minimum_order" type="number" step="0.01" min="0" value="{{ $company->minimum_order }}">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>{{ __('panel.delivery_minutes') }}</label>
+                                <input class="form-control" name="delivery_minutes" type="number" min="1" value="{{ $company->delivery_minutes }}">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>&nbsp;</label><br>
+                                <button class="btn btn-primary">{{ __('panel.save') }}</button>
+                            </div>
+                        </div>
+                    </form>
+
+                    @foreach($company->products as $product)
+                        <form method="post" action="{{ route('owner.pro-orders.sold-out', $product) }}" style="display:inline-block;margin:0 6px 6px 0">
+                            @csrf
+                            <button class="btn btn-sm {{ $product->sold_out ? 'btn-danger' : 'btn-default' }}">
+                                {{ $product->title }}: {{ $product->sold_out ? __('panel.sold_out') : __('panel.available') }}
+                            </button>
+                        </form>
+                    @endforeach
+                </div>
+            </div>
+        @endforeach
+
+        <div class="row">
+            @forelse($orders as $order)
+                <div class="col-md-6 col-lg-4">
+                    <div class="box {{ $order->status == 'Pending' ? 'box-warning pro-order-pending' : 'box-primary' }}" data-order="{{ $order->id }}">
+                        <div class="box-header with-border">
+                            <h3 class="box-title">
+                                #{{ $order->id }}
+                                {{ __('panel.order_status_' . strtolower($order->status)) }}
+                                — {{ number_format($order->billing_total, 2) }}€
+                            </h3>
+                        </div>
+                        <div class="box-body" style="font-size:18px">
+                            <p>
+                                {{ $order->billing_name }} · {{ $order->billing_phone }} ·
+                                {{ __('front.' . ($order->delivery_method ?? 'pickup')) }} ·
+                                {{ $order->created_at }}
+                            </p>
+                            @if($order->estimated_ready_at)
+                                <p>{{ __('panel.ready_at') }}: {{ $order->estimated_ready_at }}</p>
+                            @endif
+                            <ul>
+                                @foreach($order->lines as $line)
+                                    <li>
+                                        {{ $line->quantity }} × {{ $line->title }}
+                                        @foreach($line->options as $op)
+                                            [{{ app()->getLocale() == 'el' ? $op->group_title_el : $op->group_title_en }}: {{ app()->getLocale() == 'el' ? $op->option_title_el : $op->option_title_en }}]
+                                        @endforeach
+                                        @if($line->comment)
+                                            ({{ $line->comment }})
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                            @if($order->comment)
+                                <p>{{ $order->comment }}</p>
+                            @endif
+
+                            <p>
+                                <a class="btn btn-default" target="_blank" href="{{ route('owner.pro-orders.print', $order) }}">
+                                    <i class="fas fa-print"></i> {{ __('panel.print_80') }}
+                                </a>
+                            </p>
+
+                            @if($order->status == 'Pending')
+                                <form method="post" action="{{ route('owner.pro-orders.accept', $order) }}" class="form-inline" style="margin-bottom:8px">
+                                    @csrf
+                                    <div class="form-group">
+                                        <input class="form-control input-lg" name="prep_minutes" type="number" value="20" min="1" max="480" style="width:110px">
+                                        {{ __('panel.minutes') }}
+                                    </div>
+                                    <button class="btn btn-success btn-lg">{{ __('panel.accept') }}</button>
+                                </form>
+                                <form method="post" action="{{ route('owner.pro-orders.status', $order) }}" style="display:inline-block;margin:0 6px 6px 0">
+                                    @csrf
+                                    <input type="hidden" name="status" value="Rejected">
+                                    <button class="btn btn-danger">{{ __('panel.reject') }}</button>
+                                </form>
+                            @endif
+
+                            @foreach(['Shipped' => 'panel.ship', 'ReadyForPickup' => 'panel.ready_for_pickup', 'Completed' => 'panel.complete', 'Cancelled' => 'panel.cancel'] as $st => $label)
+                                <form method="post" action="{{ route('owner.pro-orders.status', $order) }}" style="display:inline-block;margin:0 6px 6px 0">
+                                    @csrf
+                                    <input type="hidden" name="status" value="{{ $st }}">
+                                    <button class="btn btn-default">{{ __($label) }}</button>
+                                </form>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="col-xs-12">
+                    <div class="box box-primary">
+                        <div class="box-body">{{ __('front.no_orders') }}</div>
+                    </div>
+                </div>
+            @endforelse
+        </div>
+    </section>
+</div>
+
+<style>
+    .pro-order-pending { border-top: 6px solid #f39c12; }
+    .pro-orders-flash .content-wrapper { animation: proOrdersFlash .6s infinite alternate; }
+    @keyframes proOrdersFlash { from { background-color: #ecf0f5; } to { background-color: #fcf8e3; } }
+</style>
+<script>
+    let last = {{ $orders->max('id') ?? 0 }}, audio = null;
+    function enableSound() {
+        audio = new (window.AudioContext || window.webkitAudioContext)();
+        beep();
+    }
+    function beep() {
+        if (!audio) return;
+        let o = audio.createOscillator(), g = audio.createGain();
+        o.frequency.value = 880;
+        o.connect(g);
+        g.connect(audio.destination);
+        o.start();
+        setTimeout(() => o.stop(), 700);
+    }
+    setInterval(async () => {
+        let r = await fetch("{{ route('owner.pro-orders.poll') }}?after=" + last);
+        let d = await r.json();
+        let pending = document.getElementById('pending');
+        pending.textContent = '(' + d.pending + ' ' + pending.dataset.label + ')';
+        if (d.new.length) {
+            last = Math.max(...d.new.map(x => x.id));
+            beep();
+            document.body.classList.add('pro-orders-flash');
+            setTimeout(() => location.reload(), 1500);
+        }
+    }, 10000);
+</script>
+@endsection
