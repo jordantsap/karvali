@@ -4,7 +4,6 @@ use App\Services\ChangeNotification;
 use App\Http\Controllers\Controller;
 use App\Mail\OrderStatusChanged;
 use App\Models\{Company,Order,Product};
-use App\Services\ChangeNotification;
 use App\Services\SafeMailer;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
