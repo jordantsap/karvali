@@ -1,59 +1,43 @@
-@extends('layouts.user')
-
+@extends('layouts.main')
+@section('title', __('panel.reset_password'))
 @section('content')
 <div class="container">
-    <div class="row justify-content-center">
+    <div class="row">
         <div class="col-md-8 col-md-offset-2">
-            <div class="card">
-                <div class="card-header">{{ __('panel.reset_password') }}</div>
-
-                <div class="card-body">
-                    <form method="POST" action="{{ route('password.update') }}">
+            <div class="panel panel-default">
+                <div class="panel-heading">{{ __('panel.reset_password') }}</div>
+                <div class="panel-body">
+                    <form class="form-horizontal" method="POST" action="{{ route('password.update') }}">
                         @csrf
-
                         <input type="hidden" name="token" value="{{ $token }}">
-
-                        <div class="form-group row">
-                            <label for="email" class="col-md-4 col-form-label text-md-right">{{ __('panel.e_mail_address') }}</label>
-
+                        <div class="form-group{{ $errors->has('email') ? ' has-error' : '' }}">
+                            <label for="email" class="col-md-4 control-label">{{ __('panel.e_mail_address') }}</label>
                             <div class="col-md-6">
-                                <input id="email" type="email" class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}" name="email" value="{{ $email ?? old('email') }}" required autofocus>
-
+                                <input id="email" type="email" class="form-control" name="email" value="{{ $email ?? old('email') }}" required autofocus autocomplete="email">
                                 @if ($errors->has('email'))
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $errors->first('email') }}</strong>
-                                    </span>
+                                    <span class="help-block"><strong>{{ $errors->first('email') }}</strong></span>
                                 @endif
                             </div>
                         </div>
-
-                        <div class="form-group row">
-                            <label for="password" class="col-md-4 col-form-label text-md-right">{{ __('panel.password') }}</label>
-
+                        <div class="form-group{{ $errors->has('password') ? ' has-error' : '' }}">
+                            <label for="password" class="col-md-4 control-label">{{ __('panel.password') }}</label>
                             <div class="col-md-6">
-                                <input id="password" type="password" class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}" name="password" required>
-
+                                <input id="password" type="password" class="form-control" name="password" required autocomplete="new-password">
                                 @if ($errors->has('password'))
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $errors->first('password') }}</strong>
-                                    </span>
+                                    <span class="help-block"><strong>{{ $errors->first('password') }}</strong></span>
                                 @endif
                             </div>
                         </div>
-
-                        <div class="form-group row">
-                            <label for="password-confirm" class="col-md-4 col-form-label text-md-right">{{ __('panel.confirm_password') }}</label>
-
+                        <div class="form-group">
+                            <label for="password-confirm" class="col-md-4 control-label">{{ __('panel.confirm_password') }}</label>
                             <div class="col-md-6">
-                                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required>
+                                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required autocomplete="new-password">
                             </div>
                         </div>
-
-                        <div class="form-group row mb-0">
-                            <div class="col-md-6 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('panel.reset_password') }}
-                                </button>
+                        <div class="form-group">
+                            <div class="col-md-8 col-md-offset-4">
+                                <button type="submit" class="btn btn-primary">{{ __('panel.reset_password') }}</button>
+                                <a class="btn btn-default" href="{{ route('password.request') }}">{{ __('panel.send_password_reset_link') }}</a>
                             </div>
                         </div>
                     </form>

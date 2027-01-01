@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\QueuedResetPassword;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -44,6 +45,12 @@ class User extends Authenticatable // implements MustVerifyEmail
     protected $hidden = [
         'password', 'remember_token',
     ];
+
+    /** Queue the reset email; the web request must not wait for SMTP. */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new QueuedResetPassword($token, app()->getLocale()));
+    }
 
     /** Ρόλοι όπως φαίνονται στον χρήστη (Clubs αντί Group), χωρίς αλλαγή στη βάση. */
     public function displayRoleNames(): string
