@@ -20,6 +20,7 @@ class PasswordResetQueueTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutMiddleware(\App\Http\Middleware\Language::class);
         config(['auto_translate.enabled' => false]);
         $this->user = User::create([
             'fullname' => 'Reset User', 'username' => 'resetuser',
