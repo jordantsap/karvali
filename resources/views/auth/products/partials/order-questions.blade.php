@@ -1,5 +1,5 @@
 {{-- Ερωτήσεις παραγγελίας (E1b): πρότυπο κατηγορίας + custom ομάδες.
-     $categoryTemplates = [product_type_id => ομάδες] από
+     $categoryTemplates: product_type_id => ομάδες, από
      CategoryOptionTemplates::previewData(). Το πρότυπο αντιγράφεται
      στο προϊόν κατά τη δημιουργία, αν το checkbox είναι επιλεγμένο. --}}
 <div class="box" id="order-questions-box">
@@ -31,10 +31,9 @@
     </div>
 </div>
 
-<script>
-(function () {
-    var templates = @json($categoryTemplates ?? []);
-    var labels = @json([
+@php
+    $orderQuestionTemplates = $categoryTemplates ?? [];
+    $orderQuestionLabels = [
         'no_template' => __('product_options.no_category_template'),
         'required' => __('product_options.required'),
         'optional' => __('product_options.optional'),
@@ -52,7 +51,12 @@
         'is_default' => __('product_options.is_default'),
         'add_option' => __('product_options.add_custom_option'),
         'remove' => __('product_options.remove'),
-    ]);
+    ];
+@endphp
+<script>
+(function () {
+    var templates = @json($orderQuestionTemplates);
+    var labels = @json($orderQuestionLabels);
     var preview = document.getElementById('category-template-preview');
     var container = document.getElementById('custom-groups');
     if (!preview || !container) return;

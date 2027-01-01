@@ -142,6 +142,11 @@ class CategoryTemplateTest extends TestCase
     {
         $this->makeCategoryTemplate();
 
+        $this->actingAs($this->owner)->get('/owner/products/create')
+            ->assertOk()->assertSee('order-questions-box', false);
+        $this->actingAs($this->admin)->get('/manage/products/create')
+            ->assertOk()->assertSee('order-questions-box', false);
+
         $this->actingAs($this->owner)->post('/owner/products', $this->ownerProductPayload([
             'custom_groups' => [[
                 'title_el' => 'Ψήσιμο', 'title_en' => 'Baking',

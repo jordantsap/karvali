@@ -16,7 +16,7 @@ class ProOrderScreenTest extends TestCase {
  private function company($o,$slug){$c=new Company();$c->forceFill(['user_id'=>$o->id,'email'=>$slug.'@example.test','active'=>1,'delivery'=>'Yes']);foreach(['title','slug','meta_description','meta_keywords','manager','description'] as $f)$c->translateOrNew('el')->$f=$slug;$c->save();return $c;}
  private function product($c){$p=new Product();$p->forceFill(['company_id'=>$c->id,'user_id'=>$c->user_id,'active'=>1,'price'=>10,'sku'=>'PRO1','stock'=>5]);foreach(['title','slug','meta_description','meta_keywords','description'] as $f)$p->translateOrNew('el')->$f='pro-prod';$p->save();return $p;}
  public function test_screen_poll_accept_prep_and_ownership(){
-  $this->actingAs($this->seller)->get('/owner/pro-orders')->assertOk()->assertSee('#'.$this->order->id);
+  $this->actingAs($this->seller)->get('/owner/pro-orders')->assertOk()->assertSee('#'.$this->order->id)->assertSee('skin-purple')->assertSee('content-wrapper')->assertDontSee('background:#111');
   $this->actingAs($this->seller)->getJson('/owner/pro-orders/poll?after=0')->assertOk()->assertJsonPath('pending',1);
   $this->actingAs($this->other)->post('/owner/pro-orders/'.$this->order->id.'/accept',['prep_minutes'=>25])->assertForbidden();
   $this->actingAs($this->seller)->post('/owner/pro-orders/'.$this->order->id.'/accept',['prep_minutes'=>25])->assertRedirect();
