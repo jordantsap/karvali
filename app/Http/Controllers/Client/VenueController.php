@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreVenueRequest;
-use App\Http\Requests\UpdateVenueRequest;
 use App\Models\Venue;
 
 class VenueController extends Controller

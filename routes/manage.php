@@ -119,14 +119,11 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
 
     // Everything else in /manage is admin-only. Owners use /owner/*.
     Route::middleware('role:Super-Admin|Admin')->group(function () {
-        Route::resource('adverts', 'Admin\AdvertController');
         Route::resource('users', 'Admin\UserController');
         Route::get('memberships',[\App\Http\Controllers\Admin\MembershipController::class,'index'])->name('memberships.index');
         Route::post('memberships/{membership}/extend',[\App\Http\Controllers\Admin\MembershipController::class,'extend'])->name('memberships.extend');
         Route::post('membership-payments/{payment}/confirm',[\App\Http\Controllers\Admin\MembershipController::class,'confirmPayment'])->name('payments.confirm');
-        Route::resource('photos', 'Admin\AlbumPhotoController');
         Route::resource('newsletters', 'Admin\NewsletterController');
-        Route::resource('albums', 'Admin\AlbumController');
         Route::resource('groups', 'Admin\GroupController');
         Route::resource('events', 'Admin\EventController');
         Route::resource('companies', 'Admin\CompanyController');

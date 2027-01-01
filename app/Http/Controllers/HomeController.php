@@ -12,25 +12,6 @@ use App\Models\User;
 use App\Models\Plan;
 class HomeController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        $this->middleware('auth|verified')->only('index');
-    }
-
-    /**
-     * Show the application dashboard.
-     *
-     * @return
-     */
-    public function index()
-    {
-        return view('auth.home');
-    }
 
     public function homepage()
     {

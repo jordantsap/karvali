@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Owner;
 
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreGroupRequest;
 use App\Models\Group;
 use App\Models\GroupType;
 use Illuminate\Contracts\Foundation\Application;

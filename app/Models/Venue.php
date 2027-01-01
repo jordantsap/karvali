@@ -72,10 +72,6 @@ class Venue extends Model implements TranslatableContract
         return $this->morphMany('App\Models\Like', 'likeable');
     }
 
-    public function adverts()
-    {
-        return $this->morphMany('App\Models\useless\Advert', 'advertable');
-    }
 
     public function scopeActive($query)
     {

@@ -47,11 +47,6 @@ class ComposerViewsServiceProvider extends ServiceProvider
 
         });
 
-//        view()->composer('modals.roomModal', function ($view) {
-//
-//            $view->with('room', Room::where('accommodation_id', $this->accommodation));
-//        });
-
         view()->composer('home.categories', function ($view) {
 
             if (!Cache::has('companytypes')) {

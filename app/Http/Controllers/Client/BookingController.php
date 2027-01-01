@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Client;
 
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Room;
 use App\Services\EventService;

@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\unused\CompanyShift;
-use App\Models\unused\Schedule;
 use Astrotomic\Translatable\Contracts\Translatable as TranslatableContract;
 use Astrotomic\Translatable\Translatable;
 use Carbon\Carbon;
@@ -74,10 +73,6 @@ class Company extends Model implements TranslatableContract
     {
         return $this->morphMany(Image::class, 'imageable');
     }
-    public function schedules(): \Illuminate\Database\Eloquent\Relations\MorphMany
-    {
-        return $this->morphMany(Schedule::class, 'scheduleable');
-    }
 
     public function comments()
     {
@@ -91,10 +86,6 @@ class Company extends Model implements TranslatableContract
     }
 
 
-    public function adverts()
-    {
-        return $this->morphMany('App\Models\useless\Advert', 'advertable');
-    }
 
     public function scopeActive($query)
     {

@@ -14,10 +14,6 @@ class Order extends Model
         'customer_id', 'user_id', 'company_id', 'status', 'payment_method', 'payment_status', 'amount_paid', 'deposit_amount', 'delivery_method', 'shipping_cost', 'billing_email', 'billing_name', 'billing_address', 'billing_city', 'billing_province', 'billing_postalcode', 'billing_phone', 'billing_subtotal', 'billing_tax', 'billing_total', 'billing_other_info', 'comment','prep_minutes','accepted_at','estimated_ready_at',
     ];
 
-    public function customer(): BelongsTo
-    {
-        return $this->belongsTo('App\Models\Customer', 'customer_id');
-    }
 
     public function products(): BelongsToMany
     {

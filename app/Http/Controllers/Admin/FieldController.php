@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreFieldRequest;
-use App\Http\Requests\UpdateFieldRequest;
 use App\Models\Field;
 use App\Models\ProductType;
 use Illuminate\Http\RedirectResponse as RedirectResponseAlias;

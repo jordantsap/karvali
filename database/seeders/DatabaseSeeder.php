@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-//use Database\Seeders\{AlbumsTableSeeder,
-//    AlbumPhotosTableSeeder,
 //    CompaniesTableSeeder,
 //    CompanyTypeSeeder,
 //    EventsTableSeeder,
@@ -68,16 +66,8 @@ class DatabaseSeeder extends Seeder
 //
 //
 
-//        $this->call(DaySeeder::class);
-//        $this->call(PeriodSeeder::class);
 
         // just for reference
-//          $this->call(CompanyOpeningHoursSeeder::class);
-//          $this->call(AlbumsTableSeeder::class);
-//          $this->call(AlbumPhotosTableSeeder::class);
-//           $this->call(TagsTableSeeder::class);
-//         $this->call(RolesAndPermissionsSeeder::class);
-//         $this->call(CustomersTableSeeder::class);
 
         // supposed to only apply to a single connection and reset it's self
         // but I like to explicitly undo what I've done for clarity

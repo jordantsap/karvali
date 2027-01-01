@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
-use App\Notifications\NewUserNotification;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -71,7 +70,6 @@ class AuthRequestController extends Controller
         // Log in the user after registration
         Auth::login($user);
 
-    // Notification::route('mail', 'jordantsap@hotmail.gr')->notify(new NewUserNotification($user));
 //     return $user;
         toastr()->addSuccess('Επιτυχημένη εγγραφή, Παρακαλώ ελέγξτε το E-Mail σας για περαιτέρω λεπτομέρειες. Θα επικοινωνήσουμε όσο το δυνατόν γρηγορότερα μαζί σας!');
 
