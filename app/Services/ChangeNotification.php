@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 /**
  * One notification road for the whole site: session message + alert-type,
- * rendered as a corner toastr in the dashboard layout and the front footer.
+ * rendered as a centered toastr in the dashboard layout and the front footer.
  * Messages state the exact change the user made, never generic "saved".
  */
 class ChangeNotification

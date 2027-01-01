@@ -31,18 +31,19 @@ Route::middleware(['guest'])->group(function() {
     Route::redirect('admin/register', 'register');
     Route::redirect('admin/register/{membership_title}', 'register/{membership_title}');
 
-    //Password reset routes
-    Route::get('reset', 'Auth\ForgotPasswordController@showLinkRequestForm')
-        ->name('guest.password.request');
-    Route::post('email', 'Auth\ForgotPasswordController@sendResetLinkEmail')
-        ->name('guest.password.email')->middleware('throttle:5,1');
-    Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')
-        ->name('guest.password.reset');
-    Route::post('password/reset', 'Auth\ResetPasswordController@reset')->name('password.update');
-    Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
-    Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email')->middleware('throttle:5,1');
-    Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
 });
+
+// Password reset stays reachable when already signed in: possession of
+// the emailed token is the proof. Guest middleware used to bounce a
+// signed-in user away from the reset page/link, so reset looked broken.
+Route::get('reset', 'Auth\ForgotPasswordController@showLinkRequestForm')
+    ->name('guest.password.request');
+Route::post('email', 'Auth\ForgotPasswordController@sendResetLinkEmail')
+    ->name('guest.password.email')->middleware('throttle:5,1');
+Route::post('password/reset', 'Auth\ResetPasswordController@reset')->name('password.update');
+Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
+Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email')->middleware('throttle:5,1');
+Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
 //VERIFY ROUTES
 // Route::get('email/verify', 'Auth\VerificationController@show')->name('verification.notice');
 // Route::get('email/verify/{id}', 'Auth\VerificationController@verify')->name('verification.verify');

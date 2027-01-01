@@ -25,25 +25,7 @@
 
 <script src="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 <link rel="stylesheet" type="text/css" href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
-<script>
-@if(Session::has('message'))
-toastr.options.positionClass = 'toast-bottom-left';
-toastr.options.timeOut = 9000;
-toastr.options.extendedTimeOut = 3000;
-toastr.options.showMethod = 'slideDown';
-toastr.options.hideMethod = 'slideUp';
-toastr.options.showDuration = 600;
-toastr.options.hideDuration = 600;
-toastr.options.closeDuration = 400;
-toastr.options.closeButton = true;
-toastr.options.progressBar = true;
-var type = @json(Session::get('alert-type', 'info'));
-var message = @json(Session::get('message'));
-if (type === 'danger') type = 'error';
-if (['info','warning','success','error'].indexOf(type) === -1) type = 'info';
-toastr[type](message);
-@endif
-</script>
+@include('partials.centered-toast')
 
 {{--    //     // initialize both timepickers at once--}}
 

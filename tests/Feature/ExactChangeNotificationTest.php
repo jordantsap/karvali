@@ -156,4 +156,19 @@ class ExactChangeNotificationTest extends TestCase
             ->assertSessionHas('message', fn ($m) =>
                 str_contains($m, 'Πίτσα') && str_contains($m, 'εξαντλημένο όχι → ναι'));
     }
+
+    public function test_exact_toast_is_centered_in_dashboard_and_front_not_corner()
+    {
+        $partial = file_get_contents(resource_path('views/partials/centered-toast.blade.php'));
+        $dashboard = file_get_contents(resource_path('views/admin/layouts/app.blade.php'));
+        $front = file_get_contents(resource_path('views/partials/footer.blade.php'));
+        $this->assertStringContainsString('toast-center-center', $partial);
+        $this->assertStringContainsString('top:50%', $partial);
+        $this->assertStringContainsString('left:50%', $partial);
+        $this->assertStringContainsString('translate(-50%,-50%)', $partial);
+        $this->assertStringContainsString('karvali-toast', $partial);
+        $this->assertStringContainsString('partials.centered-toast', $dashboard);
+        $this->assertStringContainsString('partials.centered-toast', $front);
+        $this->assertStringNotContainsString('toast-bottom-left', $partial . $dashboard . $front);
+    }
 }

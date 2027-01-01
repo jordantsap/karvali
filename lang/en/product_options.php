@@ -71,4 +71,6 @@ return [
     'add_custom_option' => 'Add custom option',
     'remove' => 'Remove',
     'custom_group_title_required' => 'A custom group with options needs a title in at least one language.',
+    'no_reload_help' => 'Adding, saving and deleting happen without reloading the page.',
+    'template_invalid' => 'The shop template is not valid.',
 ];

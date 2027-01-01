@@ -40,8 +40,12 @@ class QueuedResetPassword extends Notification implements ShouldQueue
     {
         $locale = $this->resetLocale;
         $expire = (int) config('auth.passwords.users.expire', 60);
-        $url = url('/' . $locale . '/password/reset/' . $this->token
-            . '?email=' . urlencode($notifiable->getEmailForPasswordReset()));
+        // Queue worker has no real web request host: build the link from
+        // APP_URL (locally http://karvali.local), never worker localhost.
+        $base = rtrim((string) config('app.url'), '/');
+        $path = '/' . $locale . '/password/reset/' . $this->token
+            . '?email=' . urlencode($notifiable->getEmailForPasswordReset());
+        $url = $base !== '' ? $base . $path : url($path);
 
         return (new MailMessage)
             ->subject(__('passwords.subject', [], $locale))

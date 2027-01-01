@@ -10,7 +10,7 @@ use App\Models\ProductOption;
 use App\Models\ProductOptionGroup;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
+use App\Services\ProductOptionManagerService;
 use App\Services\ShopTypeTemplates;
 
 /**
@@ -34,7 +34,7 @@ class ProductOptionController extends Controller
     {
         $this->authorizeProduct($product);
         $group = new ProductOptionGroup(['product_id' => $product->id]);
-        $this->fillGroup($group, $this->validateGroup($request));
+        app(ProductOptionManagerService::class)->fillGroup($group, app(ProductOptionManagerService::class)->validateGroup($request->all()));
         return back()->with(isset($beforeNotification) ? ChangeNotification::updated('option_group', $beforeNotification, $group) : ChangeNotification::created('option_group', $group, ['selection_type','is_required','min_select','max_select','active']));
     }
 
@@ -43,7 +43,7 @@ class ProductOptionController extends Controller
         $this->authorizeProduct($product);
         abort_unless((int) $group->product_id === (int) $product->id, 404);
         $beforeNotification = ChangeNotification::snapshot($group);
-        $this->fillGroup($group, $this->validateGroup($request));
+        app(ProductOptionManagerService::class)->fillGroup($group, app(ProductOptionManagerService::class)->validateGroup($request->all()));
         return back()->with(isset($beforeNotification) ? ChangeNotification::updated('option_group', $beforeNotification, $group) : ChangeNotification::created('option_group', $group, ['selection_type','is_required','min_select','max_select','active']));
     }
 
@@ -63,7 +63,7 @@ class ProductOptionController extends Controller
         $this->authorizeProduct($product);
         abort_unless((int) $group->product_id === (int) $product->id, 404);
         $option = new ProductOption(['product_option_group_id' => $group->id]);
-        $this->fillOption($option, $this->validateOption($request));
+        app(ProductOptionManagerService::class)->fillOption($option, app(ProductOptionManagerService::class)->validateOption($request->all()));
         return back()->with(isset($beforeNotification) ? ChangeNotification::updated('option', $beforeNotification, $option) : ChangeNotification::created('option', $option, ['price_delta','is_default','active']));
     }
 
@@ -72,7 +72,7 @@ class ProductOptionController extends Controller
         $this->authorizeProduct($product);
         abort_unless((int) $option->group->product_id === (int) $product->id, 404);
         $beforeNotification = ChangeNotification::snapshot($option);
-        $this->fillOption($option, $this->validateOption($request));
+        app(ProductOptionManagerService::class)->fillOption($option, app(ProductOptionManagerService::class)->validateOption($request->all()));
         return back()->with(isset($beforeNotification) ? ChangeNotification::updated('option', $beforeNotification, $option) : ChangeNotification::created('option', $option, ['price_delta','is_default','active']));
     }
 
@@ -107,84 +107,4 @@ class ProductOptionController extends Controller
         $this->authorizeOwnership($product->company?->user_id ?? $product->user_id);
     }
 
-    private function validateGroup(Request $request): array
-    {
-        $data = $request->validate([
-            'title_el' => 'nullable|string|max:255|required_without:title_en',
-            'title_en' => 'nullable|string|max:255|required_without:title_el',
-            'selection_type' => ['required', Rule::in([
-                ProductOptionGroup::TYPE_SINGLE, ProductOptionGroup::TYPE_MULTIPLE,
-            ])],
-            'is_required' => 'nullable|boolean',
-            'min_select' => 'nullable|integer|min:0|max:50',
-            'max_select' => 'nullable|integer|min:1|max:50',
-            'active' => 'nullable|boolean',
-            'sort_order' => 'nullable|integer|min:-1000|max:1000',
-        ]);
-        $min = (int) ($data['min_select'] ?? 0);
-        if (!empty($data['is_required'])) {
-            $min = max($min, 1);
-        }
-        if ($data['selection_type'] === ProductOptionGroup::TYPE_SINGLE) {
-            // Radio: το πολύ μία επιλογή, ό,τι κι αν έστειλε η φόρμα.
-            $data['max_select'] = 1;
-            $min = min($min, 1);
-        }
-        if (!empty($data['max_select']) && $min > (int) $data['max_select']) {
-            throw ValidationException::withMessages([
-                'min_select' => __('product_options.min_gt_max'),
-            ]);
-        }
-        $data['min_select'] = $min;
-        return $data;
-    }
-
-    private function validateOption(Request $request): array
-    {
-        return $request->validate([
-            'title_el' => 'nullable|string|max:255|required_without:title_en',
-            'title_en' => 'nullable|string|max:255|required_without:title_el',
-            // Αρνητικό επιτρέπεται (π.χ. μικρότερο μέγεθος φθηνότερα).
-            'price_delta' => 'nullable|numeric|min:-10000|max:10000',
-            'is_default' => 'nullable|boolean',
-            'active' => 'nullable|boolean',
-            'sort_order' => 'nullable|integer|min:-1000|max:1000',
-        ]);
-    }
-
-    private function fillGroup(ProductOptionGroup $group, array $data): void
-    {
-        $group->fill([
-            'selection_type' => $data['selection_type'],
-            'is_required' => !empty($data['is_required']),
-            'min_select' => $data['min_select'],
-            'max_select' => $data['max_select'] ?? null,
-            'active' => !isset($data['active']) || (bool) $data['active'],
-            'sort_order' => (int) ($data['sort_order'] ?? 0),
-        ]);
-        $this->fillTitles($group, $data);
-        $group->save();
-    }
-
-    private function fillOption(ProductOption $option, array $data): void
-    {
-        $option->fill([
-            'price_delta' => round((float) ($data['price_delta'] ?? 0), 2),
-            'is_default' => !empty($data['is_default']),
-            'active' => !isset($data['active']) || (bool) $data['active'],
-            'sort_order' => (int) ($data['sort_order'] ?? 0),
-        ]);
-        $this->fillTitles($option, $data);
-        $option->save();
-    }
-
-    // Τίτλοι el/en· όποια γλώσσα λείπει τη συμπληρώνει η αυτόματη μετάφραση.
-    private function fillTitles($model, array $data): void
-    {
-        foreach (['el', 'en'] as $locale) {
-            if (!empty($data['title_' . $locale])) {
-                $model->translateOrNew($locale)->title = $data['title_' . $locale];
-            }
-        }
-    }
 }

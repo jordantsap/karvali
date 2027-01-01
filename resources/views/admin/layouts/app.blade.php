@@ -102,20 +102,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
 
-<script>
-@if(Session::has('message'))
-toastr.options.positionClass = 'toast-bottom-left';
-toastr.options.timeOut = 9000;
-toastr.options.extendedTimeOut = 3000;
-toastr.options.closeButton = true;
-toastr.options.progressBar = true;
-var type = @json(Session::get('alert-type', 'info'));
-var message = @json(Session::get('message'));
-if (type === 'danger') type = 'error';
-if (['info','warning','success','error'].indexOf(type) === -1) type = 'info';
-toastr[type](message);
-@endif
-</script>
+@include('partials.centered-toast')
 <!-- jQuery UI 1.11.4 -->
 <script src="https://code.jquery.com/ui/1.11.4/jquery-ui.min.js"></script>
 <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->

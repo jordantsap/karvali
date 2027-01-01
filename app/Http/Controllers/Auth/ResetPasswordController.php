@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Providers\RouteServiceProvider;
+use App\Services\HomeRedirect;
 use App\Services\ChangeNotification;
 use Illuminate\Foundation\Auth\ResetsPasswords;
 use Illuminate\Http\Request;
@@ -12,7 +12,12 @@ class ResetPasswordController extends Controller
 {
     use ResetsPasswords;
 
-    protected $redirectTo = RouteServiceProvider::HOME;
+    protected function redirectTo()
+    {
+        // Customer -> front my-account, other roles -> dashboard,
+        // in the current locale instead of fixed en/manage/dashboard.
+        return route(HomeRedirect::routeName(auth()->user()));
+    }
 
     protected function sendResetResponse(Request $request, $response)
     {
