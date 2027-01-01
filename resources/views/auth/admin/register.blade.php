@@ -36,7 +36,7 @@
               </label>
 
               <div class="col-md-6">
-                <input id="fullname" type="text" class="form-control" name="fullname" value="{{ old('fullname') }}">
+                <input id="fullname" type="text" class="form-control" name="fullname" value="{{ old('fullname') }}" autocomplete="name">
                    @if ($errors->has('fullname'))
                 <span class="help-block">
                   <strong>{{ $errors->first('fullname') }}</strong>
@@ -51,7 +51,7 @@
               </label>
 
               <div class="col-md-6">
-                <input id="username" type="text" class="form-control" name="username" value="{{ old('username') }}"
+                <input id="username" type="text" class="form-control" name="username" value="{{ old('username') }}" autocomplete="username"
                    autofocus>
                    @if ($errors->has('username'))
                 <span class="help-block">
@@ -65,7 +65,7 @@
               <label for="email" class="col-md-4 control-label">{{ __('form.email') }}</label>
 
               <div class="col-md-6">
-                <input id="email" type="email" class="form-control" name="email" value="{{ old('email') }}">
+                <input id="email" type="email" class="form-control" name="email" value="{{ old('email') }}" autocomplete="email">
                 @if ($errors->has('email'))
                 <span class="help-block">
                   <strong>{{ $errors->first('email') }}</strong>
@@ -78,7 +78,7 @@
               <label for="password" class="col-md-4 control-label">{{ __('form.password') }}</label>
 
               <div class="col-md-6">
-                <input id="password" type="password" class="form-control" name="password">
+                <input id="password" type="password" class="form-control" name="password" autocomplete="new-password">
                 @if ($errors->has('password'))
                 <span class="help-block">
                   <strong>{{ $errors->first('password') }}</strong>
@@ -91,7 +91,7 @@
               <label for="password-confirm" class="col-md-4 control-label">{{ __('form.confirmpassword') }}</label>
 
               <div class="col-md-6">
-                <input id="password-confirm" type="password" class="form-control" name="password_confirmation">
+                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" autocomplete="new-password">
               </div>
             </div>
 

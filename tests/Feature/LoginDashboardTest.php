@@ -152,6 +152,31 @@ class LoginDashboardTest extends TestCase
         $this->get('/admin/register/main')->assertRedirect('/register/main');
         $this->get('/manage/dashboard')->assertRedirect('/login');
         $this->get('/my-account')->assertRedirect('/login');
+        // Browser/password-manager autocomplete on auth forms.
+        $this->get('/login')->assertOk()
+            ->assertSee('name="email" value="" required autofocus autocomplete="email"', false)
+            ->assertSee('autocomplete="current-password"', false)
+            ->assertDontSee('autocomplete="off"', false);
+        foreach (['/register', '/customer/register'] as $registerUrl) {
+            $this->get($registerUrl)->assertOk()
+                ->assertSee('autocomplete="name"', false)
+                ->assertSee('autocomplete="username"', false)
+                ->assertSee('autocomplete="email"', false)
+                ->assertSee('name="password" autocomplete="new-password"', false)
+                ->assertSee('name="password_confirmation" autocomplete="new-password"', false);
+        }
+        $this->get('/password/reset')->assertOk()
+            ->assertSee('autocomplete="email"', false);
+        $this->get('/password/reset/test-token?email=reset@example.test')->assertOk()
+            ->assertSee('autocomplete="email"', false)
+            ->assertSee('name="password" required autocomplete="new-password"', false)
+            ->assertSee('name="password_confirmation" required autocomplete="new-password"', false);
+        $profile = file_get_contents(resource_path('views/admin/profile.blade.php'));
+        foreach (['autocomplete="name"', 'autocomplete="username"', 'autocomplete="tel"',
+                  'autocomplete="tel-mobile"', 'autocomplete="email"',
+                  'autocomplete="current-password"', 'autocomplete="new-password"'] as $attr) {
+            $this->assertStringContainsString($attr, $profile);
+        }
         // Footer: ένα login για όλους, εγγραφή πελάτη + εγγραφή επαγγελματία.
         $footer = file_get_contents(resource_path('views/partials/bottom.blade.php'));
         $this->assertSame(1, substr_count($footer, "route('login')"));

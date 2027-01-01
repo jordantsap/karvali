@@ -14,26 +14,26 @@
       @if($user->avatar)<img src="{{ asset('images/avatars/' . $user->avatar) }}" alt="" style="max-width:120px">@endif
       <form method="POST" action="{{ route('admin.profile.update') }}" enctype="multipart/form-data">
         @csrf @method('PUT')
-        <div class="form-group"><label>{{ __('panel.fullname') }}</label><input name="fullname" class="form-control" value="{{ old('fullname', $user->fullname) }}"></div>
-        <div class="form-group"><label>{{ __('panel.username') }}</label><input name="username" class="form-control" value="{{ old('username', $user->username) }}" required></div>
-        <div class="form-group"><label>{{ __('panel.tel') }}</label><input name="tel" class="form-control" value="{{ old('tel', $user->tel) }}"></div>
-        <div class="form-group"><label>{{ __('panel.mobile') }}</label><input name="mobile" class="form-control" value="{{ old('mobile', $user->mobile) }}"></div>
+        <div class="form-group"><label>{{ __('panel.fullname') }}</label><input name="fullname" autocomplete="name" class="form-control" value="{{ old('fullname', $user->fullname) }}"></div>
+        <div class="form-group"><label>{{ __('panel.username') }}</label><input name="username" autocomplete="username" class="form-control" value="{{ old('username', $user->username) }}" required></div>
+        <div class="form-group"><label>{{ __('panel.tel') }}</label><input name="tel" autocomplete="tel" class="form-control" value="{{ old('tel', $user->tel) }}"></div>
+        <div class="form-group"><label>{{ __('panel.mobile') }}</label><input name="mobile" autocomplete="tel-mobile" class="form-control" value="{{ old('mobile', $user->mobile) }}"></div>
         <div class="form-group"><label>{{ __('panel.avatar') }}</label><input type="file" name="avatar" accept="image/*"></div>
         <button class="btn btn-primary">{{ __('panel.save') }}</button>
       </form>
     </div></div>
     <div class="box"><div class="box-header with-border"><h3 class="box-title">{{ __('panel.change_email') }}</h3></div><div class="box-body">
       <form method="POST" action="{{ route('admin.profile.email') }}">@csrf @method('PUT')
-        <div class="form-group"><label>{{ __('panel.email') }}</label><input type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" required></div>
-        <div class="form-group"><label>{{ __('panel.current_password') }}</label><input type="password" name="current_password" class="form-control" required></div>
+        <div class="form-group"><label>{{ __('panel.email') }}</label><input type="email" name="email" autocomplete="email" class="form-control" value="{{ old('email', $user->email) }}" required></div>
+        <div class="form-group"><label>{{ __('panel.current_password') }}</label><input type="password" name="current_password" autocomplete="current-password" class="form-control" required></div>
         <button class="btn btn-primary">{{ __('panel.change_email') }}</button>
       </form>
     </div></div>
     <div class="box"><div class="box-header with-border"><h3 class="box-title">{{ __('panel.change_password') }}</h3></div><div class="box-body">
       <form method="POST" action="{{ route('admin.profile.password') }}">@csrf @method('PUT')
-        <div class="form-group"><label>{{ __('panel.current_password') }}</label><input type="password" name="current_password" class="form-control" required></div>
-        <div class="form-group"><label>{{ __('panel.new_password') }}</label><input type="password" name="password" class="form-control" required></div>
-        <div class="form-group"><label>{{ __('panel.confirm_password') }}</label><input type="password" name="password_confirmation" class="form-control" required></div>
+        <div class="form-group"><label>{{ __('panel.current_password') }}</label><input type="password" name="current_password" autocomplete="current-password" class="form-control" required></div>
+        <div class="form-group"><label>{{ __('panel.new_password') }}</label><input type="password" name="password" autocomplete="new-password" class="form-control" required></div>
+        <div class="form-group"><label>{{ __('panel.confirm_password') }}</label><input type="password" name="password_confirmation" autocomplete="new-password" class="form-control" required></div>
         <button class="btn btn-primary">{{ __('panel.change_password') }}</button>
       </form>
     </div></div>
