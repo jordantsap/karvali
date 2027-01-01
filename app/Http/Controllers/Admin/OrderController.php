@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Admin;
+use App\Services\ChangeNotification;
 use App\Http\Controllers\Controller;
 use App\Mail\OrderStatusChanged;
 use App\Models\Order;
@@ -22,18 +23,20 @@ class OrderController extends Controller {
     public function cancel(Order $order) { return $this->setStatus($order, 'Cancelled'); }
     public function markPaid(Order $order) {
         $this->authorizeAdmin();
+        $beforeNotification = ChangeNotification::snapshot($order);
         $order->markPaid();
-        return back()->with('success', __('panel.order') . ' #' . $order->id . ': ' . $order->payment_status);
+        return back()->with(ChangeNotification::updated('order', $beforeNotification, $order, ['payment_status','amount_paid']));
     }
     private function setStatus(Order $order, string $status) {
         $this->authorizeAdmin();
+        $beforeNotification = ChangeNotification::snapshot($order);
         if (!$order->applyStatus($status)) {
             return back()->withErrors(['status' => __('panel.cannot_change_order_status')]);
         }
         if ($order->billing_email) {
             SafeMailer::queue(new OrderStatusChanged($order, $order->billing_email), ['order_id' => $order->id]);
         }
-        return back()->with('success', __('panel.order') . ' #' . $order->id . ': ' . $status);
+        return back()->with(ChangeNotification::updated('order', $beforeNotification, $order, ['status']));
     }
     private function authorizeAdmin(): void {
         abort_unless(auth()->user()?->hasAnyRole(['Super-Admin', 'Admin']), 403);

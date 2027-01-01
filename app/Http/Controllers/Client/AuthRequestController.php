@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Services\ChangeNotification;
+
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
@@ -71,9 +73,7 @@ class AuthRequestController extends Controller
         Auth::login($user);
 
 //     return $user;
-        toastr()->addSuccess('Επιτυχημένη εγγραφή, Παρακαλώ ελέγξτε το E-Mail σας για περαιτέρω λεπτομέρειες. Θα επικοινωνήσουμε όσο το δυνατόν γρηγορότερα μαζί σας!');
-
-        return \App\Services\HomeRedirect::redirect($user)->with('success', 'Registration completed successfully!');
+        return \App\Services\HomeRedirect::redirect($user)->with(ChangeNotification::created('user', $user, ['email','username']));
 
     }
 }

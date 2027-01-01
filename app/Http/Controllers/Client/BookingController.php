@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Services\ChangeNotification;
+
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
@@ -133,11 +135,7 @@ class BookingController extends Controller
             SafeMailer::sendTo($recipient, new \App\Mail\BookingCreated($booking),
                 ['booking_id' => $booking->id]);
         }
-        toastr()
-            ->persistent()
-            ->addSuccess('Booking created successfully!');
-
-        return redirect()->back();
+        return redirect()->back()->with(ChangeNotification::created('booking', $booking, ['check_in_date','check_out_date','nights','total_price','status']));
     }
 
     // Χωρητικότητα: σύνολο επισκεπτών έναντι capacity, και χωριστά όρια
@@ -189,6 +187,7 @@ class BookingController extends Controller
             || \Carbon\Carbon::parse($booking->check_in_date)->isPast()) {
             return back()->withErrors(['cancel' => __('front.cannot_cancel_booking')]);
         }
+        $beforeNotification = ChangeNotification::snapshot($booking);
         $fee = app(RoomPricing::class)->cancellationFee($booking);
         if (!$booking->applyStatus(Status::CANCELEDBYUSER, ['cancellation_fee' => $fee])) {
             return back()->withErrors(['cancel' => __('front.cannot_cancel_booking')]);
@@ -202,9 +201,7 @@ class BookingController extends Controller
             SafeMailer::sendTo($recipient, new \App\Mail\BookingCancelled($booking),
                 ['booking_id' => $booking->id]);
         }
-        return back()->with('success', $fee > 0
-            ? __('front.booking_cancelled_with_fee', ['fee' => number_format($fee, 2)])
-            : __('front.booking_cancelled'));
+        return back()->with(ChangeNotification::updated('booking', $beforeNotification, $booking, ['status','cancellation_fee']));
     }
 
     // JSON για το JavaScript: τιμή και διαθεσιμότητα, πάντα από τον server.

@@ -3,7 +3,6 @@
 <div class="content-wrapper">
   <section class="content-header"><h1>{{ __('panel.my_profile') }}</h1></section>
   <section class="content">
-    @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
     {{-- My Activity κουτιά μόνο στο κεντρικό Dashboard, όχι στο Προφίλ. --}}
     <div class="box"><div class="box-body">

@@ -4,7 +4,6 @@
   <section class="content-header"><h1>{{ __('front.my_bookings') }}</h1></section>
   <section class="content">
     <div class="box"><div class="box-body">
-@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 @include('partials.booking-filters', ['action' => route('owner.bookings.index')])
 <div class="table-responsive"><table class="table table-bordered table-hover">

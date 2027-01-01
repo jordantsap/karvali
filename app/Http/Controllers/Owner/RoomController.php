@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Accommodation;
@@ -110,9 +112,9 @@ class RoomController extends Controller
 
         $room->save();
 
-        toastr()->addSuccess('Accommodation was saved successfully.');
+        $notification = ChangeNotification::created('room', $room, ['price', 'capacity', 'active']);
 
-        return redirect(route('owner.rooms.show', $room->id));
+        return redirect(route('owner.rooms.show', $room->id))->with($notification);
     }
 
     /**
@@ -154,6 +156,7 @@ class RoomController extends Controller
      */
     public function update(Request $request, Room $room)
     {
+        $beforeNotification = ChangeNotification::snapshot($room);
         $this->authorizeOwnership($room->accommodation->user_id ?? null);
         if ($request->filled('accommodation_id')) $this->authorizeOwnership(Accommodation::find($request->accommodation_id)?->user_id);
         $request->validate([
@@ -204,9 +207,9 @@ class RoomController extends Controller
         $room->save();
 
 
-        toastr()->addSuccess('Room was Updated successfully.');
+        $notification = ChangeNotification::updated('room', $beforeNotification ?? [], $room);
 
-        return redirect(route('owner.rooms.show', $room));
+        return redirect(route('owner.rooms.show', $room))->with($notification);
     }
 
     /**
@@ -217,9 +220,10 @@ class RoomController extends Controller
      */
     public function destroy(Room $room)
     {
+        $beforeNotification = ChangeNotification::snapshot($room);
         $this->authorizeOwnership($room->accommodation->user_id ?? null);
         Room::where('id',$room->id)->delete();
-        toastr()->addSuccess('Room was deleted successfully.');
-        return redirect(route('owner.rooms.index'));
+        $notification = ChangeNotification::deleted('room', $room, $beforeNotification ?? null);
+        return redirect(route('owner.rooms.index'))->with($notification);
     }
 }

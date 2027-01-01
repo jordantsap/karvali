@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Services\ChangeNotification;
+
 use App\Models\Comment;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -66,10 +68,7 @@ class CommentController extends Controller
 
         $comment->save();
 
-        $notification = array(
-        	'message' => 'Το σχόλιο αναρτήθηκε επιτυχώς!',
-        	'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::payload(__('notifications.comment_created', ['comment' => \Illuminate\Support\Str::limit($comment->comment, 80)]));
       return back()->with($notification);
     }
 

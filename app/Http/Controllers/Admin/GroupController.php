@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use DB;
@@ -73,10 +75,7 @@ class GroupController extends Controller
         }
         $group->save();
 
-        $notification = array(
-        'message' => __('panel.club_added'),
-        'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::created('club', $group, ['active']);
         return redirect(route('admin.groups.show',$group->id))->with($notification);
     }
 
@@ -144,6 +143,7 @@ class GroupController extends Controller
        ]);
 
        $group = Group::find($id);
+        $beforeNotification = ChangeNotification::snapshot($group);
        $group->user_id = Auth::user()->id;
        $group->title = $request->title;
        $group->slug = Str::slug($request->title, '-');
@@ -244,10 +244,7 @@ class GroupController extends Controller
 
        $group->save();
 
-       $notification = array(
-       'message' => __('panel.club_updated'),
-       'alert-type' => 'info'
-       );
+       $notification = ChangeNotification::updated('club', $beforeNotification ?? [], $group);
        return redirect(route('admin.teams.show', $group->id))->with($notification);
     }
 
@@ -259,12 +256,10 @@ class GroupController extends Controller
      */
     public function destroy($id)
     {
+        $group = \App\Models\Group::find($id); $beforeNotification = ChangeNotification::snapshot($group);
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('delete-groups'), 403);
           Group::where('id',$id)->delete();
-          $notification = array(
-          'message' => 'User deleted successfully',
-          'alert-type' => 'success'
-          );
+          $notification = ChangeNotification::deleted('club', $group, $beforeNotification ?? null);
           return redirect(route('admin.teams.index'))->with($notification);
     }
 }

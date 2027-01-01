@@ -66,7 +66,6 @@ class AccommodationTypeController extends Controller
         ]);
         return $accommodationType->get();
 
-//        toastr()->addSuccess('Accommodation Type Created Successfully');
 //
 //        return redirect(route('admin.accommodation-types.index'));
     }

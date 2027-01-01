@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use App\Models\Event;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -137,10 +139,7 @@ class EventController extends Controller
                 }
 
         $event->save();
-        $notification = array(
-        'message' => 'Event added successfully',
-        'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::created('event', $event, ['active']);
         return redirect(route('admin.events.show',$event->id))->with($notification);
     }
 
@@ -207,6 +206,7 @@ class EventController extends Controller
           'description' => 'required|min:5',
       ));
            $event = Event::find($id);
+        $beforeNotification = ChangeNotification::snapshot($event);
 
            $event->user_id = Auth::user()->id;
            $event->title = $request->input('title');
@@ -309,10 +309,7 @@ class EventController extends Controller
                }
        $event->save();
 
-       $notification = array(
-       'message' => 'Event updated successfully',
-       'alert-type' => 'info'
-       );
+       $notification = ChangeNotification::updated('event', $beforeNotification ?? [], $event);
        return redirect(route('admin.events.show', $event->id))->with($notification);
     }
 
@@ -324,12 +321,10 @@ class EventController extends Controller
      */
     public function destroy($id)
     {
+        $event = \App\Models\Event::find($id); $beforeNotification = ChangeNotification::snapshot($event);
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('delete-events'), 403);
           Event::where('id',$id)->delete();
-          $notification = array(
-          'message' => 'User deleted successfully',
-          'alert-type' => 'success'
-          );
+          $notification = ChangeNotification::deleted('event', $event, $beforeNotification ?? null);
           return redirect(route('admin.events.index'))->with($notification);
     }
 }

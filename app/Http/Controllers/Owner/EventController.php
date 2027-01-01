@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+
 use App\Helpers\GetInputs;
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
@@ -115,9 +117,9 @@ class EventController extends Controller
 
         $event->save();
 
-        toastr()->addSuccess('Venue was saved successfully.');
+        $notification = ChangeNotification::created('event', $event, ['active']);
 
-        return redirect(route('owner.events.show', $event->id));
+        return redirect(route('owner.events.show', $event->id))->with($notification);
     }
 
     /**
@@ -153,6 +155,7 @@ class EventController extends Controller
      */
     public function update(Request $request, Event $event)
     {
+        $beforeNotification = ChangeNotification::snapshot($event);
         $this->authorizeOwnership($event->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
@@ -192,9 +195,9 @@ class EventController extends Controller
 
         $event->save();
 
-        toastr()->addSuccess('Event was Updated successfully.');
+        $notification = ChangeNotification::updated('event', $beforeNotification ?? [], $event);
 
-        return redirect(route('owner.events.show', $event->id));
+        return redirect(route('owner.events.show', $event->id))->with($notification);
     }
 
     /**
@@ -205,9 +208,10 @@ class EventController extends Controller
      */
     public function destroy(Event $event)
     {
+        $beforeNotification = ChangeNotification::snapshot($event);
         $this->authorizeOwnership($event->user_id);
         Event::where('id',$event->id)->delete();
-        toastr()->addSuccess('The Event was deleted successfully.');
-        return redirect(route('owner.events.index'));
+        $notification = ChangeNotification::deleted('event', $event, $beforeNotification ?? null);
+        return redirect(route('owner.events.index'))->with($notification);
     }
 }

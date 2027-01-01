@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -143,10 +145,7 @@ class ProductController extends Controller
       $product->save();
       // E1b: αντιγραφή προτύπου κατηγορίας + custom ομάδες στο προϊόν.
       CategoryOptionTemplates::applyFromRequest($product, $request, $customGroups);
-      $notification = array(
-      'message' => 'Product added successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::created('product', $product, ['price', 'stock', 'active', 'sku']);
       return redirect(route('admin.products.show',$product->id))->with($notification);
     }
 
@@ -191,6 +190,7 @@ class ProductController extends Controller
      */
     public function update(Request $request, Product $product)
     {
+        $beforeNotification = ChangeNotification::snapshot($product);
 
       $this->validate($request,[
           'title' =>'required|max:100',
@@ -304,10 +304,7 @@ class ProductController extends Controller
                 $product->image3 = $filename;
               }
       $product->save();
-      $notification = array(
-      'message' => 'Product updated successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::updated('product', $beforeNotification ?? [], $product);
       return redirect(route('admin.products.show', $product->id))->with($notification);
     }
 
@@ -319,12 +316,10 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
+        $product = \App\Models\Product::find($id); $beforeNotification = ChangeNotification::snapshot($product);
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('delete-products'), 403);
       Product::where('id',$id)->delete();
-      $notification = array(
-      'message' => 'User deleted successfully',
-      'alert-type' => 'success'
-      );
+      $notification = ChangeNotification::deleted('product', $product, $beforeNotification ?? null);
       return redirect(route('admin.products.index'))->with($notification);
     }
 }

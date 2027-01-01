@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Group;
@@ -94,10 +96,7 @@ class GroupController extends Controller
         }
         $group->save();
 
-        $notification = array(
-        'message' => __('panel.club_added'),
-        'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::created('club', $group, ['active']);
         return redirect(route('owner.groups.show',$group->id))->with($notification);
     }
 
@@ -141,6 +140,7 @@ class GroupController extends Controller
      */
     public function update(Request $request, Group $group)
     {
+        $beforeNotification = ChangeNotification::snapshot($group);
         $this->authorizeOwnership($group->user_id);
         $this->authorize('update-groups', 'App\Models\Group');
 //        dd($request->all());
@@ -164,10 +164,7 @@ class GroupController extends Controller
         }
        $group->save();
 
-       $notification = array(
-       'message' => __('panel.club_updated'),
-       'alert-type' => 'info'
-       );
+       $notification = ChangeNotification::updated('club', $beforeNotification ?? [], $group);
        return redirect(route('owner.groups.show', $group->id))->with($notification);
     }
 
@@ -181,12 +178,10 @@ class GroupController extends Controller
     {
       $this->authorize('delete-groups', 'App\Group');
           $group = Group::findOrFail($id);
+        $beforeNotification = ChangeNotification::snapshot($group);
           $this->authorizeOwnership($group->user_id);
           $group->delete();
-          $notification = array(
-          'message' => 'User deleted successfully',
-          'alert-type' => 'success'
-          );
+          $notification = ChangeNotification::deleted('club', $group, $beforeNotification ?? null);
           return redirect(route('owner.groups.index'))->with($notification);
     }
 }

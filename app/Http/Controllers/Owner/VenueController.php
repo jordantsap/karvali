@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Amenity;
@@ -109,9 +111,9 @@ class VenueController extends Controller
 
         $venue->save();
 
-        toastr()->addSuccess('Venue was saved successfully.');
+        $notification = ChangeNotification::created('venue', $venue, ['active']);
 
-        return redirect(route('owner.venues.show', $venue->id));
+        return redirect(route('owner.venues.show', $venue->id))->with($notification);
     }
 
     /**
@@ -151,6 +153,7 @@ class VenueController extends Controller
      */
     public function update(Request $request, Venue $venue)
     {
+        $beforeNotification = ChangeNotification::snapshot($venue);
         $this->authorizeOwnership($venue->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
@@ -188,9 +191,9 @@ class VenueController extends Controller
         }
         $venue->save();
 
-        toastr()->addSuccess('Venue was Updated successfully.');
+        $notification = ChangeNotification::updated('venue', $beforeNotification ?? [], $venue);
 
-        return redirect(route('owner.venues.show', $venue->id));
+        return redirect(route('owner.venues.show', $venue->id))->with($notification);
     }
 
     /**

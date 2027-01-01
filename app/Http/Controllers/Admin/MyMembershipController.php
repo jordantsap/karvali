@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Admin;
+use App\Services\ChangeNotification;
 use App\Http\Controllers\Controller;
 use App\Models\{Membership,Payment,Plan};
 use Carbon\Carbon;
@@ -46,6 +47,7 @@ class MyMembershipController extends Controller
         $price = $d['billing_period'] === 'yearly' ? ($plan->yearly_price ?? $plan->price * 10) : $plan->price;
         $user = auth()->user();
         $old = $user->memberships()->latest('end_date')->first();
+        $beforeNotification = $old ? ChangeNotification::snapshot($old) : [];
         $free = $price <= 0;
         $days = $d['billing_period'] === 'yearly' ? ($plan->yearly_duration ?: 365) : $plan->duration;
         $base = $old && Carbon::parse($old->end_date)->isFuture() ? Carbon::parse($old->end_date) : now();
@@ -57,7 +59,7 @@ class MyMembershipController extends Controller
         ]);
         if (!$free) Payment::create(['user_id' => $user->id, 'membership_id' => $m->id, 'amount' => $price + (($old && $old->plan_id == $plan->id) ? 0 : (float)($plan->setup_fee ?? 0)), 'payment_date' => now(), 'method' => $d['payment_method'], 'status' => 'pending']);
         try { Mail::raw(__('panel.membership_renewal_email', ['plan' => $plan->name, 'amount' => $price]), fn ($msg) => $msg->to($user->email)->subject(__('panel.my_membership'))); } catch (\Throwable $e) {}
-        return back()->with('success', __('panel.membership_renewal_saved'));
+        return back()->with($old ? ChangeNotification::updated('membership', $beforeNotification, $m) : ChangeNotification::created('membership', $m, ['status', 'end_date']));
     }
 
     /** Scheduled cancellation: access stays until end_date, auto-renew off. */
@@ -65,8 +67,9 @@ class MyMembershipController extends Controller
     {
         $m = auth()->user()->memberships()->latest('end_date')->first();
         abort_unless($m, 404);
+        $beforeNotification = ChangeNotification::snapshot($m);
         $m->update(['auto_renew' => false, 'cancelled_at' => now()]);
-        return back()->with('success', __('panel.membership_cancel_scheduled'));
+        return back()->with(ChangeNotification::updated('membership', $beforeNotification, $m));
     }
 
     public function autoRenew(Request $r)
@@ -74,7 +77,7 @@ class MyMembershipController extends Controller
         $d = $r->validate(['auto_renew' => 'required|boolean']);
         $m = auth()->user()->memberships()->latest('end_date')->first();
         abort_unless($m, 404);
-        abort_if($d['auto_renew'] && $m->plan && !$m->plan->auto_renew_available,403); $m->update(['auto_renew' => (bool) $d['auto_renew'], 'cancelled_at' => $d['auto_renew'] ? null : $m->cancelled_at]);
-        return back()->with('success', __('panel.membership_auto_renew_saved'));
+        abort_if($d['auto_renew'] && $m->plan && !$m->plan->auto_renew_available,403); $beforeNotification = ChangeNotification::snapshot($m); $m->update(['auto_renew' => (bool) $d['auto_renew'], 'cancelled_at' => $d['auto_renew'] ? null : $m->cancelled_at]);
+        return back()->with(ChangeNotification::updated('membership', $beforeNotification, $m));
     }
 }

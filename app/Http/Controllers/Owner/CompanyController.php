@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+
 use App\Helpers\GetInputs;
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
@@ -123,9 +125,9 @@ class CompanyController extends Controller
 
         $company->save();
 
-        toastr()->addSuccess('Company was saved successfully.');
+        $notification = ChangeNotification::created('company', $company, ['active', 'email']);
 
-        return redirect(route('owner.companies.show', $company->id));
+        return redirect(route('owner.companies.show', $company->id))->with($notification);
     }
 
 
@@ -221,6 +223,7 @@ class CompanyController extends Controller
      */
     public function update(Request $request, Company $company)
     {
+        $beforeNotification = ChangeNotification::snapshot($company);
         $this->authorizeOwnership($company->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
@@ -259,7 +262,7 @@ class CompanyController extends Controller
 
         $company->save();
 
-        toastr()->addSuccess('Company updated successfully.');
+        $notification = ChangeNotification::updated('company', $beforeNotification ?? [], $company);
 
         return view('auth.companies.company', array('company' => $company));
     }
@@ -272,9 +275,10 @@ class CompanyController extends Controller
      */
     public function destroy(Company $company)
     {
+        $beforeNotification = ChangeNotification::snapshot($company);
         $this->authorizeOwnership($company->user_id);
         Company::where('id', $company->id)->delete();
-        toastr()->addSuccess('Company was deleted successfully.');
-        return redirect(route('owner.companies.index'));
+        $notification = ChangeNotification::deleted('company', $company, $beforeNotification ?? null);
+        return redirect(route('owner.companies.index'))->with($notification);
     }
 }

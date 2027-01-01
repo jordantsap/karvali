@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+
 use App\Http\Controllers\Controller;
 use App\Models\Amenity;
 use Illuminate\Contracts\Foundation\Application;
@@ -60,9 +62,9 @@ class AmenityController extends Controller
 
         $amenity->save();
 
-        toastr()->addSuccess('Amenity was saved successfully.');
+        $notification = ChangeNotification::created('amenity', $amenity, []);
 
-        return redirect(route('owner.amenities.show', $amenity->id));
+        return redirect(route('owner.amenities.show', $amenity->id))->with($notification);
     }
 
     /**
@@ -98,6 +100,7 @@ class AmenityController extends Controller
      */
     public function update(Request $request, Amenity $amenity)
     {
+        $beforeNotification = ChangeNotification::snapshot($amenity);
         $amenity = Amenity::find($amenity->id);
 
         foreach (config('translatable.locales') as $locale => $lang) {
@@ -106,9 +109,9 @@ class AmenityController extends Controller
 
         $amenity->save();
 
-        toastr()->addSuccess('Amenity was Updated successfully.');
+        $notification = ChangeNotification::updated('amenity', $beforeNotification ?? [], $amenity);
 
-        return redirect(route('owner.amenities.show', $amenity->id));
+        return redirect(route('owner.amenities.show', $amenity->id))->with($notification);
     }
 
     /**
@@ -119,9 +122,10 @@ class AmenityController extends Controller
      */
     public function destroy($id)
     {
+        $amenity = \App\Models\Amenity::find($id); $beforeNotification = ChangeNotification::snapshot($amenity);
 //        $this->authorize('delete-products', 'App\Product');
         Amenity::where('id',$id)->delete();
-        toastr()->addSuccess('Amenity was deleted successfully.');
-        return redirect(route('owner.amenities.index'));
+        $notification = ChangeNotification::deleted('amenity', $amenity, $beforeNotification ?? null);
+        return redirect(route('owner.amenities.index'))->with($notification);
     }
 }

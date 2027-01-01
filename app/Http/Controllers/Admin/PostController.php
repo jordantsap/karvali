@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
@@ -73,10 +75,7 @@ class PostController extends Controller
           $post->image = $filename;
         }
       $post->save();
-      $notification = array(
-      'message' => 'Post added successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::created('post', $post, ['active']);
       return redirect(route('admin.posts.index'))->with($notification);
     }
 
@@ -136,6 +135,7 @@ class PostController extends Controller
      ]);
 
      $post = Post::findOrFail($id);
+        $beforeNotification = ChangeNotification::snapshot($post);
      $this->authorizePost($post);
      $post->title = $request->title;
      $post->meta_description = $request->input('meta_description');
@@ -161,10 +161,7 @@ class PostController extends Controller
        }
      $post->save();
 
-     $notification = array(
-     'message' => 'Post updated successfully',
-     'alert-type' => 'info'
-     );
+     $notification = ChangeNotification::updated('post', $beforeNotification ?? [], $post);
      return redirect(route('admin.posts.show', $post->id))->with($notification);
     }
 
@@ -177,13 +174,11 @@ class PostController extends Controller
     public function destroy($id)
     {
       $post = Post::findOrFail($id);
+        $beforeNotification = ChangeNotification::snapshot($post);
       abort_unless(auth()->user()->can('delete-posts')
           || (int) $post->user_id === (int) auth()->id(), 403);
        $post->delete();
-       $notification = array(
-       'message' => 'Post deleted successfully',
-       'alert-type' => 'info'
-       );
+       $notification = ChangeNotification::deleted('post', $post, $beforeNotification ?? null);
        return back()->with($notification);
     }
 }

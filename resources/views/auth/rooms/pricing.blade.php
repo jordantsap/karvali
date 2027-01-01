@@ -6,7 +6,6 @@
       <a class="btn btn-warning" href="{{ route('owner.rooms.edit', $room) }}">{{ __('panel.edit_room') }}</a></h1>
   </section>
   <section class="content">
-    @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 
     <div class="box"><div class="box-header"><h3 class="box-title">{{ __('front.cancellation_policy') }}</h3></div>

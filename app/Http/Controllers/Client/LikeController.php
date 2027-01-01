@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Services\ChangeNotification;
+
 use App\Http\Controllers\Controller;
 use App\Models\Like;
 use App\Models\User;
@@ -90,10 +92,7 @@ class LikeController extends Controller
           $like = Like::where($attributes)->first();
       }
 
-      $notification = array(
-      	'message' => $like->wasRecentlyCreated ? 'Like success!' : 'You already liked this!',
-      	'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::payload(__($like->wasRecentlyCreated ? 'notifications.like_created' : 'notifications.like_exists'), 'info');
       return back()->with($notification);
     }
 

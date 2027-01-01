@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAccommodationRequest;
 use App\Http\Requests\UpdateAccommodationRequest;
@@ -72,9 +74,9 @@ class AccommodationController extends Controller
 
         $accommodation->save();
 
-        toastr()->addSuccess('Accommodation was saved successfully.');
+        $notification = ChangeNotification::created('accommodation', $accommodation, ['active']);
 
-        return redirect(route('admin.accommodations.show', $accommodation->id));
+        return redirect(route('admin.accommodations.show', $accommodation->id))->with($notification);
     }
 
     /**

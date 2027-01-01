@@ -28,37 +28,20 @@
 <script>
 @if(Session::has('message'))
 toastr.options.positionClass = 'toast-bottom-left';
-toastr.options.timeOut = 5000;
-toastr.options.extendedTimeOut = 400;
-toastr.options.showMethod = 'slideDown','fadeIn';
-toastr.options.hideMethod = 'slideUp','fadeOut';
+toastr.options.timeOut = 9000;
+toastr.options.extendedTimeOut = 3000;
+toastr.options.showMethod = 'slideDown';
+toastr.options.hideMethod = 'slideUp';
 toastr.options.showDuration = 600;
 toastr.options.hideDuration = 600;
 toastr.options.closeDuration = 400;
+toastr.options.closeButton = true;
 toastr.options.progressBar = true;
-
-var type = "{{ Session::get('alert-type', 'info') }}";
-switch(type){
-    case 'info':
-        toastr.info("{{ Session::get('message') }}");
-        break;
-
-    case 'warning':
-        toastr.warning("{{ Session::get('message') }}");
-        break;
-
-    case 'success':
-        toastr.success("{{ Session::get('message') }}");
-        break;
-
-    case 'error':
-        toastr.error("{{ Session::get('message') }}");
-        break;
-    case 'danger':
-        toastr.warning(@json(__('front.kapua_suite')), 'Turtle Bay Resort', 'dghsdfhsdhgd');
-        break;
-
-}
+var type = @json(Session::get('alert-type', 'info'));
+var message = @json(Session::get('message'));
+if (type === 'danger') type = 'error';
+if (['info','warning','success','error'].indexOf(type) === -1) type = 'info';
+toastr[type](message);
 @endif
 </script>
 

@@ -3,7 +3,6 @@
 <div class="content-wrapper">
   <section class="content-header"><h1>{{ __('panel.my_membership') }}</h1></section>
   <section class="content">
-    @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if($membership && $daysLeft !== null && $daysLeft <= 7 && $daysLeft >= 0)<div class="alert alert-warning">{{ __('panel.membership_expiring_soon') }} ({{ $daysLeft }} {{ __('panel.days_left') }})</div>@endif
     @if($membership && $daysLeft !== null && $daysLeft < 0)<div class="alert alert-danger">{{ __('panel.membership_expired_label') }} · {{ __('panel.grace_until') }}: {{ $graceUntil?->format('d/m/Y') }}</div>@endif
 

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use DB;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -163,10 +165,7 @@ class CompanyController extends Controller
               }
 
       $company->save();
-      $notification = array(
-      'message' => 'Company added successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::created('company', $company, ['active', 'email']);
       return redirect(route('admin.companies.show',$company->id))->with($notification);
     }
 
@@ -226,6 +225,7 @@ class CompanyController extends Controller
         'description' => 'required|min:5',
     ));
          $company = Company::find($id);
+        $beforeNotification = ChangeNotification::snapshot($company);
 
          $company->user_id = Auth::user()->id;
          $company->title = $request->input('title');
@@ -329,10 +329,7 @@ class CompanyController extends Controller
              }
      $company->save();
 
-     $notification = array(
-     'message' => 'Company updated successfully',
-     'alert-type' => 'info'
-     );
+     $notification = ChangeNotification::updated('company', $beforeNotification ?? [], $company);
      return redirect(route('admin.companies.show', $company->id))->with($notification);
     }
 
@@ -359,11 +356,9 @@ class CompanyController extends Controller
     {
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('delete-companies'), 403);
       $company = Company::find($id);
+        $beforeNotification = ChangeNotification::snapshot($company);
        $company->delete();
-       $notification = array(
-       'message' => 'Company deleted successfully',
-       'alert-type' => 'info'
-       );
+       $notification = ChangeNotification::deleted('company', $company, $beforeNotification ?? null);
        return back()->with($notification);
     }
 

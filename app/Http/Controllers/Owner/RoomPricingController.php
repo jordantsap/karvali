@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Owner;
+use App\Services\ChangeNotification;
 use App\Http\Controllers\Controller;
 use App\Models\Room;
 use App\Models\RoomExtra;
@@ -23,50 +24,55 @@ class RoomPricingController extends Controller {
             'cancellation_free_days' => 'required|integer|min:0|max:365',
             'cancellation_fee_percent' => 'required|numeric|min:0|max:100',
         ]);
+        $beforeNotification = ChangeNotification::snapshot($room);
         $room->update($data);
-        return back()->with('success', __('panel.pricing_saved'));
+        return back()->with(ChangeNotification::updated('room_pricing', $beforeNotification, $room, ['min_nights','cancellation_free_days','cancellation_fee_percent']));
     }
     public function storeSeasonal(Request $request, Room $room) {
         $this->authorizeRoom($room);
         $seasonal = new RoomSeasonalPrice($this->validateSeasonal($request) + ['room_id' => $room->id]);
         $this->assertNoOverlap($seasonal);
         $seasonal->save();
-        return back()->with('success', __('panel.pricing_saved'));
+        return back()->with(ChangeNotification::created('seasonal_price', $seasonal, ['start_date','end_date','price','active']));
     }
     public function updateSeasonal(Request $request, Room $room, RoomSeasonalPrice $seasonal) {
         $this->authorizeRoom($room);
         abort_unless((int) $seasonal->room_id === (int) $room->id, 404);
+        $beforeNotification = ChangeNotification::snapshot($seasonal);
         $seasonal->fill($this->validateSeasonal($request));
         $this->assertNoOverlap($seasonal);
         $seasonal->save();
-        return back()->with('success', __('panel.pricing_saved'));
+        return back()->with(ChangeNotification::updated('seasonal_price', $beforeNotification, $seasonal));
     }
     public function destroySeasonal(Room $room, RoomSeasonalPrice $seasonal) {
         $this->authorizeRoom($room);
         abort_unless((int) $seasonal->room_id === (int) $room->id, 404);
+        $beforeNotification = ChangeNotification::snapshot($seasonal);
         $seasonal->delete();
-        return back()->with('success', __('panel.pricing_deleted'));
+        return back()->with(ChangeNotification::deleted('seasonal_price', $seasonal, $beforeNotification));
     }
     public function storeExtra(Request $request, Room $room) {
         $this->authorizeRoom($room);
         $extra = new RoomExtra($this->validateExtra($request) + ['room_id' => $room->id]);
         $extra->save();
         $this->saveExtraTranslations($request, $extra);
-        return back()->with('success', __('panel.pricing_saved'));
+        return back()->with(ChangeNotification::created('room_extra', $extra, ['price','charge_type','active']));
     }
     public function updateExtra(Request $request, Room $room, RoomExtra $extra) {
         $this->authorizeRoom($room);
         abort_unless((int) $extra->room_id === (int) $room->id, 404);
+        $beforeNotification = ChangeNotification::snapshot($extra);
         $extra->update($this->validateExtra($request));
         $this->saveExtraTranslations($request, $extra);
-        return back()->with('success', __('panel.pricing_saved'));
+        return back()->with(ChangeNotification::updated('room_extra', $beforeNotification, $extra));
     }
     public function destroyExtra(Room $room, RoomExtra $extra) {
         $this->authorizeRoom($room);
         abort_unless((int) $extra->room_id === (int) $room->id, 404);
         // Παλιές κρατήσεις κρατούν το snapshot τους (booking_extras.room_extra_id -> null).
+        $beforeNotification = ChangeNotification::snapshot($extra);
         $extra->delete();
-        return back()->with('success', __('panel.pricing_deleted'));
+        return back()->with(ChangeNotification::deleted('room_extra', $extra, $beforeNotification));
     }
     private function authorizeRoom(Room $room): void {
         $this->authorizeOwnership($room->accommodation?->user_id);

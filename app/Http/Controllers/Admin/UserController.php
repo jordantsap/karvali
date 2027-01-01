@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Role;
@@ -64,10 +66,7 @@ class UserController extends Controller
         $user->email_verified_at = Carbon::now();
         $user->roles()->sync($request->role);
         $user->save();
-        $notification = array(
-        'message' => 'User added successfully',
-        'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::created('user', $user, ['email', 'username']);
         return redirect(route('admin.users.index'))->with($notification);
     }
 
@@ -114,13 +113,13 @@ class UserController extends Controller
             // 'phone' => 'required|numeric',
         ]);
         $request->active? : $request['active']=0;
-        $user = User::where('id',$id)->update($request->except('_token','_method','role'));
-        User::find($id)->roles()->sync($request->role);
+        $user = User::findOrFail($id);
+        $beforeNotification = ChangeNotification::snapshot($user);
+        User::where('id',$id)->update($request->except('_token','_method','role'));
+        $user = User::findOrFail($id);
+        $user->roles()->sync($request->role);
 
-        $notification = array(
-        'message' => 'User updated successfully',
-        'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::updated('user', $beforeNotification ?? [], $user);
         return redirect(route('admin.users.index'))->with($notification);
     }
 
@@ -131,12 +130,10 @@ class UserController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function destroy($id)
-    {  $this->authorize('delete-users', 'App\User');
+    {
+        $user = \App\Models\User::find($id); $beforeNotification = ChangeNotification::snapshot($user);  $this->authorize('delete-users', 'App\User');
         User::where('id',$id)->delete();
-        $notification = array(
-        'message' => 'User deleted successfully',
-        'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::deleted('user', $user, $beforeNotification ?? null);
         return redirect(route('admin.users.index'))->with($notification);
     }
 }

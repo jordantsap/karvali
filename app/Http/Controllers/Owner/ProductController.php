@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\AttributeProduct;
@@ -132,9 +134,9 @@ class ProductController extends Controller
         CategoryOptionTemplates::applyFromRequest($product, $request, $customGroups);
 
 //        return $product->uploads();
-        toastr()->addSuccess('Accommodation was saved successfully.');
+        $notification = ChangeNotification::created('product', $product, ['price', 'stock', 'active', 'sku']);
 
-        return redirect(route('owner.products.show', $product->id));
+        return redirect(route('owner.products.show', $product->id))->with($notification);
     }
 
     /**
@@ -176,6 +178,7 @@ class ProductController extends Controller
      */
     public function update(Request $request, Product $product)
     {
+        $beforeNotification = ChangeNotification::snapshot($product);
         $this->authorizeOwnership($product->user_id);
         if ($request->filled('company_id')) $this->authorizeOwnership(\App\Models\Company::find($request->company_id)?->user_id);
         $request->validate(['price' => 'nullable|numeric|min:0', 'stock' => 'nullable|integer|min:1']);
@@ -216,9 +219,9 @@ class ProductController extends Controller
 
         $product->save();
 
-        toastr()->addSuccess('Product Updated successfully.');
+        $notification = ChangeNotification::updated('product', $beforeNotification ?? [], $product);
 
-        return redirect(route('owner.products.show', $product->id));
+        return redirect(route('owner.products.show', $product->id))->with($notification);
     }
 
     /**
@@ -230,12 +233,10 @@ class ProductController extends Controller
     public function destroy($id)
     {
         $product = Product::findOrFail($id);
+        $beforeNotification = ChangeNotification::snapshot($product);
         $this->authorizeOwnership($product->user_id);
         $product->delete();
-        $notification = array(
-            'message' => 'Product deleted successfully',
-            'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::deleted('product', $product, $beforeNotification ?? null);
         return back()->with($notification);
     }
 }

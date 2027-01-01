@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Services\ChangeNotification;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Session;
@@ -72,7 +74,7 @@ class InformationController extends Controller
   			$message->to('jordantsap@hotmail.gr');
   			$message->subject($data['subject']);
   		});
-  		\Session::flash('success', 'Ευχαριστούμε, το μύνημα σας εστάλη!');
+        \Session::flash('message', __('notifications.contact_sent', ['email' => $data['email']])); \Session::flash('alert-type', 'success');
   		return redirect(route('contact'));
     }
 }

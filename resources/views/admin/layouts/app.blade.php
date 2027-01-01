@@ -104,24 +104,16 @@
 
 <script>
 @if(Session::has('message'))
-var type = "{{ Session::get('alert-type', 'info') }}";
-switch(type){
-  case 'info':
-  toastr.info("{{ Session::get('message') }}");
-  break;
-
-  case 'warning':
-  toastr.warning("{{ Session::get('message') }}");
-  break;
-
-  case 'success':
-  toastr.success("{{ Session::get('message') }}");
-  break;
-
-  case 'error':
-  toastr.error("{{ Session::get('message') }}");
-  break;
-}
+toastr.options.positionClass = 'toast-bottom-left';
+toastr.options.timeOut = 9000;
+toastr.options.extendedTimeOut = 3000;
+toastr.options.closeButton = true;
+toastr.options.progressBar = true;
+var type = @json(Session::get('alert-type', 'info'));
+var message = @json(Session::get('message'));
+if (type === 'danger') type = 'error';
+if (['info','warning','success','error'].indexOf(type) === -1) type = 'info';
+toastr[type](message);
 @endif
 </script>
 <!-- jQuery UI 1.11.4 -->

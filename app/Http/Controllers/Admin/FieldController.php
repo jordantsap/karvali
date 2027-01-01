@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use App\Http\Controllers\Controller;
 use App\Models\Field;
 use App\Models\ProductType;
@@ -45,9 +47,9 @@ class FieldController extends Controller
     {
         Field::create($request->all());
 
-        toastr()->addSuccess('Field was saved successfully.');
+        $notification = ChangeNotification::created('field', $field, []);
 
-        return redirect(route('admin.fields.index'));
+        return redirect(route('admin.fields.index'))->with($notification);
     }
 
     /**
@@ -86,14 +88,15 @@ class FieldController extends Controller
      */
     public function update(Request $request, Field $field)
     {
+        $beforeNotification = ChangeNotification::snapshot($field);
 
         $field->update($request->all());
 
         $field->save();
 
-        toastr()->addSuccess('Field Updated successfully.');
+        $notification = ChangeNotification::updated('field', $beforeNotification ?? [], $field);
 
-        return redirect(route('admin.fields.show', $field->id));
+        return redirect(route('admin.fields.show', $field->id))->with($notification);
     }
 
     /**
@@ -104,11 +107,9 @@ class FieldController extends Controller
      */
     public function destroy($id)
     {
+        $field = \App\Models\Field::find($id); $beforeNotification = ChangeNotification::snapshot($field);
         Field::where('id',$id)->delete();
-        $notification = array(
-            'message' => 'Field deleted successfully',
-            'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::deleted('field', $field, $beforeNotification ?? null);
         return redirect(route('admin.fields.index'))->with($notification);
     }
 }

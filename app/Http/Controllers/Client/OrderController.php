@@ -1,5 +1,7 @@
 <?php
 namespace App\Http\Controllers\Client;
+
+use App\Services\ChangeNotification;
 use App\Http\Controllers\Controller;
 use App\Mail\OrderStatusChanged;
 use App\Models\Order;
@@ -14,6 +16,7 @@ class OrderController extends Controller {
     // Ακύρωση από πελάτη: μόνο δική του και μόνο Pending. Επαναφέρει απόθεμα.
     public function cancelMine(Order $order) {
         abort_unless((int) $order->user_id === (int) auth()->id(), 403);
+        $beforeNotification = ChangeNotification::snapshot($order);
         if ($order->status !== 'Pending' || !$order->applyStatus('Cancelled')) {
             return back()->withErrors(['cancel' => __('front.cannot_cancel_order')]);
         }
@@ -21,6 +24,6 @@ class OrderController extends Controller {
         if ($sellerEmail) {
             SafeMailer::queue(new OrderStatusChanged($order, $sellerEmail), ['order_id' => $order->id]);
         }
-        return back()->with('success', __('front.order_cancelled'));
+        return back()->with(ChangeNotification::updated('order', $beforeNotification, $order, ['status']));
     }
 }

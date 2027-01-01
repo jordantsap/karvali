@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAttributeRequest;
 use App\Models\Accommodation;
@@ -66,9 +68,9 @@ class AttributeController extends Controller
 
         $attribute->save();
 
-        toastr()->addSuccess('Attribute was saved successfully.');
+        $notification = ChangeNotification::created('attribute', $attribute, []);
 
-        return redirect(route('owner.attributes.index'));
+        return redirect(route('owner.attributes.index'))->with($notification);
     }
 
     /**
@@ -106,6 +108,7 @@ class AttributeController extends Controller
      */
     public function update(Request $request, Attribute $attribute)
     {
+        $beforeNotification = ChangeNotification::snapshot($attribute);
         $attribute = Attribute::find($attribute->id);
 
         $attribute->product_type_id = $request->product_type_id;
@@ -119,9 +122,9 @@ class AttributeController extends Controller
 
         $attribute->save();
 
-        toastr()->addSuccess('Attribute was Updated successfully.');
+        $notification = ChangeNotification::updated('attribute', $beforeNotification ?? [], $attribute);
 
-        return redirect(route('owner.attributes.show', $attribute->id));
+        return redirect(route('owner.attributes.show', $attribute->id))->with($notification);
     }
 
     /**
@@ -132,9 +135,10 @@ class AttributeController extends Controller
      */
     public function destroy($id)
     {
+        $attribute = \App\Models\Attribute::find($id); $beforeNotification = ChangeNotification::snapshot($attribute);
 //        $this->authorize('delete-products', 'App\Product');
         Attribute::where('id',$id)->delete();
-        toastr()->addSuccess('Attribute was deleted successfully.');
-        return redirect(route('owner.attributes.index'));
+        $notification = ChangeNotification::deleted('attribute', $attribute, $beforeNotification ?? null);
+        return redirect(route('owner.attributes.index'))->with($notification);
     }
 }

@@ -3,7 +3,6 @@
 @section('content')
 <div class="container">
 <h1>{{ __('front.my_bookings') }}</h1>
-@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 <table class="table">
 <tr><th>#</th><th>{{ __('panel.accommodation') }}</th><th>{{ __('panel.room') }}</th><th>{{ __('front.check_in') }}</th><th>{{ __('front.check_out') }}</th><th>{{ __('front.nights') }}</th><th>{{ __('front.total') }}</th><th>{{ __('panel.status') }}</th><th>{{ __('front.payment') }}</th><th></th></tr>

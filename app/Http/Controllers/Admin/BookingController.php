@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Admin;
+use App\Services\ChangeNotification;
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
@@ -20,16 +21,18 @@ class BookingController extends Controller {
         $this->authorizeAdmin();
         $paid = $booking->payment_method === 'deposit_transfer' && $booking->amount_paid < $booking->deposit_amount
             ? $booking->deposit_amount : $booking->total_price;
+        $beforeNotification = ChangeNotification::snapshot($booking);
         $booking->update(['amount_paid' => $paid,
             'payment_status' => $paid >= $booking->total_price ? 'paid' : 'deposit_paid']);
-        return back()->with('success', 'Booking #' . $booking->id . ': ' . $booking->payment_status);
+        return back()->with(ChangeNotification::updated('booking', $beforeNotification, $booking, ['payment_status','amount_paid']));
     }
     private function setStatus(Booking $booking, string $status) {
         $this->authorizeAdmin();
+        $beforeNotification = ChangeNotification::snapshot($booking);
         if (!$booking->applyStatus($status)) {
             return back()->withErrors(['status' => __('panel.cannot_change_booking_status')]);
         }
-        return back()->with('success', 'Booking #' . $booking->id . ': ' . $status);
+        return back()->with(ChangeNotification::updated('booking', $beforeNotification, $booking, ['status']));
     }
     private function authorizeAdmin(): void {
         abort_unless(auth()->user()?->hasAnyRole(['Super-Admin', 'Admin']), 403);

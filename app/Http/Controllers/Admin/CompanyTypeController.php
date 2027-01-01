@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\CompanyType;
@@ -34,9 +36,9 @@ class CompanyTypeController extends Controller
 
         $companyType->save();
 
-        toastr()->addSuccess('CompanyType was saved successfully.');
+        $notification = ChangeNotification::created('company_type', $companyType, []);
 
-        return redirect(route('admin.company-types.index'));
+        return redirect(route('admin.company-types.index'))->with($notification);
     }
 
     /**
@@ -47,12 +49,10 @@ class CompanyTypeController extends Controller
      */
     public function destroy($id)
     {
+        $companyType = \App\Models\CompanyType::find($id); $beforeNotification = ChangeNotification::snapshot($companyType);
         //   $ this->authorize('delete-products', 'App\Product');
         CompanyType::where('id',$id)->delete();
-        $notification = array(
-            'message' => 'CompanyType deleted successfully',
-            'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::deleted('company_type', $companyType, $beforeNotification ?? null);
         return redirect(route('admin.company-types.index'))->with($notification);
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+
 use App\Helpers\GetInputs;
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
@@ -122,9 +124,9 @@ class AccommodationController extends Controller
         $accommodation->save();
 
 //        return $accommodation->uploads();
-        toastr()->addSuccess('Accommodation was saved successfully.');
+        $notification = ChangeNotification::created('accommodation', $accommodation, ['active']);
 
-        return redirect(route('owner.accommodations.index'));
+        return redirect(route('owner.accommodations.index'))->with($notification);
 
     }
 
@@ -172,6 +174,7 @@ class AccommodationController extends Controller
      */
     public function update(Request $request, Accommodation $accommodation)
     {
+        $beforeNotification = ChangeNotification::snapshot($accommodation);
         $this->authorizeOwnership($accommodation->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
@@ -213,9 +216,9 @@ class AccommodationController extends Controller
         $accommodation->save();
 
 
-        toastr()->addSuccess('Accommodation Updated successfully.');
+        $notification = ChangeNotification::updated('accommodation', $beforeNotification ?? [], $accommodation);
 
-        return redirect(route('owner.accommodations.show', $accommodation->id));
+        return redirect(route('owner.accommodations.show', $accommodation->id))->with($notification);
     }
 
     /**
@@ -226,11 +229,12 @@ class AccommodationController extends Controller
      */
     public function destroy(Accommodation $accommodation)
     {
+        $beforeNotification = ChangeNotification::snapshot($accommodation);
         $this->authorizeOwnership($accommodation->user_id);
         Accommodation::where('id',$accommodation->id)->delete();
 
-        toastr()->addSuccess('Accommodation was deleted successfully.');
+        $notification = ChangeNotification::deleted('accommodation', $accommodation, $beforeNotification ?? null);
 
-        return redirect(route('owner.accommodations.index'));
+        return redirect(route('owner.accommodations.index'))->with($notification);
     }
 }

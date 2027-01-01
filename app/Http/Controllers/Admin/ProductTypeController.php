@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\ProductType;
@@ -41,9 +43,9 @@ class ProductTypeController extends Controller
 
         $productType->save();
 
-        toastr()->addSuccess('ProductType was saved successfully.');
+        $notification = ChangeNotification::created('product_type', $productType, []);
 
-        return redirect(route('admin.product-types.index'));
+        return redirect(route('admin.product-types.index'))->with($notification);
     }
 
     public function show(ProductType $productType)
@@ -63,12 +65,10 @@ class ProductTypeController extends Controller
      */
     public function destroy($id)
     {
+        $productType = \App\Models\ProductType::find($id); $beforeNotification = ChangeNotification::snapshot($productType);
         //   $ this->authorize('delete-products', 'App\Product');
         ProductType::where('id',$id)->delete();
-        $notification = array(
-            'message' => 'CompanyType deleted successfully',
-            'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::deleted('product_type', $productType, $beforeNotification ?? null);
         return redirect(route('admin.product-types.index'))->with($notification);
     }
 
@@ -87,21 +87,23 @@ class ProductTypeController extends Controller
     {
         $group = new ProductTypeOptionGroup(['product_type_id' => $productType->id]);
         $this->fillTemplateGroup($group, $this->validateTemplateGroup($request));
-        return back()->with('success', __('product_options.group_saved'));
+        return back()->with(isset($beforeNotification) ? ChangeNotification::updated('template_group', $beforeNotification, $group) : ChangeNotification::created('template_group', $group, ['selection_type','is_required','min_select','max_select','active']));
     }
 
     public function updateTemplateGroup(Request $request, ProductType $productType, ProductTypeOptionGroup $group)
     {
         abort_unless((int) $group->product_type_id === (int) $productType->id, 404);
+        $beforeNotification = ChangeNotification::snapshot($group);
         $this->fillTemplateGroup($group, $this->validateTemplateGroup($request));
-        return back()->with('success', __('product_options.group_saved'));
+        return back()->with(isset($beforeNotification) ? ChangeNotification::updated('template_group', $beforeNotification, $group) : ChangeNotification::created('template_group', $group, ['selection_type','is_required','min_select','max_select','active']));
     }
 
     public function destroyTemplateGroup(ProductType $productType, ProductTypeOptionGroup $group)
     {
         abort_unless((int) $group->product_type_id === (int) $productType->id, 404);
+        $beforeNotification = ChangeNotification::snapshot($group);
         $group->delete();
-        return back()->with('success', __('product_options.group_deleted'));
+        return back()->with(ChangeNotification::deleted('template_group', $group, $beforeNotification ?? null));
     }
 
     public function storeTemplateOption(Request $request, ProductType $productType, ProductTypeOptionGroup $group)
@@ -109,21 +111,23 @@ class ProductTypeController extends Controller
         abort_unless((int) $group->product_type_id === (int) $productType->id, 404);
         $option = new ProductTypeOption(['product_type_option_group_id' => $group->id]);
         $this->fillTemplateOption($option, $this->validateTemplateOption($request));
-        return back()->with('success', __('product_options.option_saved'));
+        return back()->with(isset($beforeNotification) ? ChangeNotification::updated('template_option', $beforeNotification, $option) : ChangeNotification::created('template_option', $option, ['price_delta','is_default','active']));
     }
 
     public function updateTemplateOption(Request $request, ProductType $productType, ProductTypeOption $option)
     {
         abort_unless((int) $option->group->product_type_id === (int) $productType->id, 404);
+        $beforeNotification = ChangeNotification::snapshot($option);
         $this->fillTemplateOption($option, $this->validateTemplateOption($request));
-        return back()->with('success', __('product_options.option_saved'));
+        return back()->with(isset($beforeNotification) ? ChangeNotification::updated('template_option', $beforeNotification, $option) : ChangeNotification::created('template_option', $option, ['price_delta','is_default','active']));
     }
 
     public function destroyTemplateOption(ProductType $productType, ProductTypeOption $option)
     {
         abort_unless((int) $option->group->product_type_id === (int) $productType->id, 404);
+        $beforeNotification = ChangeNotification::snapshot($option);
         $option->delete();
-        return back()->with('success', __('product_options.option_deleted'));
+        return back()->with(ChangeNotification::deleted('template_option', $option, $beforeNotification ?? null));
     }
 
     private function validateTemplateGroup(Request $request): array

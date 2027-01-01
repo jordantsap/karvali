@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Newsletter;
@@ -49,10 +51,7 @@ class NewsletterController extends Controller
 
       $newsletter->save();
 
-      $notification = array(
-      'message' => 'Newsletter added successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::created('newsletter', $newsletter, ['email']);
       return redirect(route('admin.newsletters.index'))->with($notification);
     }
 
@@ -97,15 +96,13 @@ class NewsletterController extends Controller
           ]);
 
       $newsletter = Newsletter::findOrFail($id);
+        $beforeNotification = ChangeNotification::snapshot($newsletter);
       $newsletter->email = $request->email;
       $newsletter->name = $request->name;
 
       $newsletter->save();
 
-      $notification = array(
-      'message' => 'Newsletter added successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::updated('newsletter', $beforeNotification ?? [], $newsletter);
       return redirect(route('admin.newsletters.index'))->with($notification);
     }
 
@@ -117,11 +114,9 @@ class NewsletterController extends Controller
      */
     public function destroy($id)
     {
+        $newsletter = \App\Models\Newsletter::find($id); $beforeNotification = ChangeNotification::snapshot($newsletter);
         Newsletter::findOrFail($id)->delete();
-        $notification = array(
-        'message' => 'Newsletter deleted successfully',
-        'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::deleted('newsletter', $newsletter, $beforeNotification ?? null);
         return redirect(route('admin.newsletters.index'))->with($notification);
     }
 }
