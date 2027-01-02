@@ -53,7 +53,8 @@ class HomeLiveSearchTest extends TestCase
     {
         $this->get('/')->assertOk()
             ->assertDontSee('home-buy-products', false)
-            ->assertSee('buy-products-link', false)
+            ->assertDontSee('buy-products-link', false)
+            ->assertDontSee(__('front.buy_products'))
             ->assertSee('data-live-search', false)
             ->assertSee('data-live-search-input', false)
             ->assertSee('data-live-search-results', false)

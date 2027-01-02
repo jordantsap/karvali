@@ -49,10 +49,10 @@ class BuyFlowFrontTest extends TestCase
         } $this->product->save();
     }
 
-    public function test_guest_sees_buy_link_and_how_to_buy_steps_on_markets()
+    public function test_guest_sees_how_to_buy_steps_on_markets_without_duplicate_buy_link()
     {
         $this->get('/markets')->assertOk()
-            ->assertSee('Buy products')->assertSee('buy-products-link', false)
+            ->assertDontSee('Buy products')->assertDontSee('buy-products-link', false)
             ->assertSee('How to buy')->assertSee('Step 1')->assertSee('Choose a shop')
             ->assertSee('Step 2')->assertSee('Choose product and ingredients')
             ->assertSee('Step 3')->assertSee('Cart and checkout');
