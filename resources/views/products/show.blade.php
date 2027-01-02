@@ -40,9 +40,10 @@
               <li class="list-group-item bold">
                 <h3>{{__('single.productcode')}} {{ $product->sku }}</h3></li>
 
-              <li class="list-group-item bold"><h3>{{__('single.price')}} {{ number_format($product->price, 2) }} € <small>({{ __('product_options.without_vat') }})</small></h3></li>
+              <li class="list-group-item bold"><h3>{{__('single.price')}} {{ number_format($product->effectivePrice(), 2) }} € <small>({{ __('product_options.without_vat') }})</small></h3></li>
 
               <li class="list-group-item bold" style="border: none !important;">
+                @include('products.partials.efood-meta', ['product' => $product])
                 @include('products.partials.options-form')
               </li>
           </ul>

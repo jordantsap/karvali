@@ -94,7 +94,9 @@ class CheckoutController extends Controller
             $calc = ShopTotals::calculate($lines, $data['delivery_method'], $data['payment_method']);
             foreach ($calc['groups'] as $companyId => $groupTotals) {
                 $company = $companyId ? Company::find($companyId) : null;
-                if ($company && isset($company->orders_open) && !$company->orders_open) { throw ValidationException::withMessages(['cart' => __('front.company_closed')]); }
+                if ($company && ((isset($company->orders_open) && !$company->orders_open) || !empty($company->holiday_mode) || ((is_array($company->opening_hours) && $company->opening_hours) || (is_array($company->closed_days) && $company->closed_days)) && !$company->is_open_now)) { throw ValidationException::withMessages(['cart' => __('front.company_closed')]); }
+                if ($company && $data['delivery_method'] === 'shipping' && isset($company->delivery_enabled) && !$company->delivery_enabled) { throw ValidationException::withMessages(['cart' => __('efood.delivery_unavailable')]); }
+                if ($company && $data['delivery_method'] === 'pickup' && isset($company->pickup_enabled) && !$company->pickup_enabled) { throw ValidationException::withMessages(['cart' => __('efood.pickup_unavailable')]); }
                 if ($company && (float)($company->minimum_order ?? 0) > 0 && (float)$groupTotals['subtotal'] < (float)$company->minimum_order) { throw ValidationException::withMessages(['cart' => __('front.minimum_order', ['amount' => number_format((float)$company->minimum_order,2)])]); }
                 $group = collect($lines)->filter(fn ($l) => ($l['product']->company_id ?? 0) == $companyId);
                 $subtotal = $groupTotals['subtotal'];

@@ -28,10 +28,14 @@ class CompanyTypeController extends Controller
     }
     public function store(Request $request)
     {
+        $request->validate(['el.title' => 'required|string|max:255', 'en.title' => 'nullable|string|max:255']);
         $companyType = new CompanyType();
-
-        foreach (config('translatable.locales') as $locale => $lang) {
-            $companyType->translateOrNew($locale)->title = $request->{$locale}['title'];
+        foreach (['el', 'en'] as $locale) {
+            $title = $request->input($locale . '.title');
+            if ($title) {
+                $companyType->translateOrNew($locale)->title = $title;
+                $companyType->translateOrNew($locale)->slug = \Illuminate\Support\Str::slug($title);
+            }
         }
 
         $companyType->save();

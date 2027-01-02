@@ -46,6 +46,7 @@ class Order extends Model
     public function scopeFilter($query, array $filters)
     {
         return $query
+            ->when(!empty($filters['company_id']), fn ($q) => $q->where('company_id', $filters['company_id']))
             ->when(!empty($filters['status']), fn ($q) => $q->where('status', $filters['status']))
             ->when(!empty($filters['from']), fn ($q) => $q->whereDate('created_at', '>=', $filters['from']))
             ->when(!empty($filters['to']), fn ($q) => $q->whereDate('created_at', '<=', $filters['to']))

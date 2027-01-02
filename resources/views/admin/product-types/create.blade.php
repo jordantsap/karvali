@@ -1,53 +1,26 @@
 @extends('admin.layouts.app')
-
 @section('content')
-    <!-- Content Wrapper. Contains page content -->
-    <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
-        <section class="content-header">
-            <h1>
-                {{ __('panel.create_new_product_type') }}
-                {{-- <small>{{ __('panel.it_all_starts_here') }}</small> --}}
-            </h1>
-        </section>
-        @include('partials.alerts')
-
-        <!-- Main content -->
-        <section class="content">
-
-            <!-- Default box -->
-            <div class="box">
-                <form method="post" action="{{ route('admin.product-types.store') }}">
-                    @csrf
-                    <div class="box-body">
-
-                        @foreach (config('translatable.locales') as $locale => $lang)
-
-                            <div class="form-group{{ $errors->has('title') ? ' has-error' : '' }}">
-                                <label for="title" class="control-label">{{ __('form.title') }} ({{$lang}})</label>
-                                <input id="title" type="text" class="form-control" name="{{$locale}}[title]" value="{{ old('title') }}" required>
-
-                                @if ($errors->has('title'))
-                                    <span class="help-block">
-                          <strong>{{ $errors->first('title') }}</strong>
-                      </span>
-                                @endif
-                            </div>
-
-                        @endforeach
-
-                        <div class="form-group">
-                            <button type="submit" class="btn btn-primary">{{ __('front.submit') }}</button>
-                        </div>
+<div class="content-wrapper">
+    <section class="content-header"><h1>{{ __('panel.create_new_product_type') }}</h1></section>
+    <section class="content"><div class="box">
+        <form method="post" action="{{ route('admin.product-types.store') }}">
+            @csrf
+            <div class="box-body">
+                @foreach(['el', 'en'] as $locale)
+                    <div class="form-group{{ $errors->has($locale . '.title') ? ' has-error' : '' }}">
+                        <label for="title_{{ $locale }}">{{ __('efood.title') }} {{ strtoupper($locale) }}</label>
+                        <input id="title_{{ $locale }}" type="text" class="form-control"
+                               name="{{ $locale }}[title]" maxlength="255"
+                               value="{{ old($locale . '.title') }}" @if($locale === 'el') required @endif>
+                        @error($locale . '.title')<span class="help-block"><strong>{{ $message }}</strong></span>@enderror
                     </div>
-                    <!-- /.box-body -->
-
-                </form>
+                @endforeach
             </div>
-            <!-- /.box -->
-
-        </section>
-        <!-- /.content -->
-    </div>
-    <!-- /.content-wrapper -->
+            <div class="box-footer">
+                <button type="submit" class="btn btn-primary">{{ __('efood.save') }}</button>
+                <a class="btn btn-default" href="{{ route('admin.product-types.index') }}">{{ __('panel.back') }}</a>
+            </div>
+        </form>
+    </div></section>
+</div>
 @endsection

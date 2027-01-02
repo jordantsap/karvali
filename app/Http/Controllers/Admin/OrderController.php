@@ -3,6 +3,7 @@ namespace App\Http\Controllers\Admin;
 use App\Services\ChangeNotification;
 use App\Http\Controllers\Controller;
 use App\Mail\OrderStatusChanged;
+use App\Models\Company;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use App\Services\SafeMailer;
@@ -10,10 +11,11 @@ use App\Services\SafeMailer;
 class OrderController extends Controller {
     public function index(Request $request) {
         $this->authorizeAdmin();
-        $filters = $request->only(['status', 'from', 'to', 'search']);
+        $filters = $request->only(['status', 'from', 'to', 'search', 'company_id']);
+        $companies = Company::withTranslation()->orderBy('id')->get();
         $orders = Order::with('company.user', 'user', 'lines')
             ->filter($filters)->latest()->paginate(20)->withQueryString();
-        return view('admin.orders.index', compact('orders', 'filters'));
+        return view('admin.orders.index', compact('orders', 'filters', 'companies'));
     }
     public function confirm(Order $order) { return $this->setStatus($order, 'Confirmed'); }
     public function ship(Order $order) { return $this->setStatus($order, 'Shipped'); }

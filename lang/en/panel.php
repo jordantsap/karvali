@@ -486,4 +486,5 @@ return [
     'subtotal' => 'Subtotal',
     'shipping' => 'Shipping',
     'total' => 'Total',
+    'invalid_iban' => 'The IBAN is not valid.',
 ];

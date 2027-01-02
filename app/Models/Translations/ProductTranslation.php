@@ -18,6 +18,7 @@ class ProductTranslation extends Model
     'slug',
     'header',
     'description',
+    'ingredients',
   ];
 
     /**

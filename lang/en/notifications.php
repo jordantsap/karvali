@@ -70,6 +70,7 @@ return [
         'nights' => 'nights', 'total_price' => 'total price', 'cancellation_fee' => 'cancellation fee',
         'charge_type' => 'charge type', 'quantity' => 'quantity',
         'image' => 'photo', 'photo' => 'photo', 'avatar' => 'profile photo',
+        'menu_sort_order'=>'menu order','preparation_minutes'=>'preparation minutes','unit_type'=>'unit','weight_or_volume'=>'weight/volume','vat_rate'=>'VAT %','discount_price'=>'discount price','discount_start'=>'discount start','discount_end'=>'discount end','allergens'=>'allergens','ingredients'=>'ingredients','calories'=>'calories','menu_template'=>'menu template','area'=>'area','postcode'=>'postcode','latitude'=>'latitude','longitude'=>'longitude','opening_hours'=>'opening hours','closed_days'=>'closed days','holiday_mode'=>'holiday mode','delivery_enabled'=>'delivery','pickup_enabled'=>'pickup','delivery_fee'=>'delivery fee','free_delivery_threshold'=>'free delivery from','iban'=>'IBAN','beneficiary'=>'beneficiary','bank_name'=>'bank','payment_cash'=>'cash','payment_card'=>'card','payment_pos'=>'POS','payment_bank_transfer'=>'bank transfer',
         'logo' => 'logo', 'file' => 'file',
     ],
 ];

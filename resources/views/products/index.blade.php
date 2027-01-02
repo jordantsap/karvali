@@ -78,7 +78,7 @@
                                                     href="{{ route('front.company', $product->company->slug) }}"><br>{{ Str::limit($product->company->title, 10) }}</a>
                                             </h4>
                                         </div>
-                                        <h4 class="col-xs-4"><b>{{ __('page.price') }}</b> <br>€ {{ $product->price }}
+                                        <h4 class="col-xs-4"><b>{{ __('page.price') }}</b> <br>€ {{ number_format($product->effectivePrice(),2) }}
                                         </h4>
                                     </div>
                                     <div class="row">

@@ -13,7 +13,7 @@
     $hasOldOptions = old('options') !== null;
 @endphp
 <form id="cartstore" action="{{ route('cart.store') }}" method="post"
-      data-base-price="{{ number_format($product->price, 2, '.', '') }}">
+      data-base-price="{{ number_format($product->effectivePrice(), 2, '.', '') }}">
     {{ csrf_field() }}
     <input type="hidden" name="id" value="{{ $product->id }}">
 
@@ -72,15 +72,15 @@
 
     <p>
         {{ __('product_options.unit_price') }}:
-        <strong><span data-option-unit-price>{{ number_format($product->price, 2) }}</span> €</strong><br>
+        <strong><span data-option-unit-price>{{ number_format($product->effectivePrice(), 2) }}</span> €</strong><br>
         {{ __('product_options.total') }}:
-        <strong><span data-option-total>{{ number_format($product->price, 2) }}</span> €</strong>
+        <strong><span data-option-total>{{ number_format($product->effectivePrice(), 2) }}</span> €</strong>
         <small>({{ __('product_options.without_vat') }})</small>
     </p>
 
     <button id="btn" type="submit" class="btn btn-primary btn-block">{{ __('single.addtocart') }}</button>
     <div id="sticky-buy-bar" style="position:sticky;bottom:0;z-index:20;background:#fff;border-top:2px solid #337ab7;padding:10px;margin-top:10px">
-        <strong>{{ __('product_options.total') }}: <span data-option-total>{{ number_format($product->price, 2) }}</span> €</strong>
+        <strong>{{ __('product_options.total') }}: <span data-option-total>{{ number_format($product->effectivePrice(), 2) }}</span> €</strong>
         <small>({{ __('product_options.without_vat') }})</small>
         <button type="submit" class="btn btn-success btn-block">{{ __('single.addtocart') }}</button>
     </div>

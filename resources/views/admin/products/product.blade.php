@@ -1,156 +1,23 @@
 @extends('admin.layouts.app')
-
 @section('content')
-<!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
-  <!-- Content Header (Page header) -->
-  <section class="content-header">
-    <h1>
-      Product : {{$product->title}}
-      @can ('update-products', App\Models\Product::class)
-        <small><a class="btn btn-primary" href="{{route('admin.products.edit', $product->id)}}">{{ __('panel.edit') }}</a>
-      @endcan
-            - <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
-    </h1>
-  </section>
-
-  <!-- Main content -->
-  <section class="content">
-
-    <!-- Default box -->
-    <div class="box">
-      <div class="box-body">
-      <div class="row">
-        <div class="col-xs-8">
-          <div class="form-group{{ $errors->has('title') ? ' has-error' : '' }}">
-            <label for="title">{{ __('panel.name') }}</label>
-            <div class="input-group">
-              <input type="text" value="{{ $product->title }}" class="form-control" name="title" placeholder="{{ $product->title }}">
-              <span class="input-group-addon">
-                <span class="glyphicon glyphicon-home"></span>
-              </span>
-            </div>
-          </div>
-        </div>
-        <div class="form-group col-xs-4">
-          <label for="category">{{ __('front.category') }}</label>
-          <div class="form-control" name="category" id="category" disabled>
-            @if( ! empty($product->category)){{ $product->category->title }}
-                @else Null
-            @endif
-          </div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col-xs-2 form-group">
-          <label for="active"> {{ __('panel.active') }}
-            <input type="checkbox" name="active" value="1" @if ($product->active == 1)
-              {{'checked'}}
-            @endif>
-          </label>
-        </div>
-        <div class="col-xs-3">
-          <div class="form-group{{ $errors->has('sku') ? ' has-error' : '' }}">
-            <label for="sku">{{ __('panel.product_code_2') }}</label>
-              <div class="input-group">
-              <input type="text" value="{{ $product->sku }}" class="form-control" name="sku" placeholder="{{ __('front.price') }}" required>
-              <span class="input-group-addon">
-                <span class="glyphicon glyphicon-euro"></span>
-              </span>
-            </div>
-          </div>
-        </div>
-        <div class="col-xs-3">
-          <div class="form-group{{ $errors->has('price') ? ' has-error' : '' }}">
-            <label for="price">{{ __('front.price') }}</label>
-              <div class="input-group">
-              <input type="text" value="{{ $product->price }}" class="form-control" name="price" placeholder="{{ __('front.price') }}" required>
-              <span class="input-group-addon">
-                <span class="glyphicon glyphicon-euro"></span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-xs-4">
-          <div class="form-group{{ $errors->has('company_id') ? ' has-error' : '' }}">
-            <label for="company_id">{{ __('panel.company') }}</label>
-            @if ($errors->has('company_id'))
-              <strong class="text-danger">{{ $errors->first('company_id') }}</strong>
-            @endif
-            <div class="input-group">
-              <select id="company_id" value="{{ $product->company_id }}" name="company_id" class="form-control" required>
-                <option value="">{{ __('front.select') }}</option>
-                @foreach(auth()->user()->companies as $company)
-                  <option value="{{ $company->id }}" {{$product->company_id == $company->id? "selected" : ''}}>{{ $company->title }}</option>
-                @endforeach
-              </select>
-              <span class="input-group-addon">
-                <span class="glyphicon glyphicon-list"></span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="header">{{ __('panel.header') }}</label>
-        <div class="input-group">
-          <img width="100%" height="200" src="{{asset('images/products/'.$product->header)}}" alt="{{$product->title}}">
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col-xs-3 form-group">
-          <label for="logo">{{ __('front.logo') }}</label>
-          <div class="input-group">
-            <img width="200" height="200" src="{{asset('images/products/'.$product->logo)}}" alt="{{$product->title}}">
-          </div>
-        </div>
-        <div class="col-xs-3 form-group">
-          <label for="image1">{{ __('panel.homepage_image') }}</label>
-          <div class="input-group">
-            <img width="200" height="200" src="{{asset('images/products/'.$product->image1)}}" alt="{{$product->title}}">
-          </div>
-        </div>
-        <div class="col-xs-3 form-group">
-          <label for="image2">{{ __('panel.image_2') }}</label>
-          <div class="col-xs-3 input-group">
-            <img width="200" height="200" src="{{asset('images/products/'.$product->image2)}}" alt="{{$product->title}}">
-          </div>
-        </div>
-        <div class="col-xs-3 form-group">
-          <label for="image3">{{ __('panel.images_3') }}</label>
-          <div class="input-group">
-            <img width="200" height="200" src="{{asset('images/products/'.$product->image3)}}" alt="{{$product->title}}">
-          </div>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col-xs-12">
-          <div class="form-group{{ $errors->has('description') ? ' has-error' : '' }}">
-            <label for="description">{{ __('front.description') }}</label>
-            <div class="input-group">
-              <textarea name="description" id="description" class="form-control"
-                rows="5" required>{{ $product->description }}</textarea>
-              <span class="input-group-addon">
-                <span class="glyphicon glyphicon-info-sign"></span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </form>
-  </div>
-        <!-- /.box-body -->
-    </div>
-    <!-- /.box -->
-
-  </section>
-  <!-- /.content -->
+ <section class="content-header"><h1>{{ $product->title }} <small><a class="btn btn-primary" href="{{ route('admin.products.edit',$product->id) }}">{{ __('panel.edit') }}</a> <a class="btn btn-info" href="{{ route('admin.products.options.index',$product->id) }}">{{ __('product_options.manage') }}</a></small></h1></section>
+ <section class="content"><div class="box"><div class="box-body">
+  <dl class="dl-horizontal">
+   <dt>{{ __('efood.company') }}</dt><dd>{{ $product->company?->title }}</dd>
+   <dt>{{ __('efood.menu_category') }}</dt><dd>{{ $product->category?->title }}</dd>
+   <dt>{{ __('efood.sku') }}</dt><dd>{{ $product->sku }}</dd>
+   <dt>{{ __('efood.price') }}</dt><dd>{{ number_format($product->price,2) }} €</dd>
+   <dt>{{ __('efood.discount_price') }}</dt><dd>{{ $product->discount_price ? number_format($product->discount_price,2).' €' : '—' }}</dd>
+   <dt>{{ __('efood.stock') }}</dt><dd>{{ $product->stock }}</dd>
+   <dt>{{ __('efood.unit_type') }}</dt><dd>{{ __('efood.unit_'.$product->unit_type) }} {{ $product->weight_or_volume }}</dd>
+   <dt>{{ __('efood.vat_rate') }}</dt><dd>{{ $product->vat_rate }}%</dd>
+   <dt>{{ __('efood.preparation_minutes') }}</dt><dd>{{ $product->preparation_minutes }}</dd>
+   <dt>{{ __('efood.calories') }}</dt><dd>{{ $product->calories }}</dd>
+   <dt>{{ __('efood.allergens') }}</dt><dd>{{ collect($product->allergens ?? [])->map(fn($a)=>__('efood.allergen_'.$a))->implode(', ') }}</dd>
+   <dt>{{ __('efood.ingredients') }}</dt><dd>{{ $product->ingredients }}</dd>
+   <dt>{{ __('efood.description') }}</dt><dd>{{ strip_tags($product->description ?? '') }}</dd>
+  </dl>
+ </div></div></section>
 </div>
-<!-- /.content-wrapper -->
 @endsection

@@ -34,20 +34,18 @@ class Company extends Model implements TranslatableContract
     'image1',
     'image2',
     'image3',
-    'days',
-    'schedule',
-    'openhours',
     'telephone',
     'website',
     'email',
     'facebook',
     'twitter',
     'active',
-    'creditcard','orders_open','minimum_order','delivery_minutes',
+    'creditcard','orders_open','minimum_order','delivery_minutes','menu_template','address','area','postcode','latitude','longitude','opening_hours','closed_days','holiday_mode','delivery_enabled','pickup_enabled','delivery_fee','free_delivery_threshold','preparation_minutes','iban','beneficiary','bank_name','payment_cash','payment_card','payment_pos','payment_bank_transfer',
     // 'description',
   ];
 
     protected $appends = ['is_open_now'];
+    protected $hidden = ['iban'];
 
     // Η στήλη delivery είναι NOT NULL χωρίς default στη βάση.
     protected $attributes = ['delivery' => 'No'];
@@ -102,8 +100,7 @@ class Company extends Model implements TranslatableContract
 //    }
 
     protected $casts = [
-        'days' => 'array',
-        'schedule' => 'array','orders_open'=>'boolean','minimum_order'=>'decimal:2',
+'orders_open'=>'boolean','minimum_order'=>'decimal:2','opening_hours'=>'array','closed_days'=>'array','holiday_mode'=>'boolean','delivery_enabled'=>'boolean','pickup_enabled'=>'boolean','delivery_fee'=>'decimal:2','free_delivery_threshold'=>'decimal:2','latitude'=>'decimal:7','longitude'=>'decimal:7','payment_cash'=>'boolean','payment_card'=>'boolean','payment_pos'=>'boolean','payment_bank_transfer'=>'boolean',
     ];
 
 
@@ -121,8 +118,21 @@ class Company extends Model implements TranslatableContract
      * @return bool
      */
     public function getIsOpenNowAttribute() {
-        $timeNow = Date('H:i:s'); // eg. 22.00.00
-        $today = strtolower(Carbon::now()->dayName); // eg. sunday
+        if ($this->holiday_mode) return false;
+        $today = strtolower(Carbon::now()->dayName);
+        if (in_array($today, (array) $this->closed_days, true)) return false;
+        $hours = is_array($this->opening_hours) ? ($this->opening_hours[$today] ?? null) : null;
+        if (is_array($hours) && array_key_exists('open', $hours)) {
+            if (empty($hours['open']) || empty($hours['from']) || empty($hours['to'])) return false;
+            $now = Carbon::now()->format('H:i');
+            return $hours['from'] <= $hours['to']
+                ? ($now >= $hours['from'] && $now <= $hours['to'])
+                : ($now >= $hours['from'] || $now <= $hours['to']);
+        }
+        if (!\Illuminate\Support\Facades\Schema::hasTable('company_shifts')) {
+            return (bool) ($this->orders_open ?? true);
+        }
+        $timeNow = Date('H:i:s');
 
         $today_shift = $this->shifts()->where('day',$today)
             ->where(function ($q) use ($timeNow) {

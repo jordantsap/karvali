@@ -56,7 +56,7 @@
                    <div class="row col-xs-4 col-sm-12"><h3><b>{{ __('page.category') }}</b> <a href="{{ route('front.products-category', $product->category->slug)}}">{{$product->category->title}}</a></h3> </div>
                    <div class="row">
                      <div class="col-xs-8"><h4><b>{{ __('page.company') }}</b> <a href="{{route('front.company',$product->company->slug)}}"><br>{{Str::limit($product->company->title, 10)}}</a></h4></div>
-                     <h4 class="col-xs-4"><b>{{ __('page.price') }}</b> <br>€ {{ $product->price }}</h4>
+                     <h4 class="col-xs-4"><b>{{ __('page.price') }}</b> <br>€ {{ number_format($product->effectivePrice(),2) }}</h4>
                    </div>
                    <div class="row">
                      <div class="col-xs-6">

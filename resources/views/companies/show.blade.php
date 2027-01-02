@@ -30,14 +30,13 @@
                         <h3>{{__('single.category')}} {{ $company->category?->name }}</h3>
                         <h3>{{__('single.manager')}} {{ $company->manager }}</h3>
                         <h3>{{__('single.telephone')}} {{ $company->telephone }}</h3>
-                        <h3>{{__('single.morninghours')}} {{ $company->morningtime }}</h3>
-                        <h3>{{__('single.afternoonhours')}} {{ $company->afternoontime }}</h3>
+                        @include('companies.partials.shop-meta', ['company' => $company])
                     </div>
 
                     <div class="col-xs-3">
 
                         <h3>{{__('single.productdelivery')}}
-                            <div class="divider"></div>{{ $company->delivery }}</h3>
+                            <div class="divider"></div>{{ $company->delivery_enabled ? __('efood.delivery_available') : __('efood.delivery_unavailable') }}</h3>
 
                     </div>
 

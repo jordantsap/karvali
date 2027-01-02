@@ -38,16 +38,13 @@
                                     @if($product->description)
                                         <p>{{ Str::limit(strip_tags($product->description), 120) }}</p>
                                     @endif
-                                    <p>
-                                        <strong>{{ number_format((float) $product->price, 2) }} €</strong>
-                                        <small>({{ __('product_options.without_vat') }})</small>
-                                    </p>
+                                    @include('products.partials.efood-meta', ['product' => $product])
                                     @if($product->sold_out)
                                         <span class="label label-danger">{{ __('front.sold_out') }}</span>
                                         <button type="button" class="btn btn-default btn-block" disabled>
                                             {{ __('front.sold_out') }}
                                         </button>
-                                    @elseif(!$company->orders_open)
+                                    @elseif(!$company->orders_open || $company->holiday_mode || (((is_array($company->opening_hours) && $company->opening_hours) || (is_array($company->closed_days) && $company->closed_days)) && !$company->is_open_now))
                                         <button type="button" class="btn btn-default btn-block" disabled>
                                             {{ __('front.shop_closed') }}
                                         </button>

@@ -15,10 +15,7 @@ class ProductTypeController extends Controller
 {
     public function index()
     {
-        $productTypes = ProductType::withTranslation()
-
-        // ->where('user_id', auth()->user()->id)
-
+        $productTypes = ProductType::withTranslation()->withCount(['products', 'optionTemplateGroups'])
             ->orderBy('created_at', 'desc')->get();
 
         return view('admin.product-types.index',compact('productTypes'));
@@ -34,10 +31,14 @@ class ProductTypeController extends Controller
     }
     public function store(Request $request)
     {
+        $request->validate(['el.title' => 'required|string|max:255', 'en.title' => 'nullable|string|max:255']);
         $productType = new ProductType();
-
-        foreach (config('translatable.locales') as $locale => $lang) {
-            $productType->translateOrNew($locale)->title = $request->{$locale}['title'];
+        foreach (['el', 'en'] as $locale) {
+            $title = $request->input($locale . '.title');
+            if ($title) {
+                $productType->translateOrNew($locale)->title = $title;
+                $productType->translateOrNew($locale)->slug = \Illuminate\Support\Str::slug($title);
+            }
         }
 
         $productType->save();

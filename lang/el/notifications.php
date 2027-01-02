@@ -70,6 +70,7 @@ return [
         'nights' => 'νύχτες', 'total_price' => 'συνολική τιμή', 'cancellation_fee' => 'χρέωση ακύρωσης',
         'charge_type' => 'τρόπος χρέωσης', 'quantity' => 'ποσότητα',
         'image' => 'φωτογραφία', 'photo' => 'φωτογραφία', 'avatar' => 'φωτογραφία προφίλ',
+        'menu_sort_order'=>'σειρά μενού','preparation_minutes'=>'λεπτά ετοιμασίας','unit_type'=>'μονάδα','weight_or_volume'=>'βάρος/όγκος','vat_rate'=>'ΦΠΑ %','discount_price'=>'τιμή προσφοράς','discount_start'=>'έναρξη προσφοράς','discount_end'=>'λήξη προσφοράς','allergens'=>'αλλεργιογόνα','ingredients'=>'συστατικά','calories'=>'θερμίδες','menu_template'=>'πρότυπο μενού','area'=>'περιοχή','postcode'=>'ταχυδρομικός κώδικας','latitude'=>'πλάτος','longitude'=>'μήκος','opening_hours'=>'ωράριο','closed_days'=>'κλειστές ημέρες','holiday_mode'=>'διακοπές','delivery_enabled'=>'παράδοση','pickup_enabled'=>'παραλαβή','delivery_fee'=>'χρέωση παράδοσης','free_delivery_threshold'=>'δωρεάν παράδοση από','iban'=>'IBAN','beneficiary'=>'δικαιούχος','bank_name'=>'τράπεζα','payment_cash'=>'μετρητά','payment_card'=>'κάρτα','payment_pos'=>'POS','payment_bank_transfer'=>'τραπεζική μεταφορά',
         'logo' => 'λογότυπο', 'file' => 'αρχείο',
     ],
 ];

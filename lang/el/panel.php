@@ -486,4 +486,5 @@ return [
     'subtotal' => 'Υποσύνολο',
     'shipping' => 'Αποστολή',
     'total' => 'Σύνολο',
+    'invalid_iban' => 'Το IBAN δεν είναι έγκυρο.',
 ];

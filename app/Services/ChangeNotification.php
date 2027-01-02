@@ -21,12 +21,12 @@ class ChangeNotification
     private const HIDE_VALUE = [
         'description', 'meta_description', 'meta_keywords', 'content', 'body',
         'image', 'image1', 'image2', 'image3', 'photo', 'avatar', 'logo',
-        'header', 'file', 'iban', 'bank_iban',
+        'header', 'file', 'iban', 'bank_iban', 'beneficiary', 'bank_name', 'ingredients', 'opening_hours', 'closed_days', 'allergens',
     ];
 
     private const MONEY = [
         'price', 'minimum_order', 'price_delta', 'amount_paid', 'setup_fee',
-        'monthly_price', 'yearly_price', 'total', 'billing_total',
+        'monthly_price', 'yearly_price', 'total', 'billing_total', 'discount_price', 'delivery_fee', 'free_delivery_threshold',
     ];
 
     public static function payload(string $message, string $type = 'success'): array
@@ -195,7 +195,7 @@ class ChangeNotification
             return __('notifications.empty');
         }
         if (is_bool($value) || in_array($field, ['active', 'is_active', 'sold_out', 'orders_open',
-                'is_required', 'is_default', 'auto_renew', 'featured', 'per_night'], true)) {
+                'is_required', 'is_default', 'auto_renew', 'featured', 'per_night', 'holiday_mode', 'delivery_enabled', 'pickup_enabled', 'payment_cash', 'payment_card', 'payment_pos', 'payment_bank_transfer'], true)) {
             return $value ? __('notifications.yes') : __('notifications.no');
         }
         if (is_array($value)) {
