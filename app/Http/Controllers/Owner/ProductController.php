@@ -3,7 +3,6 @@ namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Concerns\HandlesEfoodImages;
 use App\Http\Controllers\Controller;
-use App\Models\AttributeProduct;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\ProductType;
@@ -38,13 +37,13 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $this->authorizeOwnership(Company::find($request->company_id)?->user_id);
-        $request->validate(EfoodFields::productRules(true));
+        EfoodFields::validateProduct($request, true);
         $customGroups = CategoryOptionTemplates::validateRequest($request);
         $product = new Product();
         EfoodFields::fillProduct($product, $request);
         $product->user_id = auth()->id();
         $product->save();
-        $this->saveAttributes($product, $request);
+        EfoodFields::saveProductAttributes($product, $request);
         $this->saveEfoodImages($product, $request, 'products');
         $product->save();
         CategoryOptionTemplates::applyFromRequest($product, $request, $customGroups);
@@ -75,13 +74,13 @@ class ProductController extends Controller
     {
         $before = ChangeNotification::snapshot($product);
         $this->authorizeOwnership($product->user_id);
-        $request->validate(EfoodFields::productRules(false));
+        EfoodFields::validateProduct($request, false);
         if ($request->filled('company_id')) {
             $this->authorizeOwnership(Company::find($request->company_id)?->user_id);
         }
         EfoodFields::fillProduct($product, $request);
         $product->save();
-        $this->saveAttributes($product, $request, true);
+        EfoodFields::saveProductAttributes($product, $request, true);
         $this->saveEfoodImages($product, $request, 'products', true);
         $product->save();
         return redirect(route('owner.products.show', $product->id))
@@ -97,17 +96,5 @@ class ProductController extends Controller
         return back()->with(ChangeNotification::deleted('product', $product, $before));
     }
 
-    private function saveAttributes(Product $product, Request $request, bool $replace = false): void
-    {
-        if (!$request->exists('attributevalue')) return;
-        if ($replace) AttributeProduct::where('product_id', $product->id)->delete();
-        foreach ((array) $request->input('attributevalue', []) as $attributeId => $value) {
-            if ($value === null || $value === '') continue;
-            AttributeProduct::create([
-                'product_id' => $product->id,
-                'attribute_id' => (int) $attributeId,
-                'value' => $value,
-            ]);
-        }
-    }
+
 }

@@ -36,7 +36,7 @@
                 <input type="checkbox" name="sold_out" value="1" @checked(old('sold_out', $product?->sold_out ?? 0))> {{ __('efood.sold_out') }}
             </label></div></div>
         </div>
-        @livewire('category-field', ['productType' => $val('product_type')])
+        @livewire('category-field', ['productType' => $val('product_type'), 'productId' => $product?->id])
     </div>
 </div>
 
@@ -75,14 +75,16 @@
     <div class="box-header with-border"><h3 class="box-title">{{ __('efood.pricing') }}</h3></div>
     <div class="box-body"><div class="row">
         @foreach([
-            ['price', 'number', '0.01'], ['stock', 'number', '1'],
+            ['price', 'text', null], ['stock', 'number', '1'],
             ['menu_sort_order', 'number', '1'], ['preparation_minutes', 'number', '1'],
-            ['weight_or_volume', 'number', '0.001'], ['vat_rate', 'number', '0.01'],
-            ['discount_price', 'number', '0.01'], ['calories', 'number', '1'],
+            ['weight_or_volume', 'text', null], ['vat_rate', 'text', null],
+            ['discount_price', 'text', null], ['calories', 'number', '1'],
         ] as [$field, $type, $step])
             <div class="col-md-3"><div class="form-group">
                 <label for="{{ $field }}">{{ __('efood.' . $field) }}</label>
-                <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" step="{{ $step }}" min="0"
+                <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}"
+                       @if($step) step="{{ $step }}" @endif
+                       @if($type === 'number') min="0" @else inputmode="decimal" @endif
                        class="form-control" value="{{ $val($field, $field === 'vat_rate' ? 24 : ($field === 'stock' ? 1 : null)) }}">
             </div></div>
         @endforeach

@@ -6,7 +6,8 @@ use App\Http\Livewire\CategoryField;
 use App\Http\Livewire\ShopTypeField;
 use App\Models\Company;
 use App\Models\CompanyType;
-use App\Models\Field;
+use App\Models\Attribute;
+use App\Models\AttributeType;
 use App\Models\Membership;
 use App\Models\Order;
 use App\Models\Plan;
@@ -74,7 +75,17 @@ class EfoodAdminFieldsTest extends TestCase
         }
         $this->productType->save();
 
-        Field::create(['title' => 'Size', 'product_type_id' => $this->productType->id]);
+        $attributeType = AttributeType::create(['type' => 'checkbox']);
+        $sizeAttribute = Attribute::create([
+            'product_type_id' => $this->productType->id,
+            'attribute_type_id' => $attributeType->id,
+        ]);
+        foreach (['el' => 'Μέγεθος', 'en' => 'Size'] as $locale => $title) {
+            $t = $sizeAttribute->translateOrNew($locale);
+            $t->title = $title;
+            $t->slug = 'ef-size-' . $locale;
+        }
+        $sizeAttribute->save();
 
         $group = new ProductTypeOptionGroup([
             'product_type_id' => $this->productType->id,

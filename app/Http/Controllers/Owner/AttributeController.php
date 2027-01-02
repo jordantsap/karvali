@@ -6,11 +6,12 @@ use App\Services\ChangeNotification;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAttributeRequest;
-use App\Models\Accommodation;
+use App\Http\Requests\UpdateAttributeRequest;
 use App\Models\Attribute;
 use App\Models\AttributeType;
 use App\Models\ProductType;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class AttributeController extends Controller
 {
@@ -29,7 +30,7 @@ class AttributeController extends Controller
      */
     public function index()
     {
-        $attributes = Attribute::withTranslation()->get();
+        $attributes = Attribute::withTranslation()->with(['productType.translations', 'attributeType'])->orderBy('id')->get();
 
         return view('auth.attributes.index', compact('attributes'));
     }
@@ -41,10 +42,10 @@ class AttributeController extends Controller
      */
     public function create()
     {
-        $productTypes = ProductType::all();
-        $attributeTypes = AttributeType::all();
-
-        return view('auth.attributes.create', compact('productTypes','attributeTypes'));
+        $productTypes = ProductType::withTranslation()->orderBy('id')->get();
+        $attributeTypes = AttributeType::ensureDefaults();
+        $attribute = null;
+        return view('auth.attributes.create', compact('productTypes', 'attributeTypes', 'attribute'));
     }
 
     /**
@@ -53,23 +54,19 @@ class AttributeController extends Controller
      * @param  \App\Http\Requests\StoreAttributeRequest  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(StoreAttributeRequest $request, Attribute $attribute)
+    public function store(StoreAttributeRequest $request)
     {
-        $attribute = new Attribute();
-
-        $attribute->product_type_id = $request->product_type;
-        $attribute->attribute_type_id = $request->attribute_type;
-
-        $attribute->save();
-
-        foreach (config('translatable.locales') as $locale => $lang) {
-            $attribute->translateOrNew($locale)->title = $request->{$locale}['title'];
-        }
-
-        $attribute->save();
-
+        $data = $request->validated();
+        $attribute = DB::transaction(function () use ($data) {
+            $attribute = Attribute::create([
+                'product_type_id' => $data['product_type'],
+                'attribute_type_id' => $data['attribute_type'],
+            ]);
+            $this->fillTitles($attribute, $data);
+            $attribute->save();
+            return $attribute;
+        });
         $notification = ChangeNotification::created('attribute', $attribute, []);
-
         return redirect(route('owner.attributes.index'))->with($notification);
     }
 
@@ -81,8 +78,7 @@ class AttributeController extends Controller
      */
     public function show(Attribute $attribute)
     {
-        $attribute = Attribute::with(['productType', 'attributeType'])->find($attribute->id)->get();
-
+        $attribute->load(['translations', 'productType.translations', 'attributeType']);
         return view('auth.attributes.show', compact('attribute'));
     }
 
@@ -94,8 +90,9 @@ class AttributeController extends Controller
      */
     public function edit(Attribute $attribute)
     {
-        $productTypes = ProductType::withTranslation()->get();
-        $attributeTypes = AttributeType::all();
+        $attribute->load('translations');
+        $productTypes = ProductType::withTranslation()->orderBy('id')->get();
+        $attributeTypes = AttributeType::ensureDefaults();
         return view('auth.attributes.edit', compact('attribute', 'productTypes', 'attributeTypes'));
     }
 
@@ -106,25 +103,29 @@ class AttributeController extends Controller
      * @param  \App\Models\Attribute  $attribute
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Attribute $attribute)
+    public function update(UpdateAttributeRequest $request, Attribute $attribute)
     {
         $beforeNotification = ChangeNotification::snapshot($attribute);
-        $attribute = Attribute::find($attribute->id);
-
-        $attribute->product_type_id = $request->product_type_id;
-        $attribute->attribute_type_id = $request->attribute_type_id;
-
-        $attribute->save();
-
-        foreach (config('translatable.locales') as $locale => $lang) {
-            $attribute->translateOrNew($locale)->title = $request->{$locale}['title'];
-        }
-
-        $attribute->save();
-
-        $notification = ChangeNotification::updated('attribute', $beforeNotification ?? [], $attribute);
-
+        $data = $request->validated();
+        DB::transaction(function () use ($attribute, $data) {
+            $attribute->product_type_id = $data['product_type'];
+            $attribute->attribute_type_id = $data['attribute_type'];
+            $this->fillTitles($attribute, $data);
+            $attribute->save();
+        });
+        $notification = ChangeNotification::updated('attribute', $beforeNotification, $attribute->fresh());
         return redirect(route('owner.attributes.show', $attribute->id))->with($notification);
+    }
+
+    private function fillTitles(Attribute $attribute, array $data): void
+    {
+        foreach (['el', 'en'] as $locale) {
+            $title = trim((string) ($data[$locale]['title'] ?? ''));
+            if ($title === '') continue;
+            $translation = $attribute->translateOrNew($locale);
+            $translation->title = $title;
+            $translation->slug = Str::slug($title);
+        }
     }
 
     /**

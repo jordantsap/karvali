@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Attribute;
+use App\Models\AttributeProduct;
 use App\Models\Company;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -22,7 +24,80 @@ class EfoodFields
     ];
     public const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
-    public static function productRules(bool $creating): array
+    /**
+     * Normalize Greek comma decimals and empty discount fields, then
+     * validate with translated messages. Empty discount values are
+     * always allowed; each discount date is independently optional.
+     */
+    public static function validateProduct(Request $request, bool $creating): array
+    {
+        self::normalizeProductRequest($request);
+        return $request->validate(
+            self::productRules($creating, $request),
+            self::productMessages(),
+            self::productAttributes()
+        );
+    }
+
+    public static function normalizeProductRequest(Request $request): void
+    {
+        $normalized = [];
+        foreach (['price', 'discount_price', 'weight_or_volume', 'vat_rate'] as $field) {
+            if (!$request->exists($field)) continue;
+            $value = $request->input($field);
+            if (is_string($value)) {
+                $value = trim(str_replace([' ', "\u{00a0}"], '', $value));
+                // Greek decimal comma: 8,50 -> 8.50. If both separators
+                // exist, dots are thousands separators: 1.234,56.
+                if (str_contains($value, ',')) {
+                    $value = str_contains($value, '.')
+                        ? str_replace(',', '.', str_replace('.', '', $value))
+                        : str_replace(',', '.', $value);
+                }
+            }
+            $normalized[$field] = ($value === '' ? null : $value);
+        }
+        foreach (['discount_start', 'discount_end'] as $field) {
+            if ($request->exists($field)) {
+                $value = $request->input($field);
+                $normalized[$field] = (is_string($value) && trim($value) === '') ? null : $value;
+            }
+        }
+        if ($normalized) $request->merge($normalized);
+    }
+
+    public static function productMessages(): array
+    {
+        return [
+            'price.numeric' => __('efood.validation_price_numeric'),
+            'discount_price.numeric' => __('efood.validation_discount_price_numeric'),
+            'discount_price.min' => __('efood.validation_discount_price_min'),
+            'discount_price.max' => __('efood.validation_discount_price_max'),
+            'discount_start.date' => __('efood.validation_discount_start_date'),
+            'discount_end.date' => __('efood.validation_discount_end_date'),
+            'discount_end.after_or_equal' => __('efood.validation_discount_end_after_start'),
+            'weight_or_volume.numeric' => __('efood.validation_weight_numeric'),
+            'vat_rate.numeric' => __('efood.validation_vat_numeric'),
+            'attributevalue.array' => __('efood.validation_attributes_array'),
+            'attributevalue.*.string' => __('efood.validation_attribute_value_string'),
+            'attributevalue.*.max' => __('efood.validation_attribute_value_max'),
+        ];
+    }
+
+    public static function productAttributes(): array
+    {
+        return [
+            'price' => __('efood.price'),
+            'discount_price' => __('efood.discount_price'),
+            'discount_start' => __('efood.discount_start'),
+            'discount_end' => __('efood.discount_end'),
+            'weight_or_volume' => __('efood.weight_or_volume'),
+            'vat_rate' => __('efood.vat_rate'),
+            'attributevalue' => __('efood.attributes'),
+        ];
+    }
+
+    public static function productRules(bool $creating, ?Request $request = null): array
     {
         $rules = [
             'company_id' => 'nullable|integer|exists:companies,id',
@@ -37,9 +112,22 @@ class EfoodFields
             'unit_type' => ['nullable', Rule::in(self::UNIT_TYPES)],
             'weight_or_volume' => 'nullable|numeric|min:0|max:100000',
             'vat_rate' => 'nullable|numeric|min:0|max:100',
-            'discount_price' => 'nullable|numeric|min:0|max:100000|lt:price',
+            'discount_price' => ['nullable', 'numeric', 'min:0', 'max:100000',
+                function ($attribute, $value, $fail) use ($request) {
+                    if ($value === null || $value === '' || !is_numeric($value)) return;
+                    $price = $request?->input('price');
+                    if ($price === null || $price === '' || !is_numeric($price) || (float) $price <= 0) {
+                        $fail(__('efood.validation_discount_price_requires_price'));
+                    } elseif ((float) $value >= (float) $price) {
+                        $fail(__('efood.validation_discount_price_lt_price'));
+                    }
+                }],
             'discount_start' => 'nullable|date',
-            'discount_end' => 'nullable|date|after_or_equal:discount_start',
+            'discount_end' => array_values(array_filter([
+                'nullable', 'date',
+                ($request && $request->filled('discount_start') && $request->filled('discount_end'))
+                    ? 'after_or_equal:discount_start' : null,
+            ])),
             'allergens' => 'nullable|array|max:14',
             'allergens.*' => [Rule::in(self::ALLERGENS)],
             'calories' => 'nullable|integer|min:0|max:100000',
@@ -50,7 +138,27 @@ class EfoodFields
             'image3' => 'nullable|image|max:5120',
             'imgfile' => 'nullable|array|max:20',
             'imgfile.*' => 'nullable|image|max:5120',
-            'attributevalue' => 'nullable|array',
+            'attributevalue_present' => 'nullable|boolean',
+            'attributevalue' => ['nullable', 'array', function ($attribute, $value, $fail) use ($request) {
+                if (!is_array($value)) return;
+                $ids = [];
+                foreach ($value as $id => $item) {
+                    if ($item === null || trim((string) $item) === '') continue;
+                    if (!is_numeric($id) || (int) $id <= 0) {
+                        $fail(__('efood.validation_attribute_not_in_category'));
+                        return;
+                    }
+                    $ids[] = (int) $id;
+                }
+                if (!$ids) return;
+                $productType = $request?->input('product_type');
+                $valid = Attribute::whereIn('id', $ids)
+                    ->when($productType, fn ($q) => $q->where('product_type_id', $productType))
+                    ->pluck('id')->map(fn ($id) => (int) $id)->all();
+                if (!$productType || array_diff($ids, $valid)) {
+                    $fail(__('efood.validation_attribute_not_in_category'));
+                }
+            }],
             'attributevalue.*' => 'nullable|string|max:255',
         ];
         foreach (['el', 'en'] as $locale) {
@@ -95,6 +203,23 @@ class EfoodFields
         self::fillTranslations($product, $request, [
             'title', 'meta_description', 'meta_keywords', 'description', 'ingredients',
         ]);
+    }
+
+    public static function saveProductAttributes(Product $product, Request $request, bool $replace = false): void
+    {
+        if (!$request->exists('attributevalue') && !$request->boolean('attributevalue_present')) return;
+        if ($replace) AttributeProduct::where('product_id', $product->id)->delete();
+        $validIds = Attribute::where('product_type_id', $product->product_type)
+            ->pluck('id')->map(fn ($id) => (int) $id)->all();
+        foreach ((array) $request->input('attributevalue', []) as $attributeId => $value) {
+            $attributeId = (int) $attributeId;
+            $value = is_string($value) ? trim($value) : $value;
+            if ($value === null || $value === '' || !in_array($attributeId, $validIds, true)) continue;
+            AttributeProduct::updateOrCreate(
+                ['product_id' => $product->id, 'attribute_id' => $attributeId],
+                ['value' => $value]
+            );
+        }
     }
 
     public static function companyRules(bool $creating): array
