@@ -111,7 +111,8 @@ class OwnDataIsolationTest extends TestCase
 
         $this->actingAs($this->users['customer'])->get('/manage/my-orders')->assertOk()
             ->assertSee('Own Shop Alpha el', false)->assertDontSee('Other Shop Beta el', false)
-            ->assertSee('1 ' . __('panel.orders_i_placed'), false);
+            ->assertSee(__('panel.orders_i_placed') . ': 1 παραγγελία', false)
+            ->assertSee(__('panel.action'), false);
         $this->actingAs($this->users['customer'])->get('/manage/my-bookings')->assertOk()
             ->assertSee('Own Room Alpha el', false)->assertDontSee('Other Room Beta el', false);
         $this->actingAs($this->users['customer'])->get('/manage/dashboard')->assertOk()

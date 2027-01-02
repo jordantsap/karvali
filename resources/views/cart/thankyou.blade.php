@@ -16,7 +16,11 @@
           <p>{{__('cart.confirmemailsend')}}</p>
           <p>{{ __('front.order_next_steps') }}</p>
           @auth
-            <a class="btn btn-primary btn-block" href="{{ route('admin.my-orders') }}">{{ __('panel.orders_i_placed') }}</a>
+            @hasrole('Customer')
+              <a class="btn btn-primary btn-block" href="{{ route('admin.my-orders') }}">{{ __('panel.orders_i_placed') }}</a>
+            @else
+              <a class="btn btn-primary btn-block" href="{{ route('admin.dashboard') }}">{{ __('panel.dashboard') }}</a>
+            @endhasrole
           @else
             <p>{{ __('front.guest_order_note') }}</p>
           @endauth

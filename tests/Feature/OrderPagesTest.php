@@ -122,7 +122,7 @@ class OrderPagesTest extends TestCase {
         $this->actingAs($this->customer)->get('/my-orders')->assertRedirect('/manage/my-orders');
         $this->actingAs($this->customer)->get('/manage/my-orders')->assertOk()
             ->assertSee('content-wrapper', false)
-            ->assertSee('1 '.__('panel.orders_i_placed'))
+            ->assertSee(__('panel.orders_i_placed').': '.trans_choice('panel.orders_i_placed_count', 1, ['count' => 1]))
             ->assertSee('<td>'.$mine->id.'<br>', false)
             ->assertDontSee('<td>'.$theirs->id.'<br>', false);
     }

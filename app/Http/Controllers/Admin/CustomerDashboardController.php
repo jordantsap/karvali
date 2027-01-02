@@ -18,6 +18,12 @@ use App\Services\SafeMailer;
  */
 class CustomerDashboardController extends Controller
 {
+    public function __construct()
+    {
+        // Only users with the Customer role (multi-role included).
+        $this->middleware('role:Customer');
+    }
+
     public function myOrders()
     {
         $orders = Order::with('company.translations', 'lines')

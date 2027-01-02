@@ -12,7 +12,7 @@ class RoomUpgradesTest extends TestCase {
     protected function setUp(): void {
         parent::setUp();
         $this->withoutMiddleware(\App\Http\Middleware\Language::class);
-        foreach (['Accommodation/Rooms Owner', 'Admin', 'Super-Admin'] as $role) Role::create(['name' => $role]);
+        foreach (['Accommodation/Rooms Owner', 'Admin', 'Super-Admin', 'Customer'] as $role) Role::create(['name' => $role]);
         Plan::create(['price' => 0, 'duration' => 30]);
         $this->owner = $this->makeUser('upowner', 'Accommodation/Rooms Owner');
         $type = new AccommodationType(); $type->forceFill([])->save();
@@ -131,7 +131,7 @@ class RoomUpgradesTest extends TestCase {
     }
     public function test_cancellation_snapshot_and_fee_inside_free_window() {
         $this->room->update(['cancellation_free_days' => 7, 'cancellation_fee_percent' => 50]);
-        $guest = $this->makeUser('guest1');
+        $guest = $this->makeUser('guest1', 'Customer');
         $this->actingAs($guest);
         $this->book(5, 2); // check-in σε 5 ημέρες, μέσα στο παράθυρο των 7
         $booking = Booking::first();
@@ -148,7 +148,7 @@ class RoomUpgradesTest extends TestCase {
     }
     public function test_cancellation_is_free_before_the_window() {
         $this->room->update(['cancellation_free_days' => 7, 'cancellation_fee_percent' => 50]);
-        $guest = $this->makeUser('guest2');
+        $guest = $this->makeUser('guest2', 'Customer');
         $this->actingAs($guest);
         $this->book(20, 2);
         $booking = Booking::first();

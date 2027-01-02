@@ -45,7 +45,7 @@ class BookingFrontBackendTest extends TestCase {
         // assertSee αντί assertViewHas: η απόκριση δεν είναι View object εδώ.
         $this->actingAs($this->customer)->get('/manage/my-bookings')->assertOk()
             ->assertSee('content-wrapper', false)
-            ->assertSee('1 '.__('panel.bookings_i_made'))
+            ->assertSee(__('panel.bookings_i_made').': '.trans_choice('panel.bookings_i_made_count', 1, ['count' => 1]))
             ->assertSee(now()->addDays(10)->toDateString())
             ->assertDontSee(now()->addDays(20)->toDateString());
     }

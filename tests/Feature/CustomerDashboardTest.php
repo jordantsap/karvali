@@ -30,6 +30,7 @@ class CustomerDashboardTest extends TestCase
 
     private User $customer;
     private User $other;
+    private User $seller;
     private Company $company;
     private Room $room;
 
@@ -38,13 +39,13 @@ class CustomerDashboardTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(\App\Http\Middleware\Language::class);
 
-        foreach (['Customer', 'Company/Products Owner', 'Accommodation/Rooms Owner'] as $role) {
+        foreach (['Customer', 'Company/Products Owner', 'Accommodation/Rooms Owner', 'Blogger', 'Admin', 'Super-Admin'] as $role) {
             Role::create(['name' => $role]);
         }
         Plan::create(['price' => 0, 'duration' => 30]);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $seller = $this->makeUser('cdseller', 'Company/Products Owner');
+        $seller = $this->seller = $this->makeUser('cdseller', 'Company/Products Owner');
         $host = $this->makeUser('cdhost', 'Accommodation/Rooms Owner');
         $this->customer = $this->makeUser('cdcustomer', 'Customer', true);
         $this->other = $this->makeUser('cdother', 'Customer');
@@ -187,21 +188,30 @@ class CustomerDashboardTest extends TestCase
     public function test_my_orders_and_bookings_show_only_own_with_greek_fallback_in_english()
     {
         $mineOrder = $this->makeOrder($this->customer);
+        $this->makeOrder($this->customer, 'Completed');
         $otherOrder = $this->makeOrder($this->other);
         $mineBooking = $this->makeBooking($this->customer, 'Confirmed', 10);
+        $this->makeBooking($this->customer, 'Rejected', 15);
+        $this->makeBooking($this->customer, 'Confirmed', -2);
         $this->makeBooking($this->other, 'Confirmed', 20);
         app()->setLocale('en');
 
         $this->actingAs($this->customer)->get('/manage/my-orders')->assertOk()
             ->assertSee('content-wrapper', false)
-            ->assertSee('1 My orders')
+            ->assertSee('Orders I placed: 2 orders')
+            ->assertSee('Action')
+            ->assertSee('Cannot cancel now: Completed')
+            ->assertSee('Cash · Unpaid')
             ->assertSee('Μόνο Ελληνικό Μαγαζί')
             ->assertSee('<td>' . $mineOrder->id . '<br>', false)
             ->assertDontSee('<td>' . $otherOrder->id . '<br>', false);
 
         $this->actingAs($this->customer)->get('/manage/my-bookings')->assertOk()
             ->assertSee('content-wrapper', false)
-            ->assertSee('1 My bookings')
+            ->assertSee('Bookings I made: 3 bookings')
+            ->assertSee('Action')
+            ->assertSee('Cannot cancel: rejected')
+            ->assertSee('Cannot cancel now: check-in date reached or passed')
             ->assertSee('Μόνο Ελληνικό Κατάλυμα')
             ->assertSee('Μόνο Ελληνικό Δωμάτιο')
             ->assertSee(now()->addDays(10)->toDateString())
@@ -219,6 +229,33 @@ class CustomerDashboardTest extends TestCase
         $this->actingAs($this->customer)->get('/my-account')->assertRedirect('/manage/dashboard');
         $this->actingAs($this->customer)->get('/my-orders')->assertRedirect('/manage/my-orders');
         $this->actingAs($this->customer)->get('/my-bookings')->assertRedirect('/manage/my-bookings');
+
+        // Customer-only: Blogger, owner, Admin and Super-Admin without the
+        // Customer role get 403 on pages, old URLs and cancel POSTs.
+        $order = $this->makeOrder($this->customer);
+        $booking = $this->makeBooking($this->customer);
+        $nonCustomers = [
+            $this->makeUser('cdblogger', 'Blogger'),
+            $this->seller,
+            $this->makeUser('cdadmin', 'Admin'),
+            $this->makeUser('cdsuper', 'Super-Admin'),
+        ];
+        foreach ($nonCustomers as $user) {
+            $this->actingAs($user)->get('/manage/my-orders')->assertForbidden();
+            $this->actingAs($user)->get('/manage/my-bookings')->assertForbidden();
+            $this->actingAs($user)->get('/my-orders')->assertForbidden();
+            $this->actingAs($user)->get('/my-bookings')->assertForbidden();
+            $this->actingAs($user)->post('/manage/my-orders/' . $order->id . '/cancel')->assertForbidden();
+            $this->actingAs($user)->post('/my-bookings/' . $booking->id . '/cancel')->assertForbidden();
+        }
+        $this->assertSame('Pending', $order->fresh()->status);
+        $this->assertSame('Confirmed', $booking->fresh()->status);
+
+        // Multi-role with Customer included is allowed.
+        $multi = $this->makeUser('cdmulti', 'Blogger');
+        $multi->assignRole('Customer');
+        $this->actingAs($multi)->get('/manage/my-orders')->assertOk();
+        $this->actingAs($multi)->get('/manage/my-bookings')->assertOk();
     }
 
     public function test_cancel_own_order_and_booking_exact_toast_and_other_forbidden()
@@ -256,7 +293,9 @@ class CustomerDashboardTest extends TestCase
         $thankyou = file_get_contents(resource_path('views/cart/thankyou.blade.php'));
         $this->assertStringContainsString("route('admin.dashboard')", $header);
         $this->assertStringNotContainsString('front.my-account', $header);
+        $this->assertStringContainsString("hasrole('Customer')", $thankyou);
         $this->assertStringContainsString("route('admin.my-orders')", $thankyou);
+        $this->assertStringContainsString("route('admin.dashboard')", $thankyou);
         $this->assertStringContainsString("panel.orders_i_placed", $thankyou);
         $this->assertStringNotContainsString('front.my-orders', $thankyou);
         $this->assertFileDoesNotExist(resource_path('views/front/my-account.blade.php'));
