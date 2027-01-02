@@ -18,7 +18,7 @@
       <div class="box-body">
         <div class="col-sm-6 form-group">
           <label for="title">{{ __('front.title') }}</label>
-          <input type="text" class="form-control" id="title" placeholder="{{$attribute->title}}" value="{{$attribute->title}}" >
+          <input type="text" class="form-control" id="title" placeholder="{{$attribute->title}}" value="{{$attribute->title}}" readonly>
         </div>
 
         <div class="col-sm-6">

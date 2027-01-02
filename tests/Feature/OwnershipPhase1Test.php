@@ -4,6 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Accommodation;
 use App\Models\AccommodationType;
+use App\Models\Amenity;
+use App\Models\Attribute;
+use App\Models\AttributeType;
 use App\Models\Company;
 use App\Models\CompanyType;
 use App\Models\Event;
@@ -17,6 +20,7 @@ use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\Role;
 use App\Models\Room;
+use App\Models\RoomType;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -451,6 +455,86 @@ class OwnershipPhase1Test extends TestCase
         ] as $url) {
             $this->actingAs($customer)->get($url)->assertForbidden();
         }
+    }
+
+    public function test_company_owner_views_global_and_other_attributes_read_only()
+    {
+        app()->setLocale('el');
+        $owner = $this->users['company'];
+        $type = AttributeType::create(['type' => 'checkbox']);
+        $make = function ($createdBy, string $title) use ($type) {
+            $attribute = Attribute::create([
+                'product_type_id' => $this->productType->id,
+                'attribute_type_id' => $type->id,
+                'created_by' => $createdBy,
+            ]);
+            return $this->translated($attribute, $title);
+        };
+        $global = $make(null, 'Global Attribute');
+        $other = $make($this->users['company2']->id, 'Other Attribute');
+        $own = $make($owner->id, 'Own Attribute');
+
+        $this->actingAs($owner)->get('/owner/attributes')->assertOk()
+            ->assertSee('Global Attribute el', false)
+            ->assertSee('Other Attribute el', false)
+            ->assertSee('Own Attribute el', false)
+            ->assertSee('href="' . url('/owner/attributes/' . $global->id) . '"', false)
+            ->assertSee('href="' . url('/owner/attributes/' . $other->id) . '"', false)
+            ->assertSee('href="' . url('/owner/attributes/' . $own->id . '/edit') . '"', false)
+            ->assertSee('action="' . url('/owner/attributes/' . $own->id) . '"', false)
+            ->assertDontSee('href="' . url('/owner/attributes/' . $global->id . '/edit') . '"', false)
+            ->assertDontSee('action="' . url('/owner/attributes/' . $global->id) . '"', false)
+            ->assertDontSee('href="' . url('/owner/attributes/' . $other->id . '/edit') . '"', false)
+            ->assertDontSee('action="' . url('/owner/attributes/' . $other->id) . '"', false);
+
+        foreach ([$global, $other] as $readOnly) {
+            $this->actingAs($owner)->get('/owner/attributes/' . $readOnly->id)->assertOk()
+                ->assertDontSee('href="' . url('/owner/attributes/' . $readOnly->id . '/edit') . '"', false);
+            $this->actingAs($owner)->get('/owner/attributes/' . $readOnly->id . '/edit')->assertForbidden();
+            $this->actingAs($owner)->patch('/owner/attributes/' . $readOnly->id, [
+                'product_type' => $this->productType->id,
+                'attribute_type' => $type->id,
+                'el' => ['title' => 'Hack'],
+            ])->assertForbidden();
+            $this->actingAs($owner)->delete('/owner/attributes/' . $readOnly->id)->assertForbidden();
+            $this->assertDatabaseHas('attributes', ['id' => $readOnly->id]);
+        }
+        $this->actingAs($owner)->get('/owner/attributes/' . $own->id)->assertOk()
+            ->assertSee('href="' . url('/owner/attributes/' . $own->id . '/edit') . '"', false);
+    }
+
+    public function test_shared_amenities_and_room_types_are_read_only_for_host()
+    {
+        app()->setLocale('el');
+        $host = $this->users['host'];
+        $amenity = $this->translated(new Amenity(), 'Shared Amenity');
+        $roomType = $this->translated(new RoomType(), 'Shared Room Type');
+
+        $this->actingAs($host)->get('/owner/amenities')->assertOk()
+            ->assertSee('Shared Amenity el', false)
+            ->assertSee('href="' . url('/owner/amenities/' . $amenity->id) . '"', false)
+            ->assertDontSee('href="' . url('/owner/amenities/create') . '"', false)
+            ->assertDontSee('href="' . url('/owner/amenities/' . $amenity->id . '/edit') . '"', false)
+            ->assertDontSee('action="' . url('/owner/amenities/' . $amenity->id) . '"', false);
+        $this->actingAs($host)->get('/owner/amenities/' . $amenity->id)->assertOk();
+        $this->actingAs($host)->get('/owner/amenities/create')->assertForbidden();
+        $this->actingAs($host)->post('/owner/amenities', [])->assertForbidden();
+        $this->actingAs($host)->get('/owner/amenities/' . $amenity->id . '/edit')->assertForbidden();
+        $this->actingAs($host)->put('/owner/amenities/' . $amenity->id, [])->assertForbidden();
+        $this->actingAs($host)->delete('/owner/amenities/' . $amenity->id)->assertForbidden();
+
+        $this->actingAs($host)->get('/owner/room-types')->assertOk()
+            ->assertSee('Shared Room Type el', false)
+            ->assertSee('href="' . url('/owner/room-types/' . $roomType->id) . '"', false)
+            ->assertDontSee('href="' . url('/owner/room-types/create') . '"', false)
+            ->assertDontSee('href="' . url('/owner/room-types/' . $roomType->id . '/edit') . '"', false)
+            ->assertDontSee('action="' . url('/owner/room-types/' . $roomType->id) . '"', false);
+        $this->actingAs($host)->get('/owner/room-types/' . $roomType->id)->assertOk();
+        $this->actingAs($host)->get('/owner/room-types/create')->assertForbidden();
+        $this->actingAs($host)->post('/owner/room-types', [])->assertForbidden();
+        $this->actingAs($host)->get('/owner/room-types/' . $roomType->id . '/edit')->assertForbidden();
+        $this->actingAs($host)->put('/owner/room-types/' . $roomType->id, [])->assertForbidden();
+        $this->actingAs($host)->delete('/owner/room-types/' . $roomType->id)->assertForbidden();
     }
 
     public function test_admin_index_has_no_create_edit_or_product_options_buttons()
