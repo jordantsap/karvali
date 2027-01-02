@@ -34,7 +34,7 @@ class AttributeController extends Controller
      */
     public function index()
     {
-        $attributes = Attribute::withTranslation()->with(['productType.translations', 'attributeType'])->orderBy('id')->get();
+        $attributes = Attribute::with(['translations', 'productType.translations', 'attributeType'])->orderBy('id')->get();
 
         return view('auth.attributes.index', compact('attributes'));
     }
@@ -46,7 +46,7 @@ class AttributeController extends Controller
      */
     public function create()
     {
-        $productTypes = ProductType::withTranslation()->orderBy('id')->get();
+        $productTypes = ProductType::with('translations')->orderBy('id')->get();
         $attributeTypes = AttributeType::ensureDefaults();
         $attribute = null;
         return view('auth.attributes.create', compact('productTypes', 'attributeTypes', 'attribute'));
@@ -97,7 +97,7 @@ class AttributeController extends Controller
     {
         $this->authorizeManage($attribute);
         $attribute->load('translations');
-        $productTypes = ProductType::withTranslation()->orderBy('id')->get();
+        $productTypes = ProductType::with('translations')->orderBy('id')->get();
         $attributeTypes = AttributeType::ensureDefaults();
         return view('auth.attributes.edit', compact('attribute', 'productTypes', 'attributeTypes'));
     }

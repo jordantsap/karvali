@@ -349,12 +349,19 @@ class EfoodProductAttributeBugfixTest extends TestCase
             $this->productType, 'Άλλου owner', 'Other owner attribute', $this->otherOwner->id
         );
 
+        // Greek-only global attribute must remain visible in English locale;
+        // Admin/other-owner attributes are read-only but visible too.
+        $this->ingredientsAttribute->translations()->where('locale', 'en')->delete();
+        $this->ingredientsAttribute->unsetRelation('translations');
         $this->actingAs($this->owner)->get('/owner/attributes')
             ->assertOk()
             ->assertSee('/owner/attributes/create', false)
-            ->assertSee('Χωρίς γλουτένη');
+            ->assertSee('Χωρίς γλουτένη')
+            ->assertSee('Admin attribute')
+            ->assertSee('Other owner attribute');
         $this->actingAs($this->owner)->get('/owner/attributes/' . $this->ingredientsAttribute->id)
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('Χωρίς γλουτένη');
         $this->actingAs($this->owner)->get('/owner/attributes/create')->assertOk();
 
         $this->actingAs($this->owner)->post('/owner/attributes', [

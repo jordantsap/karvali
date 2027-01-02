@@ -20,7 +20,7 @@
                     @foreach($productTypes as $productType)
                         <option value="{{ $productType->id }}"
                             @selected((string) old('product_type', $attribute?->product_type_id) === (string) $productType->id)>
-                            {{ $productType->title }}
+                            {{ \App\Services\TranslationFallback::value($productType, 'title') }}
                         </option>
                     @endforeach
                 </select>

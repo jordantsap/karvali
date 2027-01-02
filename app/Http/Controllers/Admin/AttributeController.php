@@ -22,7 +22,7 @@ class AttributeController extends Controller
      */
     public function index()
     {
-        $attributes = Attribute::withTranslation()->with(['productType.translations', 'attributeType'])->orderBy('id')->get();
+        $attributes = Attribute::with(['translations', 'productType.translations', 'attributeType'])->orderBy('id')->get();
 
         return view('admin.attributes.index', compact('attributes'));
     }
@@ -34,7 +34,7 @@ class AttributeController extends Controller
      */
     public function create()
     {
-        $productTypes = ProductType::withTranslation()->orderBy('id')->get();
+        $productTypes = ProductType::with('translations')->orderBy('id')->get();
         $attributeTypes = AttributeType::ensureDefaults();
         $attribute = null;
         return view('admin.attributes.create', compact('productTypes', 'attributeTypes', 'attribute'));
@@ -84,7 +84,7 @@ class AttributeController extends Controller
     public function edit(Attribute $attribute)
     {
         $attribute->load('translations');
-        $productTypes = ProductType::withTranslation()->orderBy('id')->get();
+        $productTypes = ProductType::with('translations')->orderBy('id')->get();
         $attributeTypes = AttributeType::ensureDefaults();
         return view('admin.attributes.edit', compact('attribute', 'productTypes', 'attributeTypes'));
     }

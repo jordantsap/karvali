@@ -38,10 +38,10 @@
                                     <tr>
                                         <td>{{$attribute->id}}</td>
 {{--                                        <td>{{$attribute->active?"yes":'no'}}</td>--}}
-                                        <td>{{$attribute->title}}</td>
-                                        <td>{{$attribute->slug}}</td>
+                                        <td>{{ \App\Services\TranslationFallback::value($attribute, 'title') }}</td>
+                                        <td>{{ \App\Services\TranslationFallback::value($attribute, 'slug') }}</td>
 
-                                        <td>{{$attribute->productType->title}}</td>
+                                        <td>{{ \App\Services\TranslationFallback::value($attribute->productType, 'title') }}</td>
                                         <td>{{$attribute->attributeType->type}}</td>
                                         <td>
 {{--                                            @can ('update', App\Models\AccommodationType::class)--}}
