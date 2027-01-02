@@ -14,8 +14,7 @@ class ResetPasswordController extends Controller
 
     protected function redirectTo()
     {
-        // Customer -> front my-account, other roles -> dashboard,
-        // in the current locale instead of fixed en/manage/dashboard.
+        // Every role, including Customer, -> dashboard in the current locale.
         return route(HomeRedirect::routeName(auth()->user()));
     }
 

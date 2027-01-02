@@ -190,7 +190,7 @@ class PasswordResetQueueTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_customer_reset_redirects_to_front_my_account_not_english_backend()
+    public function test_customer_reset_redirects_to_dashboard_not_english_backend()
     {
         Role::create(['name' => 'Customer']);
         $this->user->assignRole('Customer');
@@ -201,7 +201,7 @@ class PasswordResetQueueTest extends TestCase
                 'token' => $token, 'email' => 'reset@example.test',
                 'password' => 'customernew123',
                 'password_confirmation' => 'customernew123',
-            ])->assertRedirectContains('my-account')
+            ])->assertRedirectContains('manage/dashboard')
             ->assertSessionHas('message', fn ($m) => str_contains($m, 'Ο κωδικός άλλαξε'));
         $this->assertAuthenticatedAs($this->user);
     }

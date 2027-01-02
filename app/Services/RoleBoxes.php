@@ -74,8 +74,13 @@ class RoleBoxes
             $add('panel.posts', Post::count(), 'admin.posts.index');
         }
         if ($user->hasRole('Customer')) {
-            $add('front.my_bookings', $user->bookings()->count(), 'front.my-bookings');
-            $add('front.my_orders', $user->orders()->count(), 'front.my-orders');
+            $add('front.my_bookings', $user->bookings()->count(), 'admin.my-bookings');
+            $add('front.my_orders', $user->orders()->count(), 'admin.my-orders');
+            $membership = $user->memberships()->latest('end_date')->first();
+            $days = $membership && $membership->end_date
+                ? max(0, now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($membership->end_date)->startOfDay(), false))
+                : 0;
+            $add('panel.my_membership', (int) $days, 'admin.my-membership', 'panel.membership_days_left');
         }
         if ($user->hasAnyRole(['Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner'])) {
             $membership = $user->memberships()->latest('end_date')->first();

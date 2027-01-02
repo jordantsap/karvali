@@ -14,7 +14,7 @@ use Tests\TestCase;
 /**
  * Backend μενού: ίδιο design (AdminLTE content-wrapper/box) σε
  * Orders/Bookings για όλους τους ρόλους, Customer μενού μόνο
- * Dashboard/Profile/My Bookings/My Orders/Logout.
+ * Dashboard/Profile/My Bookings/My Orders/My Membership/Logout.
  */
 class MenuDesignTest extends TestCase
 {
@@ -67,8 +67,9 @@ class MenuDesignTest extends TestCase
         // Μόνο backend links στο μενού του Customer.
         $response->assertSee('/manage/dashboard', false);
         $response->assertSee('/manage/profile', false);
-        $response->assertSee('/my-bookings', false);
-        $response->assertSee('/my-orders', false);
+        $response->assertSee('/manage/my-bookings', false);
+        $response->assertSee('/manage/my-orders', false);
+        $response->assertSee('/manage/my-membership', false);
         $response->assertSee('/logout', false);
 
         // Όχι links προς front σελίδες (αρχική/προϊόντα/καταστήματα/καταλύματα).

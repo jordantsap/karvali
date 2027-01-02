@@ -488,9 +488,12 @@ class OwnershipPhase1Test extends TestCase
     public function test_customer_own_account_only_and_no_owner_items()
     {
         $customer = $this->users['customer'];
-        $this->actingAs($customer)->get('/my-account')->assertOk();
-        $this->actingAs($customer)->get('/my-orders')->assertOk();
-        $this->actingAs($customer)->get('/my-bookings')->assertOk();
+        $this->actingAs($customer)->get('/my-account')->assertRedirect('/manage/dashboard');
+        $this->actingAs($customer)->get('/my-orders')->assertRedirect('/manage/my-orders');
+        $this->actingAs($customer)->get('/my-bookings')->assertRedirect('/manage/my-bookings');
+        $this->actingAs($customer)->get('/manage/my-orders')->assertOk();
+        $this->actingAs($customer)->get('/manage/my-bookings')->assertOk();
+        $this->actingAs($customer)->get('/manage/my-membership')->assertOk();
         $this->actingAs($customer)->get('/manage/profile')->assertOk();
 
         foreach ([

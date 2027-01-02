@@ -38,13 +38,13 @@ class MenuRolesTest extends TestCase
         'Venue/Events Owner' => [],
         'Group/Events Owner' => [],
         'Blogger' => [],
-        'Customer' => ['/my-bookings', '/my-orders'],
+        'Customer' => ['/manage/my-bookings', '/manage/my-orders'],
     ];
 
     private const ALL_LINKS = [
         '/manage/bookings', '/manage/orders',
         '/owner/bookings', '/owner/orders',
-        '/my-bookings', '/my-orders',
+        '/manage/my-bookings', '/manage/my-orders',
     ];
 
     protected function setUp(): void
@@ -198,7 +198,8 @@ class MenuRolesTest extends TestCase
             ],
             'Blogger' => ['/manage/posts' => 'panel.posts'],
             'Customer' => [
-                '/my-bookings' => 'front.my_bookings', '/my-orders' => 'front.my_orders',
+                '/manage/my-bookings' => 'front.my_bookings', '/manage/my-orders' => 'front.my_orders',
+                '/manage/my-membership' => 'panel.my_membership',
             ],
         ];
 
@@ -243,7 +244,7 @@ class MenuRolesTest extends TestCase
                     $this->assertMatchesRegularExpression('/<h3[^>]*>\d+ '.preg_quote(__($labelKey), '/').'<\/h3>/', $html, "$role box count+label $labelKey");
                     $this->assertStringNotContainsString('<p>'.__($labelKey).'</p>', $html, "$role box label repeated $labelKey");
                 }
-                if (in_array($role, ['Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner'], true)) {
+                if (in_array($role, ['Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner', 'Customer'], true)) {
                     $this->assertStringContainsString('<h3 style="font-size:30px">'.__('panel.membership_days_left', ['days' => 30]).'</h3>', $html, "$role membership days big");
                     $this->assertSame('30 ημέρες μένουν', __('panel.membership_days_left', ['days' => 30], 'el'));
                     $this->assertSame('30 days left', __('panel.membership_days_left', ['days' => 30], 'en'));

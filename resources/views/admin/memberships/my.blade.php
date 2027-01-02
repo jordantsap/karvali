@@ -1,4 +1,4 @@
-@extends(auth()->user() && \App\Services\HomeRedirect::isCustomerOnly(auth()->user()) ? 'layouts.main' : 'admin.layouts.app')
+@extends('admin.layouts.app')
 @section('content')
 <div class="content-wrapper">
   <section class="content-header"><h1>{{ __('panel.my_membership') }}</h1></section>

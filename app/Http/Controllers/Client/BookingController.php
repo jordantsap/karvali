@@ -170,40 +170,6 @@ class BookingController extends Controller
         return response()->json(['blocked' => $ranges]);
     }
 
-    // Οι κρατήσεις μου: μόνο του συνδεδεμένου χρήστη.
-    public function myBookings()
-    {
-        $bookings = Booking::with('room.accommodation', 'extras')
-            ->where('user_id', auth()->id())
-            ->latest('check_in_date')->paginate(20);
-        return view('front.my-bookings', compact('bookings'));
-    }
-
-    // Ακύρωση από τον πελάτη: μόνο δική του, Pending/Confirmed, πριν το check-in.
-    public function cancelMine(Booking $booking)
-    {
-        abort_unless((int) $booking->user_id === (int) auth()->id(), 403);
-        if (!in_array($booking->status, [Status::PENDING, Status::CONFIRMED], true)
-            || \Carbon\Carbon::parse($booking->check_in_date)->isPast()) {
-            return back()->withErrors(['cancel' => __('front.cannot_cancel_booking')]);
-        }
-        $beforeNotification = ChangeNotification::snapshot($booking);
-        $fee = app(RoomPricing::class)->cancellationFee($booking);
-        if (!$booking->applyStatus(Status::CANCELEDBYUSER, ['cancellation_fee' => $fee])) {
-            return back()->withErrors(['cancel' => __('front.cannot_cancel_booking')]);
-        }
-        $booking->load('extras');
-        $recipients = array_filter([
-            $booking->room?->accommodation?->user?->email,
-            $booking->room?->accommodation?->email,
-        ]);
-        foreach (array_unique($recipients) as $recipient) {
-            SafeMailer::sendTo($recipient, new \App\Mail\BookingCancelled($booking),
-                ['booking_id' => $booking->id]);
-        }
-        return back()->with(ChangeNotification::updated('booking', $beforeNotification, $booking, ['status','cancellation_fee']));
-    }
-
     // JSON για το JavaScript: τιμή και διαθεσιμότητα, πάντα από τον server.
     public function quote(Request $request, $roomId)
     {

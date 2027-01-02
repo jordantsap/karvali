@@ -106,10 +106,12 @@
         @endhasrole
 
         @hasrole('Customer')
-          <li><a href="{{ route('front.my-bookings') }}">
+          <li><a href="{{ route('admin.my-bookings') }}">
             <i class="fas fa-calendar-check"></i> <span>{{ __('front.my_bookings') }}</span></a></li>
-          <li><a href="{{ route('front.my-orders') }}">
+          <li><a href="{{ route('admin.my-orders') }}">
             <i class="fas fa-shopping-cart"></i> <span>{{ __('front.my_orders') }}</span></a></li>
+          <li><a href="{{ route('admin.my-membership') }}">
+            <i class="fas fa-id-card"></i> <span>{{ __('panel.my_membership') }}</span></a></li>
         @endhasrole
 
         @hasrole('Company/Products Owner')

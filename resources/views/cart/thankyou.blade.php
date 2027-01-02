@@ -16,7 +16,7 @@
           <p>{{__('cart.confirmemailsend')}}</p>
           <p>{{ __('front.order_next_steps') }}</p>
           @auth
-            <a class="btn btn-primary btn-block" href="{{ route('front.my-orders') }}">{{ __('front.my_orders') ?? 'My orders' }}</a>
+            <a class="btn btn-primary btn-block" href="{{ route('admin.my-orders') }}">{{ __('front.my_orders') ?? 'My orders' }}</a>
           @else
             <p>{{ __('front.guest_order_note') }}</p>
           @endauth

@@ -40,23 +40,27 @@ class BookingFrontBackendTest extends TestCase {
     public function test_my_bookings_shows_only_own() {
         $mine = $this->makeBooking($this->customer->id, 'Pending', 10, 12);
         $this->makeBooking($this->other->id, 'Pending', 20, 22);
-        $this->get('/my-bookings')->assertRedirect();
+        $this->get('/manage/my-bookings')->assertRedirect();
+        $this->actingAs($this->customer)->get('/my-bookings')->assertRedirect('/manage/my-bookings');
         // assertSee αντί assertViewHas: η απόκριση δεν είναι View object εδώ.
-        $this->actingAs($this->customer)->get('/my-bookings')->assertOk()
+        $this->actingAs($this->customer)->get('/manage/my-bookings')->assertOk()
+            ->assertSee('content-wrapper', false)
+            ->assertSee('1 '.__('front.my_bookings'))
             ->assertSee(now()->addDays(10)->toDateString())
             ->assertDontSee(now()->addDays(20)->toDateString());
     }
     public function test_customer_cancels_own_booking_and_owner_is_emailed() {
         Mail::fake();
         $booking = $this->makeBooking($this->customer->id, 'Confirmed');
-        $this->actingAs($this->customer)->post('/my-bookings/'.$booking->id.'/cancel');
+        $this->actingAs($this->customer)->post('/manage/my-bookings/'.$booking->id.'/cancel')
+            ->assertSessionHas('message', fn ($m) => str_contains($m, 'Confirmed') && str_contains($m, 'CanceledByUser'));
         $this->assertSame('CanceledByUser', $booking->fresh()->status);
         Mail::assertQueued(\App\Mail\BookingCancelled::class);
     }
     public function test_customer_cannot_cancel_anothers_booking() {
         Mail::fake();
         $booking = $this->makeBooking($this->other->id, 'Confirmed');
-        $this->actingAs($this->customer)->post('/my-bookings/'.$booking->id.'/cancel')->assertForbidden();
+        $this->actingAs($this->customer)->post('/manage/my-bookings/'.$booking->id.'/cancel')->assertForbidden();
         $this->assertSame('Confirmed', $booking->fresh()->status);
     }
     public function test_blocked_dates_excludes_rejected_and_cancelled() {
