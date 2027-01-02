@@ -15,6 +15,7 @@ use App\Models\RoomType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
@@ -113,7 +114,10 @@ class CustomerDashboardTest extends TestCase
         $translation->slug = $slug;
         $translation->meta_description = $title;
         $translation->meta_keywords = $title;
-        $translation->manager = 'Manager';
+        // Room declares manager translatable, but room_translations has no manager column.
+        if (Schema::hasColumn($translation->getTable(), 'manager')) {
+            $translation->manager = 'Manager';
+        }
         $translation->description = $title;
     }
 
