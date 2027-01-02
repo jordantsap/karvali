@@ -111,13 +111,13 @@ class OwnDataIsolationTest extends TestCase
 
         $this->actingAs($this->users['customer'])->get('/manage/my-orders')->assertOk()
             ->assertSee('Own Shop Alpha el', false)->assertDontSee('Other Shop Beta el', false)
-            ->assertSee(__('panel.orders_i_placed') . ': 1 παραγγελία', false)
+            ->assertSee(__('panel.orders_i_placed'), false)->assertSee(__('panel.total_label') . ': 1 παραγγελία', false)
             ->assertSee(__('panel.action'), false);
         $this->actingAs($this->users['customer'])->get('/manage/my-bookings')->assertOk()
             ->assertSee('Own Room Alpha el', false)->assertDontSee('Other Room Beta el', false);
         $this->actingAs($this->users['customer'])->get('/manage/dashboard')->assertOk()
-            ->assertSee('1 ' . __('panel.orders_i_placed'))
-            ->assertSee('1 ' . __('panel.bookings_i_made'));
+            ->assertSee('1 ' . __('panel.menu_my_orders'))
+            ->assertSee('1 ' . __('panel.menu_my_bookings'));
         $this->actingAs($this->users['customer'])->get('/manage/profile')->assertOk()
             ->assertSee($this->users['customer']->email, false)
             ->assertDontSee($this->users['customer2']->email, false);
@@ -133,9 +133,10 @@ class OwnDataIsolationTest extends TestCase
         // Company owner: only incoming orders for own companies.
         $this->actingAs($this->users['company'])->get('/owner/orders')->assertOk()
             ->assertSee(__('panel.orders_to_my_shops'), false)
-            ->assertDontSee(__('panel.orders_i_placed'), false)
             ->assertSee('My Buyer Alpha', false)->assertSee('Incoming Buyer Gamma', false)
-            ->assertDontSee('Other Buyer Beta', false);
+            ->assertDontSee('Other Buyer Beta', false)
+            ->assertSee('Εκκρεμής', false)->assertSee('Μετρητά · Απλήρωτη', false)
+            ->assertDontSee('cash · unpaid', false);
         $this->actingAs($this->users['company'])->get('/owner/pro-orders')->assertOk()
             ->assertSee('My Buyer Alpha', false)->assertDontSee('Other Buyer Beta', false);
         $this->actingAs($this->users['company'])
@@ -147,9 +148,10 @@ class OwnDataIsolationTest extends TestCase
         // Accommodation owner: only incoming bookings for own rooms.
         $this->actingAs($this->users['host'])->get('/owner/bookings')->assertOk()
             ->assertSee(__('panel.bookings_for_my_rooms'), false)
-            ->assertDontSee(__('panel.bookings_i_made'), false)
             ->assertSee('Own Room Alpha el', false)
-            ->assertDontSee('Other Room Beta el', false);
+            ->assertDontSee('Other Room Beta el', false)
+            ->assertSee('Επιβεβαιωμένη', false)
+            ->assertSee('Πληρωμή κατά την άφιξη · Απλήρωτη', false);
         $this->actingAs($this->users['host'])
             ->post('/owner/bookings/' . $otherBooking->id . '/mark-paid')->assertForbidden();
         $this->assertNotSame('paid', $otherBooking->fresh()->payment_status);
@@ -206,8 +208,8 @@ class OwnDataIsolationTest extends TestCase
             ->assertSee('Own Home Alpha el', false)->assertDontSee('Other Home Beta el', false);
         $this->actingAs($this->users['host'])->get('/owner/rooms/create')->assertOk()
             ->assertSee('Own Home Alpha el', false)->assertDontSee('Other Home Beta el', false)
-            ->assertSee(__('panel.system_room_types'), false)
-            ->assertSee(__('panel.system_amenities'), false);
+            ->assertSee(__('panel.menu_room_types'), false)
+            ->assertSee(__('panel.menu_system_amenities'), false);
         $this->actingAs($this->users['host'])->get('/owner/accommodations/' . $otherHome->id)->assertForbidden();
         $this->actingAs($this->users['host'])->get('/owner/rooms/' . $otherRoom->id)->assertForbidden();
         $this->actingAs($this->users['host'])->get('/owner/rooms/' . $otherRoom->id . '/pricing')->assertForbidden();
@@ -350,10 +352,12 @@ class OwnDataIsolationTest extends TestCase
             ->assertSee('Multi Other Post Beta el', false);
         // Customer + owner roles: placed/made vs incoming labels stay distinct.
         $this->actingAs($multi)->get('/manage/dashboard')->assertOk()
-            ->assertSee(__('panel.orders_i_placed'), false)
-            ->assertSee(__('panel.bookings_i_made'), false)
-            ->assertSee(__('panel.orders_to_my_shops'), false)
-            ->assertSee(__('panel.bookings_for_my_rooms'), false);
+            ->assertSee(__('panel.menu_my_orders'), false)
+            ->assertSee(__('panel.menu_my_bookings'), false)
+            ->assertSee(__('panel.menu_shop_orders'), false)
+            ->assertSee(__('panel.menu_room_bookings'), false)
+            ->assertSee(__('panel.menu_my_orders_help'), false)
+            ->assertSee(__('panel.menu_shop_orders_help'), false);
 
         $adminMulti = $this->users['admin'];
         $adminMulti->assignRole('Blogger');

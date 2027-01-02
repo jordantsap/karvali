@@ -13,15 +13,15 @@ use App\Services\RoomPricing;
 use App\Services\SafeMailer;
 
 /**
- * Customer account pages inside the dashboard.
- * A signed-in user only ever sees and cancels their own orders/bookings.
+ * Personal account pages inside the dashboard (Customer + owner roles,
+ * same account/email). A signed-in user only ever sees/cancels their own.
  */
 class CustomerDashboardController extends Controller
 {
     public function __construct()
     {
-        // Only users with the Customer role (multi-role included).
-        $this->middleware('role:Customer');
+        // Customer + owner roles; Blogger/Admin/Super-Admin need an eligible role too.
+        $this->middleware('role:Customer|Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner');
     }
 
     public function myOrders()

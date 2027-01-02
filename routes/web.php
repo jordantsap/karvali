@@ -99,10 +99,10 @@ Route::as('front.')->group(function () {
     Route::get('/rooms/{room}/blocked-dates', [BookingController::class, 'blockedDates'])->name('bookings.blocked-dates');
     // Παλιά Customer front URLs: redirect στο dashboard, ώστε links/emails να μη σπάνε.
     Route::get('my-account', fn () => redirect()->route('admin.dashboard'))->middleware('auth')->name('my-account');
-    Route::get('my-bookings', fn () => redirect()->route('admin.my-bookings'))->middleware(['auth', 'role:Customer'])->name('my-bookings');
-    Route::post('my-bookings/{booking}/cancel', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'cancelBooking'])->middleware(['auth', 'role:Customer'])->name('my-bookings.cancel');
-    Route::get('my-orders', fn () => redirect()->route('admin.my-orders'))->middleware(['auth', 'role:Customer'])->name('my-orders');
-    Route::post('my-orders/{order}/cancel', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'cancelOrder'])->middleware(['auth', 'role:Customer'])->name('my-orders.cancel');
+    Route::get('my-bookings', fn () => redirect()->route('admin.my-bookings'))->middleware(['auth', 'role:Customer|Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner'])->name('my-bookings');
+    Route::post('my-bookings/{booking}/cancel', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'cancelBooking'])->middleware(['auth', 'role:Customer|Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner'])->name('my-bookings.cancel');
+    Route::get('my-orders', fn () => redirect()->route('admin.my-orders'))->middleware(['auth', 'role:Customer|Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner'])->name('my-orders');
+    Route::post('my-orders/{order}/cancel', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'cancelOrder'])->middleware(['auth', 'role:Customer|Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner'])->name('my-orders.cancel');
 
     Route::get('accommodations/{accommodationId}/rooms/{room}', 'RoomController@show')->name('accommodation.room.show');
 

@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('content')
 <div class="content-wrapper">
-  <section class="content-header"><h1>{{ __('panel.bookings_i_made') }}: {{ trans_choice('panel.bookings_i_made_count', $bookings->total(), ['count' => $bookings->total()]) }}</h1></section>
+  <section class="content-header"><h1>{{ __('panel.bookings_i_made') }}</h1><p class="text-muted">{{ __('panel.total_label') }}: {{ trans_choice('panel.bookings_i_made_count', $bookings->total(), ['count' => $bookings->total()]) }}</p></section>
   <section class="content">
     <div class="box"><div class="box-body">
       @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif

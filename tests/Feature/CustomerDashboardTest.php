@@ -168,8 +168,8 @@ class CustomerDashboardTest extends TestCase
             ->assertSee('href="' . url('/manage/my-bookings') . '"', false)
             ->assertSee('href="' . url('/manage/my-orders') . '"', false)
             ->assertSee('href="' . url('/manage/my-membership') . '"', false)
-            ->assertSee('1 ' . __('panel.bookings_i_made'))
-            ->assertSee('1 ' . __('panel.orders_i_placed'))
+            ->assertSee('1 ' . __('panel.menu_my_bookings'))
+            ->assertSee('1 ' . __('panel.menu_my_orders'))
             ->assertSee(__('panel.membership_days_left', ['days' => 30]))
             ->assertDontSee('href="' . url('/my-bookings') . '"', false)
             ->assertDontSee('href="' . url('/my-orders') . '"', false)
@@ -198,7 +198,7 @@ class CustomerDashboardTest extends TestCase
 
         $this->actingAs($this->customer)->get('/manage/my-orders')->assertOk()
             ->assertSee('content-wrapper', false)
-            ->assertSee('Orders I placed: 2 orders')
+            ->assertSee('Orders I placed')->assertSee('Total: 2 orders')
             ->assertSee('Action')
             ->assertSee('Cannot cancel now: Completed')
             ->assertSee('Cash · Unpaid')
@@ -208,7 +208,7 @@ class CustomerDashboardTest extends TestCase
 
         $this->actingAs($this->customer)->get('/manage/my-bookings')->assertOk()
             ->assertSee('content-wrapper', false)
-            ->assertSee('Bookings I made: 3 bookings')
+            ->assertSee('Bookings I made')->assertSee('Total: 3 bookings')
             ->assertSee('Action')
             ->assertSee('Cannot cancel: rejected')
             ->assertSee('Cannot cancel now: check-in date reached or passed')
@@ -230,13 +230,11 @@ class CustomerDashboardTest extends TestCase
         $this->actingAs($this->customer)->get('/my-orders')->assertRedirect('/manage/my-orders');
         $this->actingAs($this->customer)->get('/my-bookings')->assertRedirect('/manage/my-bookings');
 
-        // Customer-only: Blogger, owner, Admin and Super-Admin without the
-        // Customer role get 403 on pages, old URLs and cancel POSTs.
+        // Blogger/Admin/Super-Admin without Customer/owner role get 403.
         $order = $this->makeOrder($this->customer);
         $booking = $this->makeBooking($this->customer);
         $nonCustomers = [
             $this->makeUser('cdblogger', 'Blogger'),
-            $this->seller,
             $this->makeUser('cdadmin', 'Admin'),
             $this->makeUser('cdsuper', 'Super-Admin'),
         ];
@@ -250,6 +248,14 @@ class CustomerDashboardTest extends TestCase
         }
         $this->assertSame('Pending', $order->fresh()->status);
         $this->assertSame('Confirmed', $booking->fresh()->status);
+
+        // Owner with same account/email: personal pages + cancel own.
+        $sellerOrder = $this->makeOrder($this->seller);
+        $this->actingAs($this->seller)->get('/manage/my-orders')->assertOk();
+        $this->actingAs($this->seller)->get('/manage/my-bookings')->assertOk();
+        $this->actingAs($this->seller)->post('/manage/my-orders/' . $sellerOrder->id . '/cancel')
+            ->assertRedirect();
+        $this->assertSame('Cancelled', $sellerOrder->fresh()->status);
 
         // Multi-role with Customer included is allowed.
         $multi = $this->makeUser('cdmulti', 'Blogger');
@@ -293,7 +299,7 @@ class CustomerDashboardTest extends TestCase
         $thankyou = file_get_contents(resource_path('views/cart/thankyou.blade.php'));
         $this->assertStringContainsString("route('admin.dashboard')", $header);
         $this->assertStringNotContainsString('front.my-account', $header);
-        $this->assertStringContainsString("hasrole('Customer')", $thankyou);
+        $this->assertStringContainsString("hasanyrole('Customer|Company/Products Owner", $thankyou);
         $this->assertStringContainsString("route('admin.my-orders')", $thankyou);
         $this->assertStringContainsString("route('admin.dashboard')", $thankyou);
         $this->assertStringContainsString("panel.orders_i_placed", $thankyou);

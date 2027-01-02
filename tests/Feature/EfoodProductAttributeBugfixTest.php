@@ -434,7 +434,10 @@ class EfoodProductAttributeBugfixTest extends TestCase
                 'el' => ['title' => 'Admin global ' . $index],
             ])->assertRedirect()->assertSessionHasNoErrors();
             $created = Attribute::latest('id')->firstOrFail();
-            $this->assertSame($user->id, (int) $created->created_by);
+            // Admin/Super-Admin attributes are global system choices.
+            $this->assertNull($created->created_by);
+            $this->actingAs($this->owner)->get('/owner/attributes')->assertOk()
+                ->assertSee('Admin global ' . $index . ' el', false);
 
             // Admin/Super can manage Company Owner attributes too.
             $companyAttribute = $this->makeAttribute(

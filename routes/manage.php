@@ -94,9 +94,10 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
     Route::put('profile', 'Admin\ProfileController@update')->name('profile.update');
     Route::put('profile/password', 'Admin\ProfileController@updatePassword')->name('profile.password');
     Route::put('profile/email', 'Admin\ProfileController@updateEmail')->name('profile.email');
-    // Customer-only account pages. Multi-role users need the Customer role too;
-    // Blogger/owners/Admin/Super-Admin without Customer get 403 here.
-    Route::middleware('role:Customer')->group(function () {
+    // Personal account pages: Customer + every owner role (same account/email
+    // can buy/book as a person). Blogger/Admin/Super-Admin without an
+    // eligible role get 403 here.
+    Route::middleware('role:Customer|Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner')->group(function () {
         Route::get('my-orders', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'myOrders'])->name('my-orders');
         Route::post('my-orders/{order}/cancel', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'cancelOrder'])->name('my-orders.cancel');
         Route::get('my-bookings', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'myBookings'])->name('my-bookings');

@@ -16,8 +16,8 @@
 <td>{{ $order->company?->title }}</td>
 <td>@include('partials.order-lines')</td>
 <td>{{ __('front.' . ($order->delivery_method ?? 'pickup')) }}</td>
-<td>{{ number_format($order->billing_total,2) }} €</td><td>{{ $order->status }}</td>
-<td>{{ $order->payment_method }} · {{ $order->payment_status }} · {{ number_format($order->amount_paid,2) }}/{{ number_format($order->billing_total,2) }} €</td>
+<td>{{ number_format($order->billing_total,2) }} €</td><td>{{ \App\Services\StatusLabels::orderStatus($order->status) }}</td>
+<td>{{ \App\Services\StatusLabels::paymentMethod($order->payment_method) }} · {{ \App\Services\StatusLabels::paymentStatus($order->payment_status) }} · {{ number_format($order->amount_paid,2) }}/{{ number_format($order->billing_total,2) }} €</td>
 <td>@include('partials.order-actions', ['routePrefix' => 'owner.orders'])</td></tr>
 @empty
 <tr><td colspan="9">{{ __('front.no_orders') }}</td></tr>

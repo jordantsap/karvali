@@ -120,6 +120,8 @@
 <script>
 var url = window.location;
 {{--// for sidebar menu but not for treeview submenu--}}
+if ($.fn.tooltip) { $('.karvali-menu-help').tooltip({trigger: 'hover focus', container: 'body'}); }
+
 $('ul.sidebar-menu a').filter(function() {
     return this.href == url;
 }).parent().siblings().removeClass('active').end().addClass('active');

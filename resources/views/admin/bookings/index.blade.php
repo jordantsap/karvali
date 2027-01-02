@@ -17,8 +17,8 @@
 <td>{{ $booking->room?->accommodation?->title }}</td>
 <td>{{ $booking->room?->title }}</td>
 <td>{{ $booking->check_in_date }}</td><td>{{ $booking->check_out_date }}</td>
-<td>{{ number_format($booking->total_price,2) }} €@include('partials.booking-extras-summary')</td><td>{{ $booking->status }}</td>
-<td>{{ $booking->payment_method }} · {{ $booking->payment_status }} · {{ number_format($booking->amount_paid,2) }}/{{ number_format($booking->total_price,2) }} €</td>
+<td>{{ number_format($booking->total_price,2) }} €@include('partials.booking-extras-summary')</td><td>{{ \App\Services\StatusLabels::bookingStatus($booking->status) }}</td>
+<td>{{ \App\Services\StatusLabels::paymentMethod($booking->payment_method) }} · {{ \App\Services\StatusLabels::paymentStatus($booking->payment_status) }} · {{ number_format($booking->amount_paid,2) }}/{{ number_format($booking->total_price,2) }} €</td>
 <td>@include('partials.booking-actions', ['routePrefix' => 'admin.bookings'])</td></tr>
 @empty
 <tr><td colspan="11">{{ __('front.no_bookings') }}</td></tr>
