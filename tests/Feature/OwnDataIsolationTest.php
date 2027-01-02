@@ -197,8 +197,12 @@ class OwnDataIsolationTest extends TestCase
 
         $this->actingAs($this->users['host'])->get('/owner/accommodations')->assertOk()
             ->assertSee('Own Home Alpha el', false)->assertDontSee('Other Home Beta el', false);
+        // Rooms index truncates the title with Str::limit($room->title, 10)
+        // and has no full-title alt text, so assert the truncated forms:
+        // 'Own Room Alpha el' -> 'Own Room A...', 'Other Room Beta el' -> 'Other Room...'.
         $this->actingAs($this->users['host'])->get('/owner/rooms')->assertOk()
-            ->assertSee('Own Room Alpha el', false)->assertDontSee('Other Room Beta el', false);
+            ->assertSee('Own Room A...', false)->assertDontSee('Other Room...', false)
+            ->assertSee('Own Home Alpha el', false)->assertDontSee('Other Home Beta el', false);
         $this->actingAs($this->users['host'])->get('/owner/rooms/create')->assertOk()
             ->assertSee('Own Home Alpha el', false)->assertDontSee('Other Home Beta el', false)
             ->assertSee(__('panel.system_room_types'), false)
