@@ -519,7 +519,7 @@ class EfoodAdminFieldsTest extends TestCase
         $this->actingAs($this->admin)->get('/manage/companies/create')->assertForbidden();
         $this->actingAs($this->owner)->get('/owner/products/create')->assertOk()
             ->assertSee('Κατηγορία μενού')
-            ->assertSee('Αλλεργιογόνα')
+            ->assertSee('Συστατικά και αλλεργιογόνα')
             ->assertSee('Τιμή προσφοράς χωρίς ΦΠΑ');
         $this->actingAs($this->owner)->get('/owner/companies/create')->assertOk()
             ->assertSee('Πρότυπο μενού')
@@ -529,7 +529,7 @@ class EfoodAdminFieldsTest extends TestCase
         app()->setLocale('en');
         $this->actingAs($this->owner)->get('/owner/products/create')->assertOk()
             ->assertSee('Menu category')
-            ->assertSee('Allergens')
+            ->assertSee('Ingredients and allergens')
             ->assertSee('Discount price without VAT');
         $this->actingAs($this->owner)->get('/owner/companies/create')->assertOk()
             ->assertSee('Menu template')

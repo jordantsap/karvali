@@ -2,7 +2,7 @@
      always in the middle of the display so it is easy to see. --}}
 <style>
 #toast-container.toast-center-center{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:999999;width:min(92vw,560px);pointer-events:none}
-#toast-container.toast-center-center>.toast{width:100%;max-width:none;opacity:1;pointer-events:auto;font-size:16px;line-height:1.45;padding:18px 20px 18px 50px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#toast-container.toast-center-center>.toast{width:100%;max-width:none;opacity:1;pointer-events:auto;font-size:16px;line-height:1.45;padding:18px 20px 18px 50px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-height:80vh;overflow-y:auto}
 @media (max-width:480px){#toast-container.toast-center-center>.toast{font-size:15px;padding:16px 16px 16px 46px}}
 </style>
 <script>

@@ -148,7 +148,7 @@ class ChangeNotification
     {
         $keys = $fields ?: array_unique(array_merge(array_keys($before), array_keys($after)));
         $details = [];
-        foreach ($keys as $field) {
+        foreach ($keys as $index => $field) {
             $base = preg_replace('/_(el|en)$/', '', $field);
             if (in_array($field, self::SKIP, true) || in_array($base, self::SKIP, true)) {
                 continue;
@@ -162,20 +162,26 @@ class ChangeNotification
                 continue;
             }
             $label = self::fieldLabel($field);
+            // Exact means every changed field is named. Money/status/title
+            // changes come first so the important change is visible at once;
+            // hidden-value fields are named last without leaking their value.
+            $priority = in_array($base, self::MONEY, true) ? 0
+                : (in_array($base, ['status', 'payment_status', 'active', 'is_active', 'sold_out', 'orders_open'], true) ? 1
+                : (in_array($base, ['title', 'name', 'fullname', 'username', 'email', 'sku'], true) ? 2
+                : (in_array($base, self::HIDE_VALUE, true) ? 4 : 3)));
             if (in_array($base, self::HIDE_VALUE, true)) {
-                $details[] = __($old === null || $old === ''
+                $text = __($old === null || $old === ''
                     ? 'notifications.field_added'
                     : ($new === null || $new === ''
                         ? 'notifications.field_removed'
                         : 'notifications.field_changed'), ['field' => $label]);
-                continue;
+            } else {
+                $text = $label . ' ' . self::format($base, $old) . ' → ' . self::format($base, $new);
             }
-            $details[] = $label . ' ' . self::format($base, $old) . ' → ' . self::format($base, $new);
-            if (count($details) >= 12) {
-                break;
-            }
+            $details[] = ['priority' => $priority, 'index' => $index, 'text' => $text];
         }
-        return $details;
+        usort($details, fn ($a, $b) => [$a['priority'], $a['index']] <=> [$b['priority'], $b['index']]);
+        return array_column($details, 'text');
     }
 
     private static function same($old, $new): bool
