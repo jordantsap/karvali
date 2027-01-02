@@ -46,6 +46,7 @@ class OwnershipPhase1Test extends TestCase
     private $accommodationType;
     private $groupType;
     private $postType;
+    private $roomType;
 
     protected function setUp(): void
     {
@@ -78,6 +79,7 @@ class OwnershipPhase1Test extends TestCase
         $this->accommodationType = $this->makeType(AccommodationType::class, 'Σπίτι', 'House');
         $this->groupType = $this->makeType(GroupType::class, 'Σύλλογος', 'Club');
         $this->postType = $this->makeType(PostType::class, 'Νέα', 'News');
+        $this->roomType = $this->translated(new RoomType(), 'Double Room');
     }
 
     private function makeUser(string $username, string $role): User
@@ -104,9 +106,11 @@ class OwnershipPhase1Test extends TestCase
             $t = $type->translateOrNew($locale);
             $t->title = $title;
             $t->slug = Str::slug($en) . '-' . $locale . '-' . uniqid();
-            if (property_exists($t, 'meta_description')) $t->meta_description = $title;
-            if (property_exists($t, 'meta_keywords')) $t->meta_keywords = $title;
-            if (property_exists($t, 'description')) $t->description = $title;
+            // property_exists() is false for Eloquent attributes; strict
+            // MySQL needs every NOT NULL translation column filled.
+            foreach (['meta_description', 'meta_keywords', 'description'] as $field) {
+                if (Schema::hasColumn($t->getTable(), $field)) $t->{$field} = $title;
+            }
         }
         $type->save();
         return $type;
@@ -118,11 +122,13 @@ class OwnershipPhase1Test extends TestCase
             $t = $model->translateOrNew($locale);
             $t->title = $title . ' ' . $locale;
             $t->slug = Str::slug($title) . '-' . $locale . '-' . uniqid();
-            if (property_exists($t, 'meta_description')) $t->meta_description = $title;
-            if (property_exists($t, 'meta_keywords')) $t->meta_keywords = $title;
-            if (property_exists($t, 'manager')) $t->manager = 'Manager';
-            if (property_exists($t, 'description')) $t->description = $title;
-            if (property_exists($t, 'ingredients')) $t->ingredients = $title;
+            // property_exists() is false for Eloquent attributes, so the
+            // NOT NULL meta/manager/description columns stayed empty and
+            // strict MySQL rejected the insert. Fill every real column.
+            foreach (['meta_description', 'meta_keywords', 'description', 'ingredients'] as $field) {
+                if (Schema::hasColumn($t->getTable(), $field)) $t->{$field} = $title;
+            }
+            if (Schema::hasColumn($t->getTable(), 'manager')) $t->manager = 'Manager';
         }
         $model->save();
         return $model;
@@ -166,7 +172,8 @@ class OwnershipPhase1Test extends TestCase
     {
         $room = new Room();
         $room->forceFill([
-            'accommodation_id' => $accommodation->id, 'active' => 1,
+            'accommodation_id' => $accommodation->id,
+            'room_type_id' => $this->roomType->id, 'active' => 1,
             'capacity' => 2, 'price' => 50, 'beds' => 1, 'adults' => 2, 'kids' => 0,
         ]);
         return $this->translated($room, 'Room');
@@ -175,7 +182,7 @@ class OwnershipPhase1Test extends TestCase
     private function makeVenue(User $owner): Venue
     {
         $venue = new Venue();
-        $venue->forceFill(['user_id' => $owner->id, 'active' => 1,
+        $venue->forceFill(['user_id' => $owner->id, 'active' => 1, 'entrance' => 'Free',
             'telephone' => '2500000000', 'email' => 'venue' . uniqid() . '@example.test']);
         return $this->translated($venue, 'Venue');
     }
@@ -197,7 +204,7 @@ class OwnershipPhase1Test extends TestCase
             'start_date' => now()->addDay()->format('Y-m-d'),
             'end_date' => now()->addDays(2)->format('Y-m-d'),
             'start_time' => '10:00', 'end_time' => '12:00',
-            'telephone' => '2500000000',
+            'telephone' => '2500000000', 'entrance' => 'Free',
             'email' => 'event' . uniqid() . '@example.test',
         ], $extra));
         return $this->translated($event, 'Event');
@@ -313,7 +320,8 @@ class OwnershipPhase1Test extends TestCase
         ))->assertRedirect()->assertSessionHasNoErrors();
         $this->actingAs($owner)->post('/owner/rooms', array_merge(
             $this->localePayload('New Room'),
-            ['accommodation_id' => $accommodation->id, 'active' => 1,
+            ['accommodation_id' => $accommodation->id,
+            'room_type_id' => $this->roomType->id, 'active' => 1,
              'capacity' => 2, 'price' => 40, 'beds' => 1, 'adults' => 2, 'kids' => 0]
         ))->assertRedirect()->assertSessionHasNoErrors();
         $this->actingAs($owner)->get('/owner/accommodations/' . $accommodation->id . '/edit')->assertOk();
@@ -340,12 +348,13 @@ class OwnershipPhase1Test extends TestCase
 
         $this->actingAs($owner)->post('/owner/venues', array_merge(
             $this->localePayload('New Venue'),
-            ['active' => 1, 'telephone' => '2500000000',
+            ['active' => 1, 'entrance' => 'Free', 'telephone' => '2500000000',
              'email' => 'newvenue' . uniqid() . '@example.test']
         ))->assertRedirect()->assertSessionHasNoErrors();
         $this->actingAs($owner)->post('/owner/events', array_merge(
             $this->localePayload('New Event'),
-            ['venue_id' => $venue->id, 'active' => 1, 'telephone' => '2500000000',
+            ['venue_id' => $venue->id, 'active' => 1, 'entrance' => 'Free',
+             'telephone' => '2500000000',
              'email' => 'newevent' . uniqid() . '@example.test',
              'start_date' => now()->addDay()->format('Y-m-d'),
              'end_date' => now()->addDays(2)->format('Y-m-d'),
@@ -380,7 +389,8 @@ class OwnershipPhase1Test extends TestCase
         ))->assertRedirect()->assertSessionHasNoErrors();
         $this->actingAs($owner)->post('/owner/clubevents', array_merge(
             $this->localePayload('New Club Event'),
-            ['group_id' => $group->id, 'active' => 1, 'telephone' => '2500000000',
+            ['group_id' => $group->id, 'active' => 1, 'entrance' => 'Free',
+             'telephone' => '2500000000',
              'email' => 'newclub' . uniqid() . '@example.test',
              'start_date' => now()->addDay()->format('Y-m-d'),
              'end_date' => now()->addDays(2)->format('Y-m-d'),
