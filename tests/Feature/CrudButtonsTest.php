@@ -90,6 +90,7 @@ class CrudButtonsTest extends TestCase
 
     public function test_blogger_sees_create_and_only_own_post_actions()
     {
+        app()->setLocale('el');
         $blogger = $this->makeUser('blogger1', 'Blogger');
         $other = $this->makeUser('blogger2', 'Blogger');
         $mine = $this->makePost($blogger, 'Mine');

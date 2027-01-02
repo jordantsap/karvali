@@ -165,13 +165,17 @@ class ProductOptionsLivewireTest extends TestCase
         $this->assertSame(0, ProductOptionGroup::count());
     }
 
-    public function test_other_owner_is_blocked_and_admin_can_manage()
+    public function test_other_owner_and_admin_are_blocked_owner_can_manage()
     {
         Livewire::actingAs($this->otherOwner)
             ->test(ProductOptionsManager::class, ['productId' => $this->product->id])
             ->assertStatus(403);
 
         Livewire::actingAs($this->admin)
+            ->test(ProductOptionsManager::class, ['productId' => $this->product->id])
+            ->assertStatus(403);
+
+        Livewire::actingAs($this->owner)
             ->test(ProductOptionsManager::class, ['productId' => $this->product->id])
             ->set('newGroup.title_el', 'Έξτρα')
             ->set('newGroup.title_en', 'Extras')

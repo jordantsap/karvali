@@ -60,13 +60,13 @@ class RouteNamesAndSharedCategoriesTest extends TestCase {
                 $lines = array_filter(explode("\n", $text),
                     fn ($line) => strpos(ltrim($line), '//') !== 0);
                 $text = implode("\n", $lines);
-                // route('x') και ->route('x'), όχι Notification::route('mail')
-                if (preg_match_all("/(?:(?<![\\w:>\$])route|->route)\\s*\\(\\s*'([^']+)'/", $text, $m)) {
+                // route('x') και redirect()->route('x'), όχι $this->route('param')
+                if (preg_match_all("/(?:(?<![\\w:>\$])route|redirect\(\)->route)\\s*\\(\\s*'([^']+)'/", $text, $m)) {
                     foreach ($m[1] as $name) {
                         if (!isset($defined[$name])) $missing[] = $rel . " -> route('" . $name . "')";
                     }
                 }
-                if (preg_match_all('/(?:(?<![\w:>$])route|->route)\s*\(\s*"([^"]+)"/', $text, $m)) {
+                if (preg_match_all('/(?:(?<![\w:>$])route|redirect\(\)->route)\s*\(\s*"([^"]+)"/', $text, $m)) {
                     foreach ($m[1] as $name) {
                         if (!isset($defined[$name])) $missing[] = $rel . ' -> route("' . $name . '")';
                     }
@@ -107,11 +107,17 @@ class RouteNamesAndSharedCategoriesTest extends TestCase {
         $this->translated($attribute, ['title' => 'Weight', 'slug' => 'weight']);
         $roomType = $this->translated(new RoomType(), ['title' => 'Double', 'slug' => 'double']);
 
-        // Ο owner βλέπει λίστες, αλλά δεν δημιουργεί/αλλάζει/διαγράφει.
+        // Accommodation Owner βλέπει amenities/room-types read-only.
+        // Product attributes είναι μόνο Super-Admin/Admin/Company Owner.
         $this->actingAs($owner)->get('/owner/amenities')->assertOk();
-        $this->actingAs($owner)->get('/owner/attributes')->assertOk();
+        $this->actingAs($owner)->get('/owner/attributes')->assertForbidden();
         $this->actingAs($owner)->get('/owner/room-types')->assertOk();
-        foreach (['amenities' => $amenity, 'attributes' => $attribute, 'room-types' => $roomType] as $res => $model) {
+        $companyOwner = $this->makeUser('catcompany', 'Company/Products Owner');
+        $this->actingAs($companyOwner)->get('/owner/attributes')->assertOk();
+        $this->actingAs($companyOwner)->get('/owner/attributes/create')->assertOk();
+        $this->actingAs($companyOwner)->delete('/owner/attributes/' . $attribute->id)->assertForbidden();
+        $this->assertNotNull($attribute->fresh(), 'global attribute διαγράφηκε από company owner');
+        foreach (['amenities' => $amenity, 'room-types' => $roomType] as $res => $model) {
             $this->actingAs($owner)->get('/owner/' . $res . '/create')->assertForbidden();
             $this->actingAs($owner)->delete('/owner/' . $res . '/' . $model->id)->assertForbidden();
             $this->assertNotNull($model->fresh(), $res . ' διαγράφηκε από owner');

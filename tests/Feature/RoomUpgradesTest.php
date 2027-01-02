@@ -156,7 +156,7 @@ class RoomUpgradesTest extends TestCase {
         $this->actingAs($guest)->post('/my-bookings/'.$booking->id.'/cancel');
         $this->assertEquals(0, (float) $booking->fresh()->cancellation_fee);
     }
-    public function test_owner_policy_and_extras_crud_other_owner_forbidden_admin_allowed() {
+    public function test_owner_policy_and_extras_crud_other_owner_and_admin_forbidden() {
         $base = '/owner/rooms/'.$this->room->id.'/pricing';
         $this->actingAs($this->owner)->put($base.'/policy', ['min_nights' => 2,
             'cancellation_free_days' => 5, 'cancellation_fee_percent' => 30])->assertSessionHasNoErrors();
@@ -180,12 +180,12 @@ class RoomUpgradesTest extends TestCase {
         $this->actingAs($other)->delete($base.'/extras/'.$extra->id)->assertForbidden();
 
         $admin = $this->makeUser('bossadmin', 'Admin');
-        $this->actingAs($admin)->get($base)->assertOk();
+        $this->actingAs($admin)->get($base)->assertForbidden();
         $this->actingAs($admin)->put($base.'/policy', ['min_nights' => 4,
-            'cancellation_free_days' => 3, 'cancellation_fee_percent' => 10])->assertSessionHasNoErrors();
-        $this->assertSame(4, (int) $this->room->fresh()->min_nights);
+            'cancellation_free_days' => 3, 'cancellation_fee_percent' => 10])->assertForbidden();
+        $this->assertSame(2, (int) $this->room->fresh()->min_nights);
         $super = $this->makeUser('bosssuper', 'Super-Admin');
-        $this->actingAs($super)->delete($base.'/extras/'.$extra->id);
-        $this->assertSame(0, RoomExtra::count());
+        $this->actingAs($super)->delete($base.'/extras/'.$extra->id)->assertForbidden();
+        $this->assertSame(1, RoomExtra::count());
     }
 }
