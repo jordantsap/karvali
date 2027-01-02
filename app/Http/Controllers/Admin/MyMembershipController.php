@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Admin;
 use App\Services\ChangeNotification;
+use App\Services\MembershipCapabilities;
 use App\Http\Controllers\Controller;
 use App\Models\{Membership,Payment,Plan};
 use Carbon\Carbon;
@@ -17,12 +18,8 @@ class MyMembershipController extends Controller
         $daysLeft = $membership && $membership->end_date
             ? (int) now()->startOfDay()->diffInDays(Carbon::parse($membership->end_date)->startOfDay(), false)
             : null;
-        $usage = [
-            'shops' => $user->companies()->count(),
-            'products' => $user->products()->count(),
-            'rooms' => $user->rooms()->count(),
-            'events' => $user->events()->count(),
-        ];
+        $capabilities = MembershipCapabilities::forUser($user);
+        $usage = $capabilities['usage'];
         return view('admin.memberships.my', [
             'membership' => $membership,
             'plans' => Plan::withTranslation()->where('is_active', true)->orderBy('price')->get(),
@@ -30,6 +27,7 @@ class MyMembershipController extends Controller
             'latestPayment' => $payments->first(),
             'daysLeft' => $daysLeft,
             'usage' => $usage,
+            'capabilities' => $capabilities,
             'graceUntil' => $membership && $membership->end_date
                 ? Carbon::parse($membership->end_date)->addDays((int) ($membership->plan?->grace_days ?? 0))
                 : null,

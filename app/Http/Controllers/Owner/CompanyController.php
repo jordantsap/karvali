@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\CompanyType;
 use App\Services\ChangeNotification;
+use App\Services\MembershipCapabilities;
 use App\Services\EfoodFields;
 use Illuminate\Http\Request;
 
@@ -26,6 +27,7 @@ class CompanyController extends Controller
 
     public function create()
     {
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'shops')) return $block;
         $companytypes = CompanyType::withTranslation()->get();
         $company = null;
         return view('auth.companies.create', compact('companytypes', 'company'));
@@ -33,6 +35,7 @@ class CompanyController extends Controller
 
     public function store(Request $request)
     {
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'shops')) return $block;
         $request->validate(EfoodFields::companyRules(true));
         $company = new Company();
         EfoodFields::fillCompany($company, $request);

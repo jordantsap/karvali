@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Services\ChangeNotification;
+use App\Services\MembershipCapabilities;
 
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
@@ -46,6 +47,7 @@ class ClubEventController extends Controller
      */
     public function create()
     {
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'club_events')) return $block;
         $grouptypes = GroupType::withTranslation()->get();
         $groups = Group::where('user_id', auth()->id())->get();
         $amenities = Amenity::withTranslation()->get();
@@ -62,6 +64,7 @@ class ClubEventController extends Controller
     {
 //        dd($request->all());
         if ($request->filled('group_id')) $this->authorizeOwnership(Group::find($request->group_id)?->user_id);
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'club_events')) return $block;
         $event = new Event();
         $event->user_id = auth()->id();
         $event->group_id = $request->group_id;

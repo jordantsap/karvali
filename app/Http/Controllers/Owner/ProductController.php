@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductType;
 use App\Services\CategoryOptionTemplates;
 use App\Services\ChangeNotification;
+use App\Services\MembershipCapabilities;
 use App\Services\EfoodFields;
 use Illuminate\Http\Request;
 
@@ -29,6 +30,7 @@ class ProductController extends Controller
 
     public function create()
     {
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'products')) return $block;
         $productTypes = ProductType::with(['fields', 'optionTemplateGroups.translations', 'optionTemplateGroups.options.translations'])->get();
         $categoryTemplates = CategoryOptionTemplates::previewData($productTypes);
         $companies = Company::where('user_id', auth()->id())->withTranslation()->get();
@@ -39,6 +41,7 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $this->authorizeOwnership(Company::find($request->company_id)?->user_id);
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'products')) return $block;
         EfoodFields::validateProduct($request, true);
         $customGroups = CategoryOptionTemplates::validateRequest($request);
         $product = new Product();

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Services\ChangeNotification;
+use App\Services\MembershipCapabilities;
 
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
@@ -44,6 +45,7 @@ class RoomController extends Controller
      */
     public function create()
     {
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'rooms')) return $block;
 //        $categories = RoomType::all();
         $roomTypes = RoomType::all();
         $accommodations = Accommodation::where('user_id', auth()->id())->get();
@@ -61,6 +63,7 @@ class RoomController extends Controller
     public function store(Request $request)
     {
         $this->authorizeOwnership(Accommodation::find($request->accommodation_id)?->user_id);
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'rooms')) return $block;
         $room = new Room();
         $room->active = $request->active;
         $room->accommodation_id = $request->accommodation_id;

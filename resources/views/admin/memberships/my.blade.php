@@ -30,8 +30,15 @@
                 <tr><th>{{ __('panel.invoice_receipt') }}</th><td>{{ $latestPayment->invoice_number ?? __('panel.invoice_pending') }}</td></tr>
               @else<tr><td colspan="2">{{ __('panel.no_records') }}</td></tr>@endif
               <tr><th colspan="2">{{ __('panel.limits_usage') }}</th></tr>
-              @foreach(['shops'=>'limit_shops','products'=>'limit_products','rooms'=>'limit_rooms','events'=>'limit_events'] as $k=>$limit)
-                <tr><th>{{ __('panel.usage_'.$k) }}</th><td>{{ $usage[$k] }} / {{ $membership->plan?->$limit ?? __('panel.unlimited') }}</td></tr>
+              <tr><td colspan="2">{{ __('panel.limits_explanation') }} {{ __('panel.limits_events_note') }}</td></tr>
+              @foreach($capabilities['limits'] as $limitRow)
+                <tr><th>{{ __('panel.usage_'.$limitRow['key']) }}</th><td>
+                  {{ $limitRow['used'] }} / {{ $limitRow['unlimited'] ? __('panel.unlimited') : $limitRow['limit'] }}
+                  · {{ __('panel.limit_remaining') }}: {{ $limitRow['unlimited'] ? __('panel.unlimited') : $limitRow['remaining'] }}
+                  @if($limitRow['over'] > 0)<span class="label label-danger">{{ __('panel.limit_over_label', ['count' => $limitRow['over']]) }}</span>
+                  @elseif($limitRow['full'])<span class="label label-danger">{{ __('panel.limit_full_label') }}</span>
+                  @else<span class="label label-success">{{ __('panel.limit_available_label') }}</span>@endif
+                </td></tr>
               @endforeach
               <tr><th>{{ __('panel.commission_products') }}</th><td>{{ number_format((float)($membership->plan?->commission_products ?? 0),2) }}%</td></tr>
               <tr><th>{{ __('panel.commission_rooms') }}</th><td>{{ number_format((float)($membership->plan?->commission_rooms ?? 0),2) }}%</td></tr>
@@ -50,6 +57,36 @@
         @else
           <p>{{ __('panel.no_active_membership') }}</p>
         @endif
+      </div>
+    </div>
+
+
+    <div class="box box-success"><div class="box-header with-border"><h3 class="box-title">{{ __('panel.capabilities_title') }}</h3></div>
+      <div class="box-body">
+        <p>{{ __('panel.capabilities_intro', [
+          'roles' => $capabilities['role_label'] ?: '—',
+          'plan' => $capabilities['plan']?->name ?? __('panel.no_plan_limit'),
+          'state' => __('panel.membership_state_'.$capabilities['state']),
+        ]) }}</p>
+        <p>{{ __('panel.limits_explanation') }} {{ __('panel.limits_events_note') }}</p>
+        <div class="table-responsive"><table class="table table-bordered table-hover">
+          <thead><tr>
+            <th>{{ __('panel.capability_item') }}</th>
+            <th>{{ __('panel.limit_used') }} / {{ __('panel.limit_of_plan') }}</th>
+            <th>{{ __('panel.limit_remaining') }}</th>
+            <th>{{ __('panel.limit_status') }}</th>
+            <th>{{ __('panel.capability_reason') }}</th>
+          </tr></thead><tbody>
+          @foreach($capabilities['capabilities'] as $row)
+            <tr>
+              <td><strong>{{ __('panel.capability_'.$row['key']) }}</strong></td>
+              <td>@if($row['no_numeric_limit'])—@else{{ $row['used'] }} / {{ $row['unlimited'] ? __('panel.unlimited') : ($row['limit'] ?? __('panel.no_plan_limit')) }}@endif</td>
+              <td>@if($row['no_numeric_limit'])—@elseif($row['unlimited']){{ __('panel.unlimited') }}@else{{ $row['remaining'] ?? '—' }}@endif</td>
+              <td>@if($row['can'])<span class="label label-success">{{ __('panel.capability_yes') }}</span>@else<span class="label label-danger">{{ __('panel.capability_no') }}</span>@endif</td>
+              <td>{{ $row['reason'] }}</td>
+            </tr>
+          @endforeach
+          </tbody></table></div>
       </div>
     </div>
 

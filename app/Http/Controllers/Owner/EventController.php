@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Services\ChangeNotification;
+use App\Services\MembershipCapabilities;
 
 use App\Helpers\GetInputs;
 use App\Helpers\GetInputsHelper;
@@ -46,6 +47,7 @@ class EventController extends Controller
      */
     public function create()
     {
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'venue_events')) return $block;
         $venues = Venue::where('user_id', auth()->user()->id)
             ->withTranslation()
             ->get();
@@ -63,6 +65,7 @@ class EventController extends Controller
     {
 //        dd($request->all());
         if ($request->filled('venue_id')) $this->authorizeOwnership(Venue::find($request->venue_id)?->user_id);
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'venue_events')) return $block;
         $event = new Event();
         $event->user_id = auth()->id();
         $event->venue_id = $request->venue_id;
