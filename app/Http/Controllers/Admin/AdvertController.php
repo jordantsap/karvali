@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\unused\Advert;
@@ -18,10 +20,22 @@ class AdvertController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-      $adverts = Advert::paginate(10);
-        return view('admin.adverts.index', compact('adverts'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'user_id', 'from', 'to']);
+        $query = Advert::query();
+        DashboardFilters::search($query, $filters, ['link_title', 'banner_alt', 'url'], false);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters);
+        $adverts = $query->latest()->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.adverts.index', compact('adverts', 'filters', 'filterFields'));
     }
 
     /**

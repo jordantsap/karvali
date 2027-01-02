@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 use App\Services\MembershipCapabilities;
 
 use App\Helpers\GetInputs;
@@ -31,13 +32,22 @@ class EventController extends Controller
      *
      * @return Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $events = Event::where('user_id', auth()->user()->id)->whereNotNull('venue_id')
-            ->withTranslation()
-            ->paginate();
-
-        return view('auth.events.index', compact('events'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'venue_id', 'from', 'to']);
+        $query = Event::where('user_id', auth()->id())->whereNotNull('venue_id')->withTranslation();
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['venue_id' => 'venue_id']);
+        DashboardFilters::dateRange($query, $filters, 'start_date');
+        $events = $query->latest()->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('venue_id', 'panel.venue', 'select', DashboardFilters::titleOptions(Venue::where('user_id', auth()->id())->with('translations')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('auth.events.index', compact('events', 'filters', 'filterFields'));
     }
 
     /**

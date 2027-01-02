@@ -11,7 +11,7 @@ use App\Services\SafeMailer;
 class OrderController extends Controller {
     public function index(Request $request) {
         $this->authorizeAdmin();
-        $filters = $request->only(['status', 'from', 'to', 'search', 'company_id']);
+        $filters = $request->only(['status', 'payment_status', 'payment_method', 'delivery_method', 'from', 'to', 'search', 'company_id']);
         $companies = Company::withTranslation()->orderBy('id')->get();
         $orders = Order::with('company.user', 'user', 'lines')
             ->filter($filters)->latest()->paginate(20)->withQueryString();

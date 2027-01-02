@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\Group;
+use App\Models\Venue;
+use App\Models\User;
 
 use App\Models\Event;
 use Illuminate\Http\Request;
@@ -23,11 +27,25 @@ class EventController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-events'), 403);
-        $events = Event::with('translations')->orderBy('id', 'DESC')->paginate(10);
-        return view('admin.events.index', compact('events'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'venue_id', 'group_id', 'user_id', 'from', 'to']);
+        $query = Event::with(['translations', 'user']);
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['venue_id' => 'venue_id', 'group_id' => 'group_id', 'user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters, 'start_date');
+        $events = $query->orderBy('id', 'DESC')->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('venue_id', 'panel.venue', 'select', DashboardFilters::titleOptions(Venue::with('translations')->get())),
+            DashboardFilters::field('group_id', 'panel.group', 'select', DashboardFilters::titleOptions(Group::with('translations')->get())),
+            DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.events.index', compact('events', 'filters', 'filterFields'));
     }
 
     /**

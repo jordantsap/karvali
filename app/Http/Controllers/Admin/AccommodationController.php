@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\User;
+use Illuminate\Http\Request;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAccommodationRequest;
@@ -21,10 +24,24 @@ class AccommodationController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
+        $filters = DashboardFilters::values($request, ['search', 'active', 'accommodation_type_id', 'user_id', 'from', 'to']);
+        $query = Accommodation::with(['translations', 'accommodationType.translations', 'user']);
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['accommodation_type_id' => 'accommodation_type_id', 'user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters);
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('accommodation_type_id', 'panel.type', 'select', DashboardFilters::titleOptions(AccommodationType::with('translations')->get())),
+            DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
         return view('admin.accommodations.index', [
-            'accommodations' => Accommodation::with(['translations', 'accommodationType.translations'])->paginate(),
+            'accommodations' => $query->latest()->paginate(20)->withQueryString(),
+            'filters' => $filters, 'filterFields' => $filterFields,
         ]);
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use App\Http\Controllers\Controller;
 use App\Models\Amenity;
@@ -29,11 +30,15 @@ class AmenityController extends Controller
      *
      * @return Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('auth.amenities.index', [
-            'amenities'=> Amenity::get()
-        ]);
+        $filters = DashboardFilters::values($request, ['search', 'from', 'to']);
+        $query = Amenity::withTranslation();
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::dateRange($query, $filters);
+        $amenities = $query->latest()->paginate(20)->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
+        return view('auth.amenities.index', compact('amenities', 'filters', 'filterFields'));
     }
 
     /**

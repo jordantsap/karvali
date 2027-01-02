@@ -5,7 +5,7 @@
   <section class="content">
     <div class="box"><div class="box-body">
 @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
-@include('partials.booking-filters', ['action' => route('owner.bookings.index')])
+@include('partials.booking-filters', ['action' => route('owner.bookings.index'), 'filterTotal' => $bookings->total()])
 <div class="table-responsive"><table class="table table-bordered table-hover">
 <thead><tr><th>#</th><th>{{ __('panel.guest') }}</th><th>{{ __('panel.room') }}</th><th>{{ __('front.check_in') }}</th><th>{{ __('front.check_out') }}</th><th>{{ __('front.nights') }}</th><th>{{ __('front.total') }}</th><th>{{ __('panel.status') }}</th><th>{{ __('front.payment') }}</th><th></th></tr></thead>
 <tbody>

@@ -7,6 +7,7 @@
         </h1>
     </section>
     <section class="content"><div class="box"><div class="box-body table-responsive">
+@include('partials.dashboard-filters', ['filterTotal' => $productTypes->total()])
         <table class="table table-bordered table-hover">
             <thead><tr>
                 <th>id</th>
@@ -39,4 +40,5 @@
         </table>
     </div></div></section>
 </div>
+{{ $productTypes->links() }}
 @endsection

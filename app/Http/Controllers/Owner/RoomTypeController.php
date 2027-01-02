@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use App\Http\Controllers\Controller;
 use App\Models\Amenity;
@@ -27,12 +28,15 @@ class RoomTypeController extends Controller
      *
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('auth.roomtypes.index',[
-            'roomTypes'=> RoomType::withTranslation()
-        ->paginate(),
-        ]);
+        $filters = DashboardFilters::values($request, ['search', 'from', 'to']);
+        $query = RoomType::withTranslation();
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::dateRange($query, $filters);
+        $roomTypes = $query->latest()->paginate(20)->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
+        return view('auth.roomtypes.index', compact('roomTypes', 'filters', 'filterFields'));
     }
 
     /**

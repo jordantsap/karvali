@@ -11,7 +11,7 @@ class BookingController extends Controller {
     }
 
     public function index(\Illuminate\Http\Request $request) {
-        $filters = $request->only(['status', 'from', 'to', 'search']);
+        $filters = $request->only(['status', 'payment_status', 'payment_method', 'from', 'to', 'search']);
         $bookings = Booking::with('room.accommodation', 'user', 'extras')
             ->whereHas('room.accommodation', fn ($q) => $q->where('user_id', auth()->id()))
             ->filter($filters)

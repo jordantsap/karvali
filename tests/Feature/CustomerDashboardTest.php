@@ -39,7 +39,7 @@ class CustomerDashboardTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(\App\Http\Middleware\Language::class);
 
-        foreach (['Customer', 'Company/Products Owner', 'Accommodation/Rooms Owner', 'Blogger', 'Admin', 'Super-Admin'] as $role) {
+        foreach (['Customer', 'Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner', 'Blogger', 'Admin', 'Super-Admin'] as $role) {
             Role::create(['name' => $role]);
         }
         Plan::create(['price' => 0, 'duration' => 30]);
@@ -218,6 +218,13 @@ class CustomerDashboardTest extends TestCase
             ->assertDontSee(now()->addDays(20)->toDateString())
             ->assertSee('2 Nights');
         $this->assertNotNull($mineBooking->id);
+
+        // Filters combine (AND) and never widen own-data scope.
+        $this->actingAs($this->customer)->get('/manage/my-orders?status=Completed&payment_status=unpaid')
+            ->assertOk()->assertSee('Found: 1')->assertDontSee('<td>' . $mineOrder->id . '<br>', false)
+            ->assertDontSee('<td>' . $otherOrder->id . '<br>', false);
+        $this->actingAs($this->customer)->get('/manage/my-bookings?status=Rejected')
+            ->assertOk()->assertSee('Found: 1')->assertDontSee(now()->addDays(10)->toDateString());
     }
 
     public function test_old_front_account_urls_redirect_to_dashboard_and_guest_to_login()
@@ -256,6 +263,14 @@ class CustomerDashboardTest extends TestCase
         $this->actingAs($this->seller)->post('/manage/my-orders/' . $sellerOrder->id . '/cancel')
             ->assertRedirect();
         $this->assertSame('Cancelled', $sellerOrder->fresh()->status);
+
+        // Every owner role (exact seeded names) opens personal pages.
+        foreach (['Accommodation/Rooms Owner' => 'cdhost2', 'Venue/Events Owner' => 'cdvenue', 'Group/Events Owner' => 'cdgroup'] as $role => $name) {
+            $owner = $this->makeUser($name, $role);
+            $this->actingAs($owner)->get('/manage/my-orders')->assertOk();
+            $this->actingAs($owner)->get('/manage/my-bookings')->assertOk();
+            $this->actingAs($owner)->get('/my-orders')->assertRedirect('/manage/my-orders');
+        }
 
         // Multi-role with Customer included is allowed.
         $multi = $this->makeUser('cdmulti', 'Blogger');
@@ -299,7 +314,7 @@ class CustomerDashboardTest extends TestCase
         $thankyou = file_get_contents(resource_path('views/cart/thankyou.blade.php'));
         $this->assertStringContainsString("route('admin.dashboard')", $header);
         $this->assertStringNotContainsString('front.my-account', $header);
-        $this->assertStringContainsString("hasanyrole('Customer|Company/Products Owner", $thankyou);
+        $this->assertStringContainsString('PersonalAccess::allowed', $thankyou);
         $this->assertStringContainsString("route('admin.my-orders')", $thankyou);
         $this->assertStringContainsString("route('admin.dashboard')", $thankyou);
         $this->assertStringContainsString("panel.orders_i_placed", $thankyou);

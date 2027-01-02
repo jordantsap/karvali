@@ -4,6 +4,7 @@
   <section class="content-header"><h1>{{ __('panel.bookings_i_made') }}</h1><p class="text-muted">{{ __('panel.total_label') }}: {{ trans_choice('panel.bookings_i_made_count', $bookings->total(), ['count' => $bookings->total()]) }}</p></section>
   <section class="content">
     <div class="box"><div class="box-body">
+      @include('partials.booking-filters', ['action' => route('admin.my-bookings'), 'filterTotal' => $bookings->total()])
       @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
       <div class="table-responsive"><table class="table table-bordered table-hover">
         <thead><tr>

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\User;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -25,11 +27,23 @@ class GroupController extends Controller
      *
      * @return
      */
-    public function index(Request $request1)
+    public function index(Request $request)
     {
-//      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-groups'), 403);
-        $groups = Group::with(['category', 'translations'])->orderBy('id', 'DESC')->paginate(10);
-        return view('admin.groups.index', compact('groups'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'group_type', 'user_id', 'from', 'to']);
+        $query = Group::with(['category', 'translations', 'user']);
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['group_type' => 'group_type', 'user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters);
+        $groups = $query->orderBy('id', 'DESC')->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('group_type', 'panel.type', 'select', DashboardFilters::titleOptions(GroupType::with('translations')->get())),
+            DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.groups.index', compact('groups', 'filters', 'filterFields'));
     }
 
     /**

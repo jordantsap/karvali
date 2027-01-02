@@ -98,6 +98,8 @@ class Booking extends Model implements TranslatableContract
     {
         return $query
             ->when(!empty($filters['status']), fn ($q) => $q->where('status', $filters['status']))
+            ->when(!empty($filters['payment_status']), fn ($q) => $q->where('payment_status', $filters['payment_status']))
+            ->when(!empty($filters['payment_method']), fn ($q) => $q->where('payment_method', $filters['payment_method']))
             ->when(!empty($filters['from']), fn ($q) => $q->whereDate('check_in_date', '>=', $filters['from']))
             ->when(!empty($filters['to']), fn ($q) => $q->whereDate('check_out_date', '<=', $filters['to']))
             ->when(!empty($filters['search']), function ($q) use ($filters) {

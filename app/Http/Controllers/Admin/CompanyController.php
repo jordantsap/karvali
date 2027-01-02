@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\CompanyType;
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\User;
 use App\Services\EfoodFields;
 use Illuminate\Http\Request;
 
@@ -26,12 +28,24 @@ class CompanyController extends Controller
     public function index(Request $request)
     {
         $this->authorizeAdmin();
-        $companies = Company::with(['translations', 'category.translations'])
-            ->when($request->filled('company_type'), fn ($q) => $q->where('company_type', $request->integer('company_type')))
-            ->when($request->filled('active'), fn ($q) => $q->where('active', $request->boolean('active')))
-            ->orderByDesc('id')->paginate(15)->withQueryString();
+        $filters = DashboardFilters::values($request, ['search', 'company_type', 'active', 'user_id', 'delivery_enabled', 'pickup_enabled', 'from', 'to']);
+        $query = Company::with(['translations', 'category.translations', 'user']);
+        DashboardFilters::search($query, $filters, ['email', 'telephone', 'area']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['company_type' => 'company_type', 'user_id' => 'user_id', 'delivery_enabled' => 'delivery_enabled', 'pickup_enabled' => 'pickup_enabled']);
+        DashboardFilters::dateRange($query, $filters);
+        $companies = $query->orderByDesc('id')->paginate(20)->withQueryString();
         $companytypes = CompanyType::with('translations')->get();
-        return view('admin.companies.index', compact('companies', 'companytypes'));
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::field('company_type', 'panel.filter_category', 'select', DashboardFilters::titleOptions($companytypes)),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            DashboardFilters::field('delivery_enabled', 'panel.filter_delivery', 'select', ['1' => __('panel.filter_yes'), '0' => __('panel.filter_no')]),
+            DashboardFilters::field('pickup_enabled', 'panel.filter_pickup', 'select', ['1' => __('panel.filter_yes'), '0' => __('panel.filter_no')]),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.companies.index', compact('companies', 'companytypes', 'filters', 'filterFields'));
     }
 
     public function create()

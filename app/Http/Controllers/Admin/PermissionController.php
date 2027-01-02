@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use App\Models\Permission;
 use Illuminate\Http\Request;
@@ -24,11 +25,15 @@ class PermissionController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
       $this->authorize('view-permissions', 'App\Permission');
-        $permissions = Permission::all();
-        return view('admin.permissions.index',compact('permissions'));
+        $filters = DashboardFilters::values($request, ['search']);
+        $query = Permission::query();
+        DashboardFilters::search($query, $filters, ['name'], false);
+        $permissions = $query->orderBy('name')->paginate(20)->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search')];
+        return view('admin.permissions.index', compact('permissions', 'filters', 'filterFields'));
     }
 
     /**

@@ -105,15 +105,15 @@
             <i class="fas fa-pen"></i> <span>{{ __('panel.create_post') }}</span></a></li>
         @endhasrole
 
-        {-- Personal buying/booking: Customer + owners, same account/email. --}
-        @hasanyrole('Customer|Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner')
+        {{-- Personal buying/booking: Customer + owners, same account/email. --}}
+        @if(\App\Services\PersonalAccess::allowed(auth()->user()))
           <li><a href="{{ route('admin.my-bookings') }}" title="{{ __('panel.menu_my_bookings_help') }}" aria-label="{{ __('panel.menu_my_bookings') }}: {{ __('panel.menu_my_bookings_help') }}" data-toggle="tooltip" data-placement="right" class="karvali-menu-help">
             <i class="fas fa-calendar-check"></i> <span>{{ __('panel.menu_my_bookings') }}</span></a></li>
           <li><a href="{{ route('admin.my-orders') }}" title="{{ __('panel.menu_my_orders_help') }}" aria-label="{{ __('panel.menu_my_orders') }}: {{ __('panel.menu_my_orders_help') }}" data-toggle="tooltip" data-placement="right" class="karvali-menu-help">
             <i class="fas fa-shopping-cart"></i> <span>{{ __('panel.menu_my_orders') }}</span></a></li>
           <li><a href="{{ route('admin.my-membership') }}" title="{{ __('panel.menu_my_membership_help') }}" aria-label="{{ __('panel.menu_my_membership') }}: {{ __('panel.menu_my_membership_help') }}" data-toggle="tooltip" data-placement="right" class="karvali-menu-help">
             <i class="fas fa-id-card"></i> <span>{{ __('panel.menu_my_membership') }}</span></a></li>
-        @endhasanyrole
+        @endif
 
         @hasrole('Company/Products Owner')
           <li><a href="{{ route('owner.pro-orders.index') }}" title="{{ __('panel.menu_live_orders_help') }}" aria-label="{{ __('panel.menu_live_orders') }}: {{ __('panel.menu_live_orders_help') }}" data-toggle="tooltip" data-placement="right" class="karvali-menu-help"><i class="fas fa-bell"></i> <span>{{ __('panel.menu_live_orders') }}</span></a></li>

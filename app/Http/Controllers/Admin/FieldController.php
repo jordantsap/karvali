@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use App\Http\Controllers\Controller;
 use App\Models\Field;
@@ -18,11 +19,20 @@ class FieldController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $fields = Field::with('productType')->paginate();
-
-        return view('admin.fields.index', compact('fields'));
+        $filters = DashboardFilters::values($request, ['search', 'product_type_id', 'from', 'to']);
+        $query = Field::with('productType');
+        DashboardFilters::search($query, $filters, ['title'], false);
+        DashboardFilters::exact($query, $filters, ['product_type_id' => 'product_type_id']);
+        DashboardFilters::dateRange($query, $filters);
+        $fields = $query->latest()->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::field('product_type_id', 'panel.filter_category', 'select', DashboardFilters::titleOptions(ProductType::with('translations')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.fields.index', compact('fields', 'filters', 'filterFields'));
     }
 
     /**

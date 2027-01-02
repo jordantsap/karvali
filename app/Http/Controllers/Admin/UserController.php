@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -26,11 +27,26 @@ class UserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         $this->authorize('view-users', 'App\Models\User');
-        $users = User::paginate();
-        return view('admin.users.index',compact('users'));
+        $filters = DashboardFilters::values($request, ['search', 'role', 'active', 'blocked', 'from', 'to']);
+        $query = User::with('roles');
+        DashboardFilters::search($query, $filters, ['fullname', 'username', 'email', 'mobile'], false);
+        DashboardFilters::active($query, $filters);
+        if (($filters['role'] ?? '') !== '') $query->role($filters['role']);
+        if (($filters['blocked'] ?? '') === '1') $query->whereNotNull('blocked_at');
+        if (($filters['blocked'] ?? '') === '0') $query->whereNull('blocked_at');
+        DashboardFilters::dateRange($query, $filters);
+        $users = $query->latest()->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::field('role', 'panel.filter_role', 'select', Role::orderBy('name')->pluck('name', 'name')->all()),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('blocked', 'panel.filter_blocked', 'select', ['1' => __('panel.filter_yes'), '0' => __('panel.filter_no')]),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.users.index', compact('users', 'filters', 'filterFields'));
     }
 
     /**

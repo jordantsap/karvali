@@ -14,7 +14,7 @@ class OrderController extends Controller {
     }
 
     public function index(Request $request) {
-        $filters = $request->only(['status', 'from', 'to', 'search']);
+        $filters = $request->only(['status', 'payment_status', 'payment_method', 'delivery_method', 'from', 'to', 'search']);
         $orders = Order::with('company', 'user', 'lines')
             ->whereHas('company', fn ($q) => $q->where('user_id', auth()->id()))
             ->filter($filters)->latest()->paginate(20)->withQueryString();

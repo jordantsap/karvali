@@ -16,11 +16,11 @@
           <p>{{__('cart.confirmemailsend')}}</p>
           <p>{{ __('front.order_next_steps') }}</p>
           @auth
-            @hasanyrole('Customer|Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner')
+            @if(\App\Services\PersonalAccess::allowed(auth()->user()))
               <a class="btn btn-primary btn-block" href="{{ route('admin.my-orders') }}">{{ __('panel.orders_i_placed') }}</a>
             @else
               <a class="btn btn-primary btn-block" href="{{ route('admin.dashboard') }}">{{ __('panel.dashboard') }}</a>
-            @endhasanyrole
+            @endif
           @else
             <p>{{ __('front.guest_order_note') }}</p>
           @endauth

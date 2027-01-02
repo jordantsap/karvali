@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -10,16 +11,15 @@ use App\Models\CompanyType;
 
 class CompanyTypeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $companyTypes = CompanyType::withTranslation()
-
-        // ->where('user_id', auth()->user()->id)
-
-            ->orderBy('created_at', 'desc')->get();
-
-        return view('admin.company-types.index',compact('companyTypes'));
-
+        $filters = DashboardFilters::values($request, ['search', 'from', 'to']);
+        $query = CompanyType::withTranslation();
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::dateRange($query, $filters);
+        $companyTypes = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
+        return view('admin.company-types.index', compact('companyTypes', 'filters', 'filterFields'));
     }
 
     public function create()

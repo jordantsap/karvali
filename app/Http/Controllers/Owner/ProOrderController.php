@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers\Owner;
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 use App\Http\Controllers\Controller;
 use App\Mail\OrderStatusChanged;
 use App\Models\{Company,Order,Product};
@@ -15,7 +16,7 @@ class ProOrderController extends Controller {
 
  private function companies(){return Company::where('user_id',auth()->id())->with('products')->get();}
  private function own(Order $o){$this->authorizeOwnership($o->company?->user_id);}
- public function index(){ $companies=$this->companies(); $orders=$this->ordersQuery()->latest()->limit(50)->get(); return view('owner.pro-orders.index',compact('companies','orders')); }
+ public function index(Request $request){ $companies=$this->companies(); $filters=DashboardFilters::values($request,['search','status','company_id']); $q=$this->ordersQuery(); DashboardFilters::exact($q,$filters,['status'=>'status','company_id'=>'company_id']); if($filters['search']!==''){ $like='%'.$filters['search'].'%'; $q->where(fn($w)=>$w->where('billing_name','like',$like)->orWhere('billing_email','like',$like)->orWhere('billing_phone','like',$like)); } $orders=$q->latest()->limit(50)->get(); $filterFields=[DashboardFilters::field('search','panel.filter_search'),DashboardFilters::field('status','panel.status','select',collect(Order::STATUSES)->mapWithKeys(fn($st)=>[$st=>\App\Services\StatusLabels::orderStatus($st)])->all()),DashboardFilters::field('company_id','panel.company','select',DashboardFilters::titleOptions($companies))]; return view('owner.pro-orders.index',compact('companies','orders','filters','filterFields')); }
  private function ordersQuery(){return Order::with('company','lines')->whereHas('company',fn($q)=>$q->where('user_id',auth()->id()));}
  public function poll(Request $r){ $after=(int)$r->query('after',0); $orders=$this->ordersQuery()->where('id','>',$after)->where('status','Pending')->latest()->get();
   return response()->json(['pending'=>$this->ordersQuery()->where('status','Pending')->count(),'new'=>$orders->map(fn($o)=>['id'=>$o->id,'total'=>(string)$o->billing_total,'name'=>$o->billing_name])->values()]); }

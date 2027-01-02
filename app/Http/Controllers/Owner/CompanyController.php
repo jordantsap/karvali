@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\CompanyType;
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 use App\Services\MembershipCapabilities;
 use App\Services\EfoodFields;
 use Illuminate\Http\Request;
@@ -19,10 +20,24 @@ class CompanyController extends Controller
 
     use HandlesEfoodImages;
 
-    public function index()
+    public function index(Request $request)
     {
-        $companies = Company::where('user_id', auth()->id())->withTranslation()->paginate();
-        return view('auth.companies.index', compact('companies'));
+        $filters = DashboardFilters::values($request, ['search', 'company_type', 'active', 'delivery_enabled', 'pickup_enabled', 'from', 'to']);
+        $query = Company::where('user_id', auth()->id())->withTranslation();
+        DashboardFilters::search($query, $filters, ['email', 'telephone', 'area']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['company_type' => 'company_type', 'delivery_enabled' => 'delivery_enabled', 'pickup_enabled' => 'pickup_enabled']);
+        DashboardFilters::dateRange($query, $filters);
+        $companies = $query->latest()->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::field('company_type', 'panel.filter_category', 'select', DashboardFilters::titleOptions(CompanyType::with('translations')->get())),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('delivery_enabled', 'panel.filter_delivery', 'select', ['1' => __('panel.filter_yes'), '0' => __('panel.filter_no')]),
+            DashboardFilters::field('pickup_enabled', 'panel.filter_pickup', 'select', ['1' => __('panel.filter_yes'), '0' => __('panel.filter_no')]),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('auth.companies.index', compact('companies', 'filters', 'filterFields'));
     }
 
     public function create()

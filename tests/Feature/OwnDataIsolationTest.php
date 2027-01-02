@@ -139,6 +139,12 @@ class OwnDataIsolationTest extends TestCase
             ->assertDontSee('cash · unpaid', false);
         $this->actingAs($this->users['company'])->get('/owner/pro-orders')->assertOk()
             ->assertSee('My Buyer Alpha', false)->assertDontSee('Other Buyer Beta', false);
+        // Filters: search narrows, never widens own-data scope.
+        $this->actingAs($this->users['company'])->get('/owner/orders?search=Gamma&status=Pending')
+            ->assertOk()->assertSee('Incoming Buyer Gamma', false)->assertDontSee('My Buyer Alpha', false)
+            ->assertDontSee('Other Buyer Beta', false)->assertSee('Βρέθηκαν: 1', false);
+        $this->actingAs($this->users['admin'])->get('/manage/orders?company_id=' . $otherCompany->id)
+            ->assertOk()->assertSee('Other Buyer Beta', false)->assertDontSee('My Buyer Alpha', false);
         $this->actingAs($this->users['company'])
             ->get('/owner/pro-orders/' . $otherOrder->id . '/print')->assertForbidden();
         $this->actingAs($this->users['company'])
@@ -240,6 +246,16 @@ class OwnDataIsolationTest extends TestCase
         $this->actingAs($both)->get('/owner/clubevents/' . $venueEvent->id)->assertNotFound();
         $this->actingAs($both)->delete('/owner/events/' . $clubEvent->id)->assertNotFound();
         $this->assertDatabaseHas('events', ['id' => $clubEvent->id]);
+
+        // Generic list filters combine and keep own scope.
+        $this->actingAs($this->users['company'])->get('/owner/products?search=Alpha&active=1')
+            ->assertOk()->assertSee('Own Product Alpha el', false)->assertDontSee('Other Product Beta el', false);
+        $this->actingAs($this->users['company'])->get('/owner/products?search=Beta')
+            ->assertOk()->assertDontSee('Other Product Beta el', false)->assertSee('Βρέθηκαν: 0', false);
+        $this->actingAs($this->users['host'])->get('/owner/rooms?accommodation_id=' . $otherHome->id)
+            ->assertOk()->assertDontSee('Other Room...', false)->assertSee('Βρέθηκαν: 0', false);
+        $this->actingAs($both)->get('/owner/events?search=Club')
+            ->assertOk()->assertDontSee('Club Event Alpha el', false);
 
         $boxes = collect(RoleBoxes::forUser($both));
         $this->assertSame(1, $boxes->firstWhere('url', route('owner.events.index'))['count']);

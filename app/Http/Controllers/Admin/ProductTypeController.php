@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -13,12 +14,15 @@ use App\Services\ProductOptionManagerService;
 
 class ProductTypeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $productTypes = ProductType::withTranslation()->withCount(['products', 'optionTemplateGroups'])
-            ->orderBy('created_at', 'desc')->get();
-
-        return view('admin.product-types.index',compact('productTypes'));
+        $filters = DashboardFilters::values($request, ['search', 'from', 'to']);
+        $query = ProductType::withTranslation()->withCount(['products', 'optionTemplateGroups']);
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::dateRange($query, $filters);
+        $productTypes = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
+        return view('admin.product-types.index', compact('productTypes', 'filters', 'filterFields'));
     }
 
     /**

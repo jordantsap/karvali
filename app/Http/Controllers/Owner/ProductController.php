@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductType;
 use App\Services\CategoryOptionTemplates;
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 use App\Services\MembershipCapabilities;
 use App\Services\EfoodFields;
 use Illuminate\Http\Request;
@@ -21,11 +22,24 @@ class ProductController extends Controller
 
     use HandlesEfoodImages;
 
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::where('user_id', auth()->id())->withTranslation()->with('category')
-            ->orderBy('menu_sort_order')->orderByDesc('created_at')->paginate();
-        return view('auth.products.index', compact('products'));
+        $filters = DashboardFilters::values($request, ['search', 'company_id', 'product_type', 'active', 'sold_out', 'from', 'to']);
+        $query = Product::where('user_id', auth()->id())->withTranslation()->with('category');
+        DashboardFilters::search($query, $filters, ['sku']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['company_id' => 'company_id', 'product_type' => 'product_type', 'sold_out' => 'sold_out']);
+        DashboardFilters::dateRange($query, $filters);
+        $products = $query->orderBy('menu_sort_order')->orderByDesc('created_at')->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::field('company_id', 'panel.company', 'select', DashboardFilters::titleOptions(Company::where('user_id', auth()->id())->with('translations')->get())),
+            DashboardFilters::field('product_type', 'panel.filter_category', 'select', DashboardFilters::titleOptions(ProductType::with('translations')->get())),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('sold_out', 'panel.filter_sold_out', 'select', ['1' => __('panel.filter_yes'), '0' => __('panel.filter_no')]),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('auth.products.index', compact('products', 'filters', 'filterFields'));
     }
 
     public function create()

@@ -97,7 +97,8 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
     // Personal account pages: Customer + every owner role (same account/email
     // can buy/book as a person). Blogger/Admin/Super-Admin without an
     // eligible role get 403 here.
-    Route::middleware('role:Customer|Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner')->group(function () {
+    // Explicit PersonalAccess check lives in CustomerDashboardController.
+    Route::group([], function () {
         Route::get('my-orders', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'myOrders'])->name('my-orders');
         Route::post('my-orders/{order}/cancel', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'cancelOrder'])->name('my-orders.cancel');
         Route::get('my-bookings', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'myBookings'])->name('my-bookings');

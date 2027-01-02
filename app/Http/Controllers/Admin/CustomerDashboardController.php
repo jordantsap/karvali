@@ -9,6 +9,10 @@ use App\Mail\OrderStatusChanged;
 use App\Models\Booking;
 use App\Models\Order;
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Services\PersonalAccess;
+use App\Services\StatusLabels;
+use Illuminate\Http\Request;
 use App\Services\RoomPricing;
 use App\Services\SafeMailer;
 
@@ -20,18 +24,23 @@ class CustomerDashboardController extends Controller
 {
     public function __construct()
     {
-        // Customer + owner roles; Blogger/Admin/Super-Admin need an eligible role too.
-        $this->middleware('role:Customer|Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner');
+        // Explicit check (not a role-middleware string): Customer + owners.
+        $this->middleware(function ($request, $next) {
+            PersonalAccess::authorize(auth()->user());
+            return $next($request);
+        });
     }
 
-    public function myOrders()
+    public function myOrders(Request $request)
     {
+        $filters = $request->only(['status', 'payment_status', 'payment_method', 'delivery_method', 'from', 'to', 'search']);
         $orders = Order::with('company.translations', 'lines')
             ->where('user_id', auth()->id())
+            ->filter($filters)
             ->latest()
-            ->paginate(20);
+            ->paginate(20)->withQueryString();
 
-        return view('admin.customer.my-orders', compact('orders'));
+        return view('admin.customer.my-orders', compact('orders', 'filters'));
     }
 
     public function cancelOrder(Order $order)
@@ -51,14 +60,16 @@ class CustomerDashboardController extends Controller
         return back()->with(ChangeNotification::updated('order', $beforeNotification, $order, ['status']));
     }
 
-    public function myBookings()
+    public function myBookings(Request $request)
     {
+        $filters = $request->only(['status', 'payment_status', 'payment_method', 'from', 'to', 'search']);
         $bookings = Booking::with('room.translations', 'room.accommodation.translations', 'extras')
             ->where('user_id', auth()->id())
+            ->filter($filters)
             ->latest('check_in_date')
-            ->paginate(20);
+            ->paginate(20)->withQueryString();
 
-        return view('admin.customer.my-bookings', compact('bookings'));
+        return view('admin.customer.my-bookings', compact('bookings', 'filters'));
     }
 
     public function cancelBooking(Booking $booking)

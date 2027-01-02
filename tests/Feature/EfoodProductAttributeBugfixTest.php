@@ -436,8 +436,10 @@ class EfoodProductAttributeBugfixTest extends TestCase
             $created = Attribute::latest('id')->firstOrFail();
             // Admin/Super-Admin attributes are global system choices.
             $this->assertNull($created->created_by);
+            // Global attribute is visible to Company Owner; title may render
+            // in English via auto-translation, so assert by slug, not locale.
             $this->actingAs($this->owner)->get('/owner/attributes')->assertOk()
-                ->assertSee('Admin global ' . $index . ' el', false);
+                ->assertSee('admin-global-' . $index, false);
 
             // Admin/Super can manage Company Owner attributes too.
             $companyAttribute = $this->makeAttribute(

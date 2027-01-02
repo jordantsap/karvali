@@ -17,6 +17,7 @@
           <div class="box">
             <!-- /.box-header -->
             <div class="box-body">
+@include('partials.dashboard-filters', ['filterTotal' => $posts->total()])
               <table id="example1" class="table table-bordered table-hover">
                 <thead>
                 <tr>

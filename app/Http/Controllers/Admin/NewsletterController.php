@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -15,11 +16,15 @@ class NewsletterController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-      $newsletters = Newsletter::paginate(5);
-
-        return view('admin.newsletters.index', compact('newsletters'));
+        $filters = DashboardFilters::values($request, ['search', 'from', 'to']);
+        $query = Newsletter::query();
+        DashboardFilters::search($query, $filters, ['name', 'email'], false);
+        DashboardFilters::dateRange($query, $filters);
+        $newsletters = $query->latest()->paginate(20)->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
+        return view('admin.newsletters.index', compact('newsletters', 'filters', 'filterFields'));
     }
 
     /**

@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 class BookingController extends Controller {
     public function index(Request $request) {
         $this->authorizeAdmin();
-        $filters = $request->only(['status', 'from', 'to', 'search']);
+        $filters = $request->only(['status', 'payment_status', 'payment_method', 'from', 'to', 'search']);
         $bookings = Booking::with('room.accommodation.user', 'user', 'extras')
             ->filter($filters)->latest()->paginate(20)->withQueryString();
         return view('admin.bookings.index', compact('bookings', 'filters'));

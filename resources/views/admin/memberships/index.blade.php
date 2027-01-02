@@ -3,7 +3,8 @@
 <div class="content-wrapper">
   <section class="content-header"><h1>{{ __('panel.memberships') }}</h1></section>
   <section class="content">
-    <div class="box"><div class="box-body"><div class="table-responsive">
+    <div class="box"><div class="box-body">
+@include('partials.dashboard-filters', ['filterTotal' => $memberships->total()])<div class="table-responsive">
       <table class="table table-bordered table-hover"><thead><tr><th>{{ __('panel.users') }}</th><th>{{ __('panel.plan') }}</th><th>{{ __('panel.status') }}</th><th>{{ __('panel.end_date_2') }}</th><th></th></tr></thead><tbody>
       @forelse($memberships as $m)<tr><td>{{ $m->user?->username }} @if($m->user && $m->user->blocked_at)<span class="label label-danger">{{ __('panel.blocked') }}</span>@endif</td><td>{{ $m->plan?->name }}</td><td>{{ $m->status }}</td><td>{{ $m->end_date }}</td><td style="white-space:nowrap">
         <form method="post" action="{{ route('admin.memberships.extend', $m) }}" style="display:inline">@csrf<input type="number" name="days" value="30" min="1" size="4"> <button class="btn btn-xs btn-primary">{{ __('panel.extend') }}</button></form>

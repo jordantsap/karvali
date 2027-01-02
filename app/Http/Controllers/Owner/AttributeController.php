@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use Illuminate\Http\Request;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAttributeRequest;
@@ -32,11 +34,22 @@ class AttributeController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $attributes = Attribute::visibleTo(auth()->user())->with(['translations', 'productType.translations', 'attributeType'])->orderBy('id')->get();
-
-        return view('auth.attributes.index', compact('attributes'));
+        $filters = DashboardFilters::values($request, ['search', 'product_type_id', 'attribute_type_id', 'scope']);
+        $query = Attribute::visibleTo(auth()->user())->with(['translations', 'productType.translations', 'attributeType']);
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::exact($query, $filters, ['product_type_id' => 'product_type_id', 'attribute_type_id' => 'attribute_type_id']);
+        if (($filters['scope'] ?? '') === 'global') $query->whereNull('created_by');
+        if (($filters['scope'] ?? '') === 'mine') $query->where('created_by', auth()->id());
+        $attributes = $query->orderBy('id')->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::field('product_type_id', 'panel.filter_category', 'select', DashboardFilters::titleOptions(ProductType::with('translations')->get())),
+            DashboardFilters::field('attribute_type_id', 'panel.type', 'select', AttributeType::orderBy('id')->pluck('type', 'id')->mapWithKeys(fn ($v, $k) => [(string) $k => $v])->all()),
+            DashboardFilters::field('scope', 'panel.filter_scope', 'select', ['global' => __('panel.filter_global'), 'mine' => __('panel.filter_mine')]),
+        ];
+        return view('auth.attributes.index', compact('attributes', 'filters', 'filterFields'));
     }
 
     /**

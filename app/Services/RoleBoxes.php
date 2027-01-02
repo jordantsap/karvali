@@ -75,7 +75,7 @@ class RoleBoxes
             $add('panel.posts', Post::count(), 'admin.posts.index');
         }
         // Personal buying/booking with same account: Customer + owners.
-        if ($user->hasAnyRole(['Customer', 'Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner'])) {
+        if (PersonalAccess::allowed($user)) {
             $add('panel.menu_my_bookings', $user->bookings()->count(), 'admin.my-bookings');
             $add('panel.menu_my_orders', $user->orders()->count(), 'admin.my-orders');
             $membership = $user->memberships()->latest('end_date')->first();

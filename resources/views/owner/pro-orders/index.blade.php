@@ -15,6 +15,7 @@
 
         <div class="box box-primary">
             <div class="box-body">
+@include('partials.dashboard-filters', ['filterTotal' => $orders->count()])
                 <button type="button" class="btn btn-primary btn-lg" onclick="enableSound()">
                     <i class="fas fa-volume-up"></i> {{ __('panel.enable_sound') }}
                 </button>

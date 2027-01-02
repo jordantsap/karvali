@@ -8,6 +8,8 @@ use App\Models\Product;
 use App\Models\ProductType;
 use App\Services\CategoryOptionTemplates;
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\User;
 use App\Services\EfoodFields;
 use Illuminate\Http\Request;
 
@@ -28,14 +30,25 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $this->authorizeAdmin();
-        $products = Product::with(['translations', 'category.translations', 'company.translations'])
-            ->when($request->filled('company_id'), fn ($q) => $q->where('company_id', $request->integer('company_id')))
-            ->when($request->filled('product_type'), fn ($q) => $q->where('product_type', $request->integer('product_type')))
-            ->when($request->filled('active'), fn ($q) => $q->where('active', $request->boolean('active')))
-            ->orderBy('menu_sort_order')->orderByDesc('id')->paginate(15)->withQueryString();
+        $filters = DashboardFilters::values($request, ['search', 'company_id', 'product_type', 'active', 'sold_out', 'user_id', 'from', 'to']);
+        $query = Product::with(['translations', 'category.translations', 'company.translations']);
+        DashboardFilters::search($query, $filters, ['sku']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['company_id' => 'company_id', 'product_type' => 'product_type', 'sold_out' => 'sold_out', 'user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters);
+        $products = $query->orderBy('menu_sort_order')->orderByDesc('id')->paginate(20)->withQueryString();
         $companies = Company::with('translations')->orderBy('id')->get();
         $categories = ProductType::with('translations')->orderBy('id')->get();
-        return view('admin.products.index', compact('products', 'companies', 'categories'));
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::field('company_id', 'panel.company', 'select', DashboardFilters::titleOptions($companies)),
+            DashboardFilters::field('product_type', 'panel.filter_category', 'select', DashboardFilters::titleOptions($categories)),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('sold_out', 'panel.filter_sold_out', 'select', ['1' => __('panel.filter_yes'), '0' => __('panel.filter_no')]),
+            DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.products.index', compact('products', 'companies', 'categories', 'filters', 'filterFields'));
     }
 
     public function create()

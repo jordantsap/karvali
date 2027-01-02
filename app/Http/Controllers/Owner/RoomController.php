@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 use App\Services\MembershipCapabilities;
 
 use App\Helpers\GetInputsHelper;
@@ -29,13 +30,23 @@ class RoomController extends Controller
      *
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */
-    public function index()
+    public function index(Request $request)
     {
-        $rooms = Room::whereIn('accommodation_id', auth()->user()->accommodations->pluck('id'))
-            ->withTranslation()
-            ->paginate();
-
-        return view('auth.rooms.index', compact('rooms'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'accommodation_id', 'room_type_id', 'from', 'to']);
+        $query = Room::whereIn('accommodation_id', auth()->user()->accommodations->pluck('id'))->withTranslation();
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['accommodation_id' => 'accommodation_id', 'room_type_id' => 'room_type_id']);
+        DashboardFilters::dateRange($query, $filters);
+        $rooms = $query->latest()->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('accommodation_id', 'panel.accommodation', 'select', DashboardFilters::titleOptions(Accommodation::where('user_id', auth()->id())->with('translations')->get())),
+            DashboardFilters::field('room_type_id', 'panel.type', 'select', DashboardFilters::titleOptions(RoomType::with('translations')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('auth.rooms.index', compact('rooms', 'filters', 'filterFields'));
     }
 
     /**

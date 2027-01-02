@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
@@ -26,13 +27,16 @@ class VenueController extends Controller
      *
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('auth.venues.index', [
-            'venues' => Venue::where('user_id', auth()->user()->id)
-                ->withTranslation()
-                ->paginate()
-        ]);
+        $filters = DashboardFilters::values($request, ['search', 'active', 'from', 'to']);
+        $query = Venue::where('user_id', auth()->id())->withTranslation();
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::dateRange($query, $filters);
+        $venues = $query->latest()->paginate(20)->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), DashboardFilters::activeField(), ...DashboardFilters::dateFields()];
+        return view('auth.venues.index', compact('venues', 'filters', 'filterFields'));
     }
 
     /**

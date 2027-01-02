@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\User;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -20,12 +22,25 @@ class PostController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
       // Admin/Super-Admin και Blogger βλέπουν όλα τα posts.
       // Ο Blogger επεμβαίνει (edit/update/delete) μόνο στα δικά του.
-      $posts = Post::orderBy('id', 'DESC')->paginate(10);
-      return view('admin.posts.index', compact('posts'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'post_type', 'user_id', 'from', 'to']);
+        $query = Post::with(['translations', 'user']);
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['post_type' => 'post_type', 'user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters);
+        $posts = $query->orderBy('id', 'DESC')->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('post_type', 'panel.filter_category', 'select', DashboardFilters::titleOptions(PostType::with('translations')->get())),
+            DashboardFilters::field('user_id', 'panel.user', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.posts.index', compact('posts', 'filters', 'filterFields'));
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use App\Helpers\GetInputs;
 use App\Helpers\GetInputsHelper;
@@ -38,14 +39,22 @@ class AccommodationController extends Controller
      */
 
 
-    public function index()
+    public function index(Request $request)
     {
-        $accommodations = Accommodation::where('user_id', auth()->user()->id)
-            ->withTranslation()
-            ->orderByDesc('created_at')
-            ->paginate();
-
-        return view('auth.accommodations.index', compact('accommodations'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'accommodation_type_id', 'from', 'to']);
+        $query = Accommodation::where('user_id', auth()->id())->withTranslation();
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['accommodation_type_id' => 'accommodation_type_id']);
+        DashboardFilters::dateRange($query, $filters);
+        $accommodations = $query->orderByDesc('created_at')->paginate(20)->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('accommodation_type_id', 'panel.type', 'select', DashboardFilters::titleOptions(AccommodationType::with('translations')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('auth.accommodations.index', compact('accommodations', 'filters', 'filterFields'));
     }
 
     /**

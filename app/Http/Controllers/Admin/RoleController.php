@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
 
 use Illuminate\Http\Request;
 use App\Models\Permission;
@@ -16,11 +17,15 @@ class RoleController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         $this->authorize('view-roles', 'App\Role');
-        $roles = Role::all();
-        return view('admin.roles.index', compact('roles'));
+        $filters = DashboardFilters::values($request, ['search']);
+        $query = Role::query();
+        DashboardFilters::search($query, $filters, ['name'], false);
+        $roles = $query->orderBy('name')->paginate(20)->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search')];
+        return view('admin.roles.index', compact('roles', 'filters', 'filterFields'));
     }
 
     /**
