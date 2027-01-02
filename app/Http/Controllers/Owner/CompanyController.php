@@ -11,6 +11,11 @@ use Illuminate\Http\Request;
 
 class CompanyController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Company/Products Owner');
+    }
+
     use HandlesEfoodImages;
 
     public function index()

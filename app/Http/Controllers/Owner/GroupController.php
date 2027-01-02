@@ -20,6 +20,11 @@ use Intervention\Image\ImageManagerStatic as Image;
 
 class GroupController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Group/Events Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -27,7 +32,7 @@ class GroupController extends Controller
      */
     public function index(Request $request1)
     {
-//      $this->authorize('view-groups', 'App\Group');
+//
         $groups = Group::where('user_id', auth()->id())->orderBy('id', 'DESC')->paginate(10);
 
         return view('auth.groups.index', compact('groups'));
@@ -40,7 +45,6 @@ class GroupController extends Controller
      */
     public function create()
     {
-      $this->authorize('create-groups', 'App\Models\Group');
       $grouptypes = GroupType::all();
         return view('auth.groups.create', compact('grouptypes'));
     }
@@ -109,7 +113,6 @@ class GroupController extends Controller
     public function show(Group $group)
     {
         $this->authorizeOwnership($group->user_id);
-      $this->authorize('view-groups', 'App\Models\Group');
       $categories = GroupType::all();
       $group = Group::with('category')->whereTranslation('slug',$group->slug)->first();
 
@@ -124,7 +127,6 @@ class GroupController extends Controller
      */
     public function edit($id)
     {
-      $this->authorize('update-groups', 'App\Group');
       $categories = GroupType::all();
       $group = Group::findOrFail($id);
       $this->authorizeOwnership($group->user_id);
@@ -142,7 +144,6 @@ class GroupController extends Controller
     {
         $beforeNotification = ChangeNotification::snapshot($group);
         $this->authorizeOwnership($group->user_id);
-        $this->authorize('update-groups', 'App\Models\Group');
 //        dd($request->all());
 
         $imageFields = GetInputsHelper::imageFields();
@@ -176,7 +177,6 @@ class GroupController extends Controller
      */
     public function destroy($id)
     {
-      $this->authorize('delete-groups', 'App\Group');
           $group = Group::findOrFail($id);
         $beforeNotification = ChangeNotification::snapshot($group);
           $this->authorizeOwnership($group->user_id);

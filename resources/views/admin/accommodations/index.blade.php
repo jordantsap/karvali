@@ -7,7 +7,7 @@
             <h1>
                 {{ __('panel.your_accommodations') }}
 {{--                @can ('create-companies', App\Company::class)--}}
-                    <small><a class="btn btn-primary" href="{{route('admin.accommodations.create')}}">{{ __('front.new') }}</a></small>
+
 {{--                @endcan--}}
             </h1>
         </section>
@@ -47,7 +47,7 @@
                                         <td><img width="150px" height="150px" src="{{asset('images/accommodations/'.$accommodation->logo)}}" alt="{{$accommodation->title}}"></td>
                                         <td>
 {{--                                            @can ('update-companies', App\Company::class)--}}
-                                                <a class="btn btn-primary" href="{{route('admin.accommodations.edit', $accommodation->id)}}">{{ __('panel.edit') }}</a> -
+
 {{--                                            @endcan--}}
 {{--                                            @can ('view-companies', App\Company::class)--}}
                                                 <a class="btn btn-primary" href="{{route('admin.accommodations.show', $accommodation->id)}}">{{ __('panel.view') }}</a>

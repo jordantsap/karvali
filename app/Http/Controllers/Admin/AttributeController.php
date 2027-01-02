@@ -53,6 +53,7 @@ class AttributeController extends Controller
             $attribute = Attribute::create([
                 'product_type_id' => $data['product_type'],
                 'attribute_type_id' => $data['attribute_type'],
+                'created_by' => auth()->id(),
             ]);
             $this->fillTitles($attribute, $data);
             $attribute->save();
@@ -128,9 +129,9 @@ class AttributeController extends Controller
      */
     public function destroy($id)
     {
-        $attribute = \App\Models\Attribute::find($id); $beforeNotification = ChangeNotification::snapshot($attribute);
-//        $this->authorize('delete-products', 'App\Product');
-        Attribute::where('id',$id)->delete();
+        $attribute = Attribute::findOrFail($id);
+        $beforeNotification = ChangeNotification::snapshot($attribute);
+        $attribute->delete();
         $notification = ChangeNotification::deleted('attribute', $attribute, $beforeNotification ?? null);
         return redirect(route('admin.attributes.index'))->with($notification);
     }

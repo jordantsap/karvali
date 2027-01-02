@@ -7,7 +7,7 @@
       <h1>
         {{ __('front.events') }}
         @hasanyrole('Super-Admin|Admin')
-          <small><a class="btn btn-primary" href="{{route('admin.events.create')}}">{{ __('front.new') }}</a></small>
+
         @endhasanyrole
       </h1>
     </section>
@@ -39,7 +39,7 @@
                     <td>{{Str::limit($event->description, 20)}}</td>
                     <td>
                     @hasanyrole('Super-Admin|Admin')
-                        <a class="btn btn-primary" href="{{route('admin.events.edit', $event->id)}}">{{ __('panel.edit') }}</a> -
+
                       @endhasanyrole
                       @hasanyrole('Super-Admin|Admin')
                         <a class="btn btn-primary" href="{{route('admin.events.show', $event->id)}}">{{ __('panel.view') }}</a>

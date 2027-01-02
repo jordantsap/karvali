@@ -35,6 +35,7 @@ class GroupController extends Controller
      */
     public function create()
     {
+        $this->forbidAdminOwnerItem();
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-groups'), 403);
       $grouptypes = GroupType::all();
         return view('admin.groups.create', compact('grouptypes'));
@@ -48,6 +49,7 @@ class GroupController extends Controller
      */
     public function store(Request $request)
     {
+        $this->forbidAdminOwnerItem();
 
       $group = new Group;
 
@@ -101,6 +103,7 @@ class GroupController extends Controller
      */
     public function edit($id)
     {
+        $this->forbidAdminOwnerItem();
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-groups'), 403);
       $categories = GroupType::all();
       $group = Group::find($id);
@@ -116,6 +119,7 @@ class GroupController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $this->forbidAdminOwnerItem();
         abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-groups'), 403);
         $request->validate([
           'user_id' => 'Auth::user()->id',

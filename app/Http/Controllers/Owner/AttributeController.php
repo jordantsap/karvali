@@ -15,12 +15,16 @@ use Illuminate\Support\Str;
 
 class AttributeController extends Controller
 {
-    // Κοινές κατηγορίες για όλους: δημιουργία/αλλαγή/διαγραφή μόνο Admin.
-    // Οι owners βλέπουν μόνο λίστα/προβολή (index/show).
+    // Product attributes: Super-Admin/Admin + Company/Products Owner.
+    // Company Owner βλέπει global + δικά του, αλλά αλλάζει/διαγράφει μόνο δικά του.
     public function __construct()
     {
-        $this->middleware('role:Super-Admin|Admin')
-            ->only(['create', 'store', 'edit', 'update', 'destroy']);
+        $this->middleware('role:Super-Admin|Admin|Company/Products Owner');
+    }
+
+    private function authorizeManage(Attribute $attribute): void
+    {
+        abort_unless($attribute->canBeManagedBy(auth()->user()), 403);
     }
 
     /**
@@ -61,6 +65,7 @@ class AttributeController extends Controller
             $attribute = Attribute::create([
                 'product_type_id' => $data['product_type'],
                 'attribute_type_id' => $data['attribute_type'],
+                'created_by' => auth()->id(),
             ]);
             $this->fillTitles($attribute, $data);
             $attribute->save();
@@ -90,6 +95,7 @@ class AttributeController extends Controller
      */
     public function edit(Attribute $attribute)
     {
+        $this->authorizeManage($attribute);
         $attribute->load('translations');
         $productTypes = ProductType::withTranslation()->orderBy('id')->get();
         $attributeTypes = AttributeType::ensureDefaults();
@@ -105,6 +111,7 @@ class AttributeController extends Controller
      */
     public function update(UpdateAttributeRequest $request, Attribute $attribute)
     {
+        $this->authorizeManage($attribute);
         $beforeNotification = ChangeNotification::snapshot($attribute);
         $data = $request->validated();
         DB::transaction(function () use ($attribute, $data) {
@@ -136,9 +143,10 @@ class AttributeController extends Controller
      */
     public function destroy($id)
     {
-        $attribute = \App\Models\Attribute::find($id); $beforeNotification = ChangeNotification::snapshot($attribute);
-//        $this->authorize('delete-products', 'App\Product');
-        Attribute::where('id',$id)->delete();
+        $attribute = Attribute::findOrFail($id);
+        $this->authorizeManage($attribute);
+        $beforeNotification = ChangeNotification::snapshot($attribute);
+        $attribute->delete();
         $notification = ChangeNotification::deleted('attribute', $attribute, $beforeNotification ?? null);
         return redirect(route('owner.attributes.index'))->with($notification);
     }

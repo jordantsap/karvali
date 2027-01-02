@@ -20,6 +20,11 @@ use Intervention\Image\Facades\Image;
 
 class EventController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Venue/Events Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *

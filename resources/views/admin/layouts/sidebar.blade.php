@@ -68,6 +68,8 @@
 
         <li><a href="{{ route('admin.posts.index') }}">
           <i class="fas fa-newspaper"></i> <span>{{ __('panel.posts') }}</span></a></li>
+        <li><a href="{{ route('admin.posts.create') }}">
+          <i class="fas fa-pen"></i> <span>{{ __('panel.create_post') }}</span></a></li>
 
         <li><a href="{{ route('admin.companies.index') }}">
           <i class="fas fa-shopping-bag"></i> <span>{{ __('panel.companies') }}</span></a></li>
@@ -84,6 +86,9 @@
 
         <li><a href="{{ route('admin.attributes.index') }}">
                 <i class="fas fa-tags" aria-hidden="true"></i> <span>{{ __('panel.attributes') }}</span></a></li>
+
+        <li><a href="{{ route('admin.attributes.create') }}">
+                <i class="fas fa-plus-circle" aria-hidden="true"></i> <span>{{ __('panel.create_attribute') }}</span></a></li>
 
             <li><a href="{{ route('admin.teams.index') }}">
                     <i class="fas fa-users" aria-hidden="true"></i> <span>{{ __('panel.groups_teams') }}</span></a></li>

@@ -18,6 +18,11 @@ use Intervention\Image\Facades\Image;
 
 class RoomController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Accommodation/Rooms Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *

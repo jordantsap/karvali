@@ -8,6 +8,11 @@ use App\Services\SafeMailer;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 class ProOrderController extends Controller {
+    public function __construct()
+    {
+        $this->middleware('role:Company/Products Owner');
+    }
+
  private function companies(){return Company::where('user_id',auth()->id())->with('products')->get();}
  private function own(Order $o){$this->authorizeOwnership($o->company?->user_id);}
  public function index(){ $companies=$this->companies(); $orders=$this->ordersQuery()->latest()->limit(50)->get(); return view('owner.pro-orders.index',compact('companies','orders')); }

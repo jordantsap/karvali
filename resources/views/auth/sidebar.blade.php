@@ -30,11 +30,9 @@
 <li>
     <a href="{{ route('owner.attributes.index') }}"><i class="fas fa-tags"></i> <span>{{ __('panel.attributes') }}</span></a>
 </li>
-@hasanyrole('Super-Admin|Admin')
 <li>
     <a href="{{ route('owner.attributes.create') }}"><i class="fas fa-plus-circle"></i> <span>{{ __('panel.create_attribute') }}</span></a>
 </li>
-@endhasanyrole
 
 @endrole
 @role('Accommodation/Rooms Owner')

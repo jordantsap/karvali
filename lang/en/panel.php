@@ -487,4 +487,7 @@ return [
     'shipping' => 'Shipping',
     'total' => 'Total',
     'invalid_iban' => 'The IBAN is not valid.',
+    'owner_item_forbidden' => 'Only the owning user with the correct role can create or edit this listing.',
+    'admin_owner_item_forbidden' => 'Admin can view or delete for moderation, but cannot create or edit listings belonging to other users. Creation and editing must be done from the owner account.',
+    'post_owner_forbidden' => 'You can view posts by other users, but you can edit only your own posts.',
 ];

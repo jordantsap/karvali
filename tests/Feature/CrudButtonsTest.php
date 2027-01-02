@@ -16,7 +16,8 @@ use Tests\TestCase;
 
 /**
  * Κουμπιά Create/Edit/View/Delete στις λίστες ανά ρόλο.
- * Blogger: Create New + μόνο δικά του posts. Admin/Super: όλα.
+ * Blogger: βλέπει όλα posts, edit μόνο δικά του. Admin/Super: system CRUD,
+ * owner items μόνο view/delete moderation, όχι create/edit.
  * Owners: create στα δικά τους, shared κατηγορίες μόνο admin write.
  */
 class CrudButtonsTest extends TestCase
@@ -99,6 +100,8 @@ class CrudButtonsTest extends TestCase
             ->assertSee(__('panel.add_new'), false)
             ->assertSee('href="' . url('/manage/posts/' . $mine->id . '/edit') . '"', false)
             ->assertSee('action="' . url('/manage/posts/' . $mine->id) . '"', false)
+            ->assertSee('Theirs el', false)
+            ->assertSee('href="' . url('/manage/posts/' . $theirs->id) . '"', false)
             ->assertDontSee('href="' . url('/manage/posts/' . $theirs->id . '/edit') . '"', false);
 
         $this->actingAs($blogger)->get('/manage/posts/create')->assertOk();
@@ -111,9 +114,13 @@ class CrudButtonsTest extends TestCase
     public function test_admin_and_super_see_crud_buttons()
     {
         $admin = $this->makeUser('admin1', 'Admin');
-        foreach (['companies', 'events', 'teams', 'products', 'newsletters', 'users'] as $resource) {
+        foreach (['newsletters', 'users'] as $resource) {
             $this->actingAs($admin)->get('/manage/' . $resource)->assertOk()
                 ->assertSee('href="' . url('/manage/' . $resource . '/create') . '"', false);
+        }
+        foreach (['companies', 'events', 'teams', 'products', 'accommodations'] as $resource) {
+            $this->actingAs($admin)->get('/manage/' . $resource)->assertOk()
+                ->assertDontSee('href="' . url('/manage/' . $resource . '/create') . '"', false);
         }
         // Delete χρήστη μόνο Super-Admin (delete-users).
         $this->actingAs($admin)->get('/manage/users')->assertOk()

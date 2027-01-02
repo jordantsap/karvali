@@ -8,6 +8,11 @@ use Illuminate\Http\Request;
 use App\Services\SafeMailer;
 // Παραγγελίες πωλητή: μόνο των δικών του εταιρειών.
 class OrderController extends Controller {
+    public function __construct()
+    {
+        $this->middleware('role:Company/Products Owner');
+    }
+
     public function index(Request $request) {
         $filters = $request->only(['status', 'from', 'to', 'search']);
         $orders = Order::with('company', 'user', 'lines')

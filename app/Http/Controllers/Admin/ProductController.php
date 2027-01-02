@@ -35,6 +35,7 @@ class ProductController extends Controller
 
     public function create()
     {
+        $this->forbidAdminOwnerItem();
         $this->authorizeAdmin();
         $producttypes = ProductType::with(['optionTemplateGroups.translations', 'optionTemplateGroups.options.translations'])->get();
         $categoryTemplates = CategoryOptionTemplates::previewData($producttypes);
@@ -45,6 +46,7 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        $this->forbidAdminOwnerItem();
         $this->authorizeAdmin();
         EfoodFields::validateProduct($request, true);
         $customGroups = CategoryOptionTemplates::validateRequest($request);
@@ -72,6 +74,7 @@ class ProductController extends Controller
 
     public function edit($id)
     {
+        $this->forbidAdminOwnerItem();
         $this->authorizeAdmin();
         $product = Product::with('translations')->findOrFail($id);
         $categories = ProductType::withTranslation()->get();
@@ -82,6 +85,7 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
+        $this->forbidAdminOwnerItem();
         $this->authorizeAdmin();
         $before = ChangeNotification::snapshot($product);
         EfoodFields::validateProduct($request, false);

@@ -263,10 +263,11 @@ class EfoodAdminFieldsTest extends TestCase
         $this->assertNull($company->delivery_fee);
     }
 
-    public function test_admin_creates_and_edits_product_efood_fields()
+    public function test_owner_creates_and_edits_product_efood_fields_admin_forbidden()
     {
         app()->setLocale('en');
-        $this->actingAs($this->admin)->post('/manage/products', $this->productPayload())
+        $this->actingAs($this->admin)->post('/manage/products', $this->productPayload())->assertForbidden();
+        $this->actingAs($this->owner)->post('/owner/products', $this->productPayload())
             ->assertRedirect()
             ->assertSessionHasNoErrors()
             ->assertSessionHas('message', fn ($m) => str_contains($m, 'New efood product')
@@ -286,7 +287,8 @@ class EfoodAdminFieldsTest extends TestCase
             'price' => 12, 'discount_price' => 9, 'unit_type' => 'kg',
             'allergens' => ['eggs'], 'calories' => 700,
         ]);
-        $this->actingAs($this->admin)->put('/manage/products/' . $product->id, $payload)
+        $this->actingAs($this->admin)->put('/manage/products/' . $product->id, $payload)->assertForbidden();
+        $this->actingAs($this->owner)->put('/owner/products/' . $product->id, $payload)
             ->assertRedirect()
             ->assertSessionHasNoErrors()
             ->assertSessionHas('message', fn ($m) => str_contains($m, 'price 10.00€ → 12.00€')
@@ -330,10 +332,11 @@ class EfoodAdminFieldsTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_admin_company_fields_iban_never_in_toast_and_owner_not_stolen()
+    public function test_owner_company_fields_iban_never_in_toast_admin_forbidden()
     {
         app()->setLocale('en');
-        $this->actingAs($this->admin)->post('/manage/companies', $this->companyPayload())
+        $this->actingAs($this->admin)->post('/manage/companies', $this->companyPayload())->assertForbidden();
+        $this->actingAs($this->owner)->post('/owner/companies', $this->companyPayload())
             ->assertRedirect()
             ->assertSessionHasNoErrors()
             ->assertSessionHas('message', function ($m) {
@@ -360,7 +363,8 @@ class EfoodAdminFieldsTest extends TestCase
             'el' => ['title' => 'Κατάστημα ef-shop', 'manager' => 'Manager'],
             'en' => ['title' => 'Efood Shop', 'manager' => 'Manager'],
         ]);
-        $this->actingAs($this->admin)->put('/manage/companies/' . $this->company->id, $payload)
+        $this->actingAs($this->admin)->put('/manage/companies/' . $this->company->id, $payload)->assertForbidden();
+        $this->actingAs($this->owner)->put('/owner/companies/' . $this->company->id, $payload)
             ->assertRedirect()
             ->assertSessionHasNoErrors()
             ->assertSessionHas('message', function ($m) {
@@ -508,14 +512,16 @@ class EfoodAdminFieldsTest extends TestCase
         $this->assertSame('Delivery fee €', __('efood.delivery_fee', [], 'en'));
     }
 
-    public function test_admin_and_owner_create_pages_render_shared_fields_el_en()
+    public function test_owner_create_pages_render_shared_fields_el_en_admin_forbidden()
     {
         app()->setLocale('el');
-        $this->actingAs($this->admin)->get('/manage/products/create')->assertOk()
+        $this->actingAs($this->admin)->get('/manage/products/create')->assertForbidden();
+        $this->actingAs($this->admin)->get('/manage/companies/create')->assertForbidden();
+        $this->actingAs($this->owner)->get('/owner/products/create')->assertOk()
             ->assertSee('Κατηγορία μενού')
             ->assertSee('Αλλεργιογόνα')
             ->assertSee('Τιμή προσφοράς χωρίς ΦΠΑ');
-        $this->actingAs($this->admin)->get('/manage/companies/create')->assertOk()
+        $this->actingAs($this->owner)->get('/owner/companies/create')->assertOk()
             ->assertSee('Πρότυπο μενού')
             ->assertSee('Χρέωση παράδοσης')
             ->assertSee('IBAN');

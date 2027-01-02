@@ -16,10 +16,15 @@ use App\Services\ShopTypeTemplates;
 /**
  * Διαχείριση επιλογών προϊόντος (ομάδες + επιλογές) από τον ιδιοκτήτη
  * της εταιρείας του προϊόντος. Οι ίδιες ενέργειες εξυπηρετούν και το
- * admin panel (/manage) — Admin/Super-Admin περνούν πάντα.
+ * Admin/Super-Admin δεν επεξεργάζονται επιλογές προϊόντων άλλων.
  */
 class ProductOptionController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Company/Products Owner');
+    }
+
     public function index(Product $product)
     {
         $this->authorizeProduct($product);
@@ -101,7 +106,7 @@ class ProductOptionController extends Controller
     }
 
     // Ιδιοκτησία μέσω εταιρείας του προϊόντος (company.user_id)· αν το
-    // προϊόν δεν έχει εταιρεία, μέσω product.user_id. Admin/Super πάντα.
+    // προϊόν δεν έχει εταιρεία, μέσω product.user_id. Μόνο ιδιοκτήτης.
     private function authorizeProduct(Product $product): void
     {
         $this->authorizeOwnership($product->company?->user_id ?? $product->user_id);

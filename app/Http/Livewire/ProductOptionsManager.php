@@ -156,9 +156,7 @@ class ProductOptionsManager extends Component
         $user = auth()->user();
         abort_unless($user, 403);
         $product = Product::with('company')->findOrFail($this->productId);
-        if ($user->hasAnyRole(['Super-Admin', 'Admin'])) {
-            return $product;
-        }
+        abort_unless($user->hasRole('Company/Products Owner'), 403, __('panel.owner_item_forbidden'));
         $ownerId = $product->company?->user_id ?? $product->user_id;
         abort_unless((int) $ownerId === (int) $user->id, 403);
         abort_unless($user->email_verified_at, 403);

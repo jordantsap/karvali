@@ -33,6 +33,7 @@ class EventController extends Controller
      */
     public function create()
     {
+        $this->forbidAdminOwnerItem();
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-events'), 403);
         return view('admin.events.create');
     }
@@ -45,6 +46,7 @@ class EventController extends Controller
      */
     public function store(Request $request)
     {
+        $this->forbidAdminOwnerItem();
         abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-events'), 403);
         $this->validate($request, array(
           'user_id' => 'integer|Auth::user()->id',
@@ -164,6 +166,7 @@ class EventController extends Controller
      */
     public function edit($id)
     {
+        $this->forbidAdminOwnerItem();
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-events'), 403);
       $event = Event::find($id);
         return view('admin.events.edit', compact('event'));
@@ -178,6 +181,7 @@ class EventController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $this->forbidAdminOwnerItem();
         abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-events'), 403);
         $this->validate($request, array(
           'user_id' => 'integer|Auth::user()->id',

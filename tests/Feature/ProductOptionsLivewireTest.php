@@ -239,8 +239,7 @@ class ProductOptionsLivewireTest extends TestCase
             ->assertSee('wire:click="addGroup"', false);
         $this->actingAs($this->admin)
             ->get('/manage/products/' . $this->product->id . '/options')
-            ->assertOk()
-            ->assertSee('wire:click="addGroup"', false);
+            ->assertForbidden();
         $this->actingAs($this->admin)
             ->get('/manage/product-types/' . $this->productType->id . '/options')
             ->assertOk()

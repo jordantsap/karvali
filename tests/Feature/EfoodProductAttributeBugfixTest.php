@@ -24,8 +24,10 @@ class EfoodProductAttributeBugfixTest extends TestCase
 {
     use RefreshDatabase;
 
+    private $superAdmin;
     private $admin;
     private $owner;
+    private $otherOwner;
     private $customer;
     private $company;
     private $productType;
@@ -38,14 +40,16 @@ class EfoodProductAttributeBugfixTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(\App\Http\Middleware\Language::class);
         config(['auto_translate.enabled' => false]);
-        foreach (['Super-Admin', 'Admin', 'Company/Products Owner', 'Customer'] as $role) {
+        foreach (['Super-Admin', 'Admin', 'Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner', 'Blogger', 'Customer'] as $role) {
             Role::create(['name' => $role]);
         }
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         Plan::create(['price' => 0, 'duration' => 30]);
 
+        $this->superAdmin = $this->makeUser('bugsuper', 'Super-Admin', false);
         $this->admin = $this->makeUser('bugadmin', 'Admin', false);
         $this->owner = $this->makeUser('bugowner', 'Company/Products Owner', true);
+        $this->otherOwner = $this->makeUser('bugowner2', 'Company/Products Owner', true);
         $this->customer = $this->makeUser('bugcustomer', 'Customer', true);
 
         $companyType = new CompanyType();
@@ -124,11 +128,12 @@ class EfoodProductAttributeBugfixTest extends TestCase
         return $type;
     }
 
-    private function makeAttribute(ProductType $type, string $el, string $en): Attribute
+    private function makeAttribute(ProductType $type, string $el, string $en, $createdBy = null): Attribute
     {
         $attribute = Attribute::create([
             'product_type_id' => $type->id,
             'attribute_type_id' => $this->attributeType->id,
+            'created_by' => $createdBy,
         ]);
         foreach (['el' => $el, 'en' => $en] as $locale => $title) {
             $t = $attribute->translateOrNew($locale);
@@ -160,12 +165,11 @@ class EfoodProductAttributeBugfixTest extends TestCase
         ], $extra);
     }
 
-    public function test_admin_and_owner_empty_or_one_sided_discount_dates_are_allowed()
+    public function test_owner_empty_or_one_sided_discount_dates_are_allowed_admin_forbidden()
     {
         foreach ([
-            [$this->admin, '/manage/products', []],
             [$this->owner, '/owner/products', []],
-            [$this->admin, '/manage/products', [
+            [$this->owner, '/owner/products', [
                 'discount_price' => 8,
                 'discount_start' => now()->addDay()->format('Y-m-d H:i:s'),
                 'discount_end' => '',
@@ -180,7 +184,9 @@ class EfoodProductAttributeBugfixTest extends TestCase
                 ->assertRedirect()
                 ->assertSessionHasNoErrors();
         }
-        $this->assertSame(4, Product::count());
+        $this->assertSame(3, Product::count());
+        $this->actingAs($this->admin)->post('/manage/products', $this->productPayload())->assertForbidden();
+        $this->assertSame(3, Product::count());
     }
 
     public function test_discount_validation_messages_are_translated_and_never_raw_keys()
@@ -201,8 +207,8 @@ class EfoodProductAttributeBugfixTest extends TestCase
             $this->assertStringNotContainsString('validation.', $error);
         }
 
-        $this->actingAs($this->admin)->from('/manage/products/create')
-            ->post('/manage/products', $this->productPayload([
+        $this->actingAs($this->owner)->from('/owner/products/create')
+            ->post('/owner/products', $this->productPayload([
                 'price' => '',
                 'discount_price' => 5,
             ]))
@@ -213,9 +219,10 @@ class EfoodProductAttributeBugfixTest extends TestCase
         );
     }
 
-    public function test_greek_comma_decimals_are_normalized_for_admin_and_owner()
+    public function test_greek_comma_decimals_are_normalized_for_owner_admin_forbidden()
     {
-        $this->actingAs($this->admin)->post('/manage/products', $this->productPayload([
+        $this->actingAs($this->admin)->post('/manage/products', $this->productPayload())->assertForbidden();
+        $this->actingAs($this->owner)->post('/owner/products', $this->productPayload([
             'price' => '10,50',
             'discount_price' => '8,25',
             'weight_or_volume' => '0,500',
@@ -333,27 +340,109 @@ class EfoodProductAttributeBugfixTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
     }
 
-    public function test_attribute_role_permissions_are_unchanged()
+    public function test_company_owner_creates_and_manages_only_own_attributes()
     {
-        $this->actingAs($this->owner)->get('/owner/attributes')->assertOk();
-        $this->actingAs($this->owner)->get('/owner/attributes/' . $this->ingredientsAttribute->id)->assertOk();
-        $this->actingAs($this->owner)->get('/owner/attributes/create')->assertForbidden();
+        $adminAttribute = $this->makeAttribute(
+            $this->productType, 'Admin χαρακτηριστικό', 'Admin attribute', $this->admin->id
+        );
+        $otherOwnerAttribute = $this->makeAttribute(
+            $this->productType, 'Άλλου owner', 'Other owner attribute', $this->otherOwner->id
+        );
+
+        $this->actingAs($this->owner)->get('/owner/attributes')
+            ->assertOk()
+            ->assertSee('/owner/attributes/create', false)
+            ->assertSee('Χωρίς γλουτένη');
+        $this->actingAs($this->owner)->get('/owner/attributes/' . $this->ingredientsAttribute->id)
+            ->assertOk();
+        $this->actingAs($this->owner)->get('/owner/attributes/create')->assertOk();
+
         $this->actingAs($this->owner)->post('/owner/attributes', [
             'product_type' => $this->productType->id,
             'attribute_type' => $this->attributeType->id,
-            'el' => ['title' => 'Δεν επιτρέπεται'],
-        ])->assertForbidden();
-        $this->actingAs($this->owner)->get('/owner/attributes/' . $this->ingredientsAttribute->id . '/edit')
-            ->assertForbidden();
-        $this->actingAs($this->owner)->patch('/owner/attributes/' . $this->ingredientsAttribute->id, [
+            'el' => ['title' => 'Δικό μου χαρακτηριστικό'],
+            'en' => ['title' => 'My attribute'],
+        ])->assertRedirect(route('owner.attributes.index'))->assertSessionHasNoErrors();
+        $own = Attribute::where('created_by', $this->owner->id)->latest('id')->firstOrFail();
+        $this->assertSame($this->owner->id, (int) $own->created_by);
+
+        $this->actingAs($this->owner)->get('/owner/attributes/' . $own->id . '/edit')->assertOk();
+        $this->actingAs($this->owner)->patch('/owner/attributes/' . $own->id, [
             'product_type' => $this->productType->id,
             'attribute_type' => $this->attributeType->id,
-            'el' => ['title' => 'Αλλαγή'],
-        ])->assertForbidden();
-        $this->actingAs($this->owner)->delete('/owner/attributes/' . $this->ingredientsAttribute->id)
-            ->assertForbidden();
+            'el' => ['title' => 'Δικό μου αλλαγμένο'],
+            'en' => ['title' => 'My changed attribute'],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('Δικό μου αλλαγμένο', $own->fresh()->translate('el', false)->title);
 
+        foreach ([$this->ingredientsAttribute, $adminAttribute, $otherOwnerAttribute] as $notOwn) {
+            $this->actingAs($this->owner)->get('/owner/attributes/' . $notOwn->id . '/edit')
+                ->assertForbidden();
+            $this->actingAs($this->owner)->patch('/owner/attributes/' . $notOwn->id, [
+                'product_type' => $this->productType->id,
+                'attribute_type' => $this->attributeType->id,
+                'el' => ['title' => 'Δεν επιτρέπεται'],
+            ])->assertForbidden();
+            $this->actingAs($this->owner)->delete('/owner/attributes/' . $notOwn->id)
+                ->assertForbidden();
+            $this->assertDatabaseHas('attributes', ['id' => $notOwn->id]);
+        }
+
+        $this->actingAs($this->owner)->delete('/owner/attributes/' . $own->id)
+            ->assertRedirect(route('owner.attributes.index'));
+        $this->assertDatabaseMissing('attributes', ['id' => $own->id]);
+
+        // Empty category in product form links Company Owner to create.
+        Livewire::actingAs($this->owner)
+            ->test(CategoryField::class)
+            ->set('productType', $this->otherProductType->id)
+            ->assertSee('/owner/attributes/create', false);
+    }
+
+    public function test_only_super_admin_admin_and_company_owner_create_attributes()
+    {
+        foreach ([
+            'Accommodation/Rooms Owner' => 'bugaccommodation',
+            'Venue/Events Owner' => 'bugvenue',
+            'Group/Events Owner' => 'buggroup',
+            'Blogger' => 'bugblogger',
+            'Customer' => 'bugcustomer2',
+        ] as $role => $username) {
+            $user = $this->makeUser($username, $role, true);
+            $this->actingAs($user)->get('/owner/attributes')->assertForbidden();
+            $this->actingAs($user)->get('/owner/attributes/create')->assertForbidden();
+            $this->actingAs($user)->post('/owner/attributes', [
+                'product_type' => $this->productType->id,
+                'attribute_type' => $this->attributeType->id,
+                'el' => ['title' => 'Δεν επιτρέπεται ' . $role],
+            ])->assertForbidden();
+        }
         $this->actingAs($this->customer)->get('/manage/attributes')->assertForbidden();
-        $this->actingAs($this->admin)->get('/manage/attributes/create')->assertOk();
+
+        foreach ([$this->superAdmin, $this->admin] as $index => $user) {
+            $this->actingAs($user)->get('/manage/attributes/create')->assertOk();
+            $this->actingAs($user)->post('/manage/attributes', [
+                'product_type' => $this->productType->id,
+                'attribute_type' => $this->attributeType->id,
+                'el' => ['title' => 'Admin global ' . $index],
+            ])->assertRedirect()->assertSessionHasNoErrors();
+            $created = Attribute::latest('id')->firstOrFail();
+            $this->assertSame($user->id, (int) $created->created_by);
+
+            // Admin/Super can manage Company Owner attributes too.
+            $companyAttribute = $this->makeAttribute(
+                $this->productType, 'Company ' . $index, 'Company ' . $index, $this->owner->id
+            );
+            $this->actingAs($user)->get('/owner/attributes/' . $companyAttribute->id . '/edit')
+                ->assertOk();
+            $this->actingAs($user)->patch('/owner/attributes/' . $companyAttribute->id, [
+                'product_type' => $this->productType->id,
+                'attribute_type' => $this->attributeType->id,
+                'el' => ['title' => 'Company edited ' . $index],
+            ])->assertRedirect()->assertSessionHasNoErrors();
+            $this->actingAs($user)->delete('/owner/attributes/' . $companyAttribute->id)
+                ->assertRedirect();
+            $this->assertDatabaseMissing('attributes', ['id' => $companyAttribute->id]);
+        }
     }
 }

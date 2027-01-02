@@ -21,6 +21,7 @@ class Attribute extends Model implements TranslatableContract
     protected $fillable = [
         'product_type_id',
         'attribute_type_id',
+        'created_by',
     ];
 
     public function productType(): BelongsTo
@@ -31,6 +32,19 @@ class Attribute extends Model implements TranslatableContract
     public function attributeType(): BelongsTo
     {
         return $this->belongsTo(AttributeType::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function canBeManagedBy(?User $user): bool
+    {
+        return (bool) ($user && (
+            $user->hasAnyRole(['Super-Admin', 'Admin'])
+            || ($this->created_by !== null && (int) $this->created_by === (int) $user->id)
+        ));
     }
     public function products(): BelongsToMany
     {

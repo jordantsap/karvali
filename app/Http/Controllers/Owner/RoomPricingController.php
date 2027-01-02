@@ -9,9 +9,14 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 /**
  * Εποχικές τιμές, έξτρα και πολιτική (ελάχιστες νύχτες/ακύρωση) ανά δωμάτιο.
- * Μόνο ο ιδιοκτήτης του καταλύματος (accommodation.user_id) ή Admin/Super-Admin.
+ * Μόνο ο ιδιοκτήτης του καταλύματος (accommodation.user_id).
  */
 class RoomPricingController extends Controller {
+    public function __construct()
+    {
+        $this->middleware('role:Accommodation/Rooms Owner');
+    }
+
     public function index(Room $room) {
         $this->authorizeRoom($room);
         $room->load(['seasonalPrices', 'extras.translations', 'accommodation']);

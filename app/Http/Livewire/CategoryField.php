@@ -35,7 +35,7 @@ class CategoryField extends Component
         $this->productType = $productType ?: old('product_type');
 
         $user = auth()->user();
-        $this->canCreateAttribute = (bool) ($user && $user->hasAnyRole(['Super-Admin', 'Admin']));
+        $this->canCreateAttribute = (bool) ($user && $user->hasAnyRole(['Super-Admin', 'Admin', 'Company/Products Owner']));
         if ($this->canCreateAttribute) {
             $routeName = request()->route()?->getName() ?? '';
             $this->createAttributeUrl = route(

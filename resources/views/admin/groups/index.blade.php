@@ -7,7 +7,7 @@
       <h1>
         Groups
         @hasanyrole('Super-Admin|Admin')
-          <small><a class="btn btn-primary" href="{{route('admin.teams.create')}}">{{ __('panel.new_group') }}</a></small>
+
         @endhasanyrole
       </h1>
     </section>
@@ -47,7 +47,7 @@
                     <td>{{Str::limit($group->description, 20)}}</td>
                     <td>
                     @hasanyrole('Super-Admin|Admin')
-                        <a class="btn btn-primary" href="{{route('admin.teams.edit', $group->id)}}">{{ __('panel.edit') }}</a> -
+
                       @endhasanyrole
                       @hasanyrole('Super-Admin|Admin')
                         <a class="btn btn-primary" href="{{route('admin.teams.show', $group->id)}}">{{ __('panel.view') }}</a>

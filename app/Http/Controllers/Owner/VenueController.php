@@ -16,6 +16,11 @@ use Intervention\Image\Facades\Image;
 
 class VenueController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Venue/Events Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -205,6 +210,9 @@ class VenueController extends Controller
     public function destroy(Venue $venue)
     {
         $this->authorizeOwnership($venue->user_id);
-        //
+        $beforeNotification = ChangeNotification::snapshot($venue);
+        $venue->delete();
+        $notification = ChangeNotification::deleted('venue', $venue, $beforeNotification);
+        return redirect(route('owner.venues.index'))->with($notification);
     }
 }

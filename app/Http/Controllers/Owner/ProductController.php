@@ -13,6 +13,11 @@ use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Company/Products Owner');
+    }
+
     use HandlesEfoodImages;
 
     public function index()
@@ -27,9 +32,6 @@ class ProductController extends Controller
         $productTypes = ProductType::with(['fields', 'optionTemplateGroups.translations', 'optionTemplateGroups.options.translations'])->get();
         $categoryTemplates = CategoryOptionTemplates::previewData($productTypes);
         $companies = Company::where('user_id', auth()->id())->withTranslation()->get();
-        if (auth()->user()->hasAnyRole(['Super-Admin', 'Admin'])) {
-            $companies = Company::withTranslation()->get();
-        }
         $product = null;
         return view('auth.products.create', compact('productTypes', 'categoryTemplates', 'companies', 'product'));
     }
@@ -63,9 +65,6 @@ class ProductController extends Controller
         $product = Product::with('translations')->findOrFail($id);
         $this->authorizeOwnership($product->user_id);
         $companies = Company::where('user_id', auth()->id())->withTranslation()->get();
-        if (auth()->user()->hasAnyRole(['Super-Admin', 'Admin'])) {
-            $companies = Company::withTranslation()->get();
-        }
         $categoryTemplates = [];
         return view('auth.products.edit', compact('product', 'companies', 'categoryTemplates'));
     }

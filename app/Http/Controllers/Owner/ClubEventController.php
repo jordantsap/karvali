@@ -21,6 +21,11 @@ use Intervention\Image\Facades\Image;
 
 class ClubEventController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Group/Events Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -210,6 +215,11 @@ class ClubEventController extends Controller
      */
     public function destroy($id)
     {
-        //
+        $event = Event::findOrFail($id);
+        $this->authorizeOwnership($event->user_id);
+        $beforeNotification = \App\Services\ChangeNotification::snapshot($event);
+        $event->delete();
+        $notification = \App\Services\ChangeNotification::deleted('club_event', $event, $beforeNotification);
+        return redirect(route('owner.clubevents.index'))->with($notification);
     }
 }

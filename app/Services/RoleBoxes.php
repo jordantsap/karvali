@@ -71,7 +71,7 @@ class RoleBoxes
             $add('front.events', Event::count(), 'admin.events.index');
         }
         if ($user->hasRole('Blogger')) {
-            $add('panel.posts', $user->posts()->count(), 'admin.posts.index');
+            $add('panel.posts', Post::count(), 'admin.posts.index');
         }
         if ($user->hasRole('Customer')) {
             $add('front.my_bookings', $user->bookings()->count(), 'front.my-bookings');

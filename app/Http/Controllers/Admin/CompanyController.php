@@ -31,6 +31,7 @@ class CompanyController extends Controller
 
     public function create()
     {
+        $this->forbidAdminOwnerItem();
         $this->authorizeAdmin();
         $companytypes = CompanyType::withTranslation()->get();
         $company = null;
@@ -39,6 +40,7 @@ class CompanyController extends Controller
 
     public function store(Request $request)
     {
+        $this->forbidAdminOwnerItem();
         $this->authorizeAdmin();
         $request->validate(EfoodFields::companyRules(true));
         $company = new Company();
@@ -53,6 +55,7 @@ class CompanyController extends Controller
 
     public function edit($id)
     {
+        $this->forbidAdminOwnerItem();
         $this->authorizeAdmin();
         $company = Company::with('translations')->findOrFail($id);
         $categories = CompanyType::withTranslation()->get();
@@ -61,6 +64,7 @@ class CompanyController extends Controller
 
     public function update(Request $request, $id)
     {
+        $this->forbidAdminOwnerItem();
         $this->authorizeAdmin();
         $company = Company::findOrFail($id);
         $before = ChangeNotification::snapshot($company);

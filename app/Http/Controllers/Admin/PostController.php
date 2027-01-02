@@ -22,8 +22,8 @@ class PostController extends Controller
      */
     public function index()
     {
-      $posts = Post::when(auth()->user()->hasRole('Blogger'), fn ($q) => $q->where('user_id', auth()->id()))
-          ->orderBy('id', 'DESC')->paginate(10);
+      // Blogger/Admin/Super-Admin βλέπουν όλα τα posts.
+      $posts = Post::orderBy('id', 'DESC')->paginate(10);
       return view('admin.posts.index', compact('posts'));
     }
 
@@ -34,7 +34,6 @@ class PostController extends Controller
      */
     public function create()
     {
-      $this->authorize('create-posts', 'App\Models\Post');
         $categories = PostType::all();
         return view('admin.posts.create', compact('categories'));
     }
@@ -85,17 +84,15 @@ class PostController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    private function authorizePost($post): void
+    private function authorizeOwnPost($post): void
     {
-        abort_unless(auth()->user()->hasAnyRole(['Super-Admin', 'Admin'])
-            || (int) $post->user_id === (int) auth()->id(), 403);
+        abort_unless((int) $post->user_id === (int) auth()->id(),
+            403, __('panel.post_owner_forbidden'));
     }
 
     public function show($id)
     {
-      $this->authorize('view-posts', 'App\Models\Post');
       $post = Post::findOrFail($id);
-      $this->authorizePost($post);
       $category = $post->category;
         return view('admin.posts.post', compact('post', 'category'));
     }
@@ -108,10 +105,9 @@ class PostController extends Controller
      */
     public function edit($id)
     {
-      $this->authorize('update-posts', App\Models\Post::class);
       $categories = PostType::all();
       $post = Post::findOrFail($id);
-      $this->authorizePost($post);
+      $this->authorizeOwnPost($post);
         return view('admin.posts.edit', compact('post','categories'));
     }
 
@@ -124,6 +120,8 @@ class PostController extends Controller
      */
     public function update(Request $request, $id)
     {
+      $post = Post::findOrFail($id);
+      $this->authorizeOwnPost($post);
       $request->validate([
      'title'=>'required|max:100',
      'description' => 'required',
@@ -134,9 +132,7 @@ class PostController extends Controller
      'image'=> 'image',
      ]);
 
-     $post = Post::findOrFail($id);
         $beforeNotification = ChangeNotification::snapshot($post);
-     $this->authorizePost($post);
      $post->title = $request->title;
      $post->meta_description = $request->input('meta_description');
      $post->meta_keywords = $request->input('meta_keywords');

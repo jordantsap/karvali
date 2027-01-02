@@ -16,6 +16,8 @@ class RoomTypeController extends Controller
     // Οι owners βλέπουν μόνο λίστα/προβολή (index/show).
     public function __construct()
     {
+        $this->middleware('role:Super-Admin|Admin|Accommodation/Rooms Owner')
+            ->only(['index', 'show']);
         $this->middleware('role:Super-Admin|Admin')
             ->only(['create', 'store', 'edit', 'update', 'destroy']);
     }

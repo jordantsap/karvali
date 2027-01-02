@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('content')
 <div class="content-wrapper">
- <section class="content-header"><h1>{{ $company->title }} <small><a class="btn btn-primary" href="{{ route('admin.companies.edit',$company->id) }}">{{ __('panel.edit') }}</a></small></h1></section>
+ <section class="content-header"><h1>{{ $company->title }} </h1></section>
  <section class="content"><div class="box"><div class="box-body">
   <dl class="dl-horizontal">
    <dt>{{ __('efood.shop_type') }}</dt><dd>{{ $company->category?->title }}</dd>

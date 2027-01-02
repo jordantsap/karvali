@@ -31,6 +31,7 @@ class AccommodationController extends Controller
      */
     public function create()
     {
+        $this->forbidAdminOwnerItem();
         $accommodationType = AccommodationType::withTranslatioin()->get();
 
         return view('admin.accommodations.create', compact('accommodationType'));
@@ -44,6 +45,7 @@ class AccommodationController extends Controller
      */
     public function store(StoreAccommodationRequest $request,  Accommodation $accommodation)
     {
+        $this->forbidAdminOwnerItem();
         $accommodation = new Accommodation();
 
         $accommodation->user_id = $request->user_id;
@@ -98,6 +100,7 @@ class AccommodationController extends Controller
      */
     public function edit(Accommodation $accommodation)
     {
+        $this->forbidAdminOwnerItem();
         //
     }
 
@@ -110,6 +113,7 @@ class AccommodationController extends Controller
      */
     public function update(UpdateAccommodationRequest $request, Accommodation $accommodation)
     {
+        $this->forbidAdminOwnerItem();
         //
     }
 

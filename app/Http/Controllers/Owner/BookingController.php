@@ -5,6 +5,11 @@ use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 class BookingController extends Controller {
+    public function __construct()
+    {
+        $this->middleware('role:Accommodation/Rooms Owner');
+    }
+
     public function index(\Illuminate\Http\Request $request) {
         $filters = $request->only(['status', 'from', 'to', 'search']);
         $bookings = Booking::with('room.accommodation', 'user', 'extras')
