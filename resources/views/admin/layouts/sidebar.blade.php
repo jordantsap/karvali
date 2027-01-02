@@ -10,7 +10,7 @@
           <i class="fas fa-tachometer-alt"></i> <span>{{ __('panel.dashboard') }}</span></a>
         </li>
         <li><a href="{{ route('admin.profile') }}">
-          <i class="fas fa-user-circle"></i> <span>{{ __('panel.my_profile') }}</span></a>
+          <i class="fas fa-user-circle"></i> <span>{{ __('panel.menu_my_profile') }}</span></a>
         </li>
 
 {{--        <li class="dropdown">--}}
@@ -49,11 +49,11 @@
         @endhasrole
 
           <li><a href="{{ route('admin.memberships.index') }}"><i class="fas fa-id-card"></i> <span>{{ __('panel.memberships') }}</span></a></li>
-          <li><a href="{{ route('admin.bookings.index') }}">
-            <i class="fas fa-calendar-check"></i> <span>{{ __('panel.all_bookings') }}</span></a></li>
+          <li><a href="{{ route('admin.bookings.index') }}" title="{{ __('panel.menu_all_bookings_help') }}" aria-label="{{ __('panel.menu_all_bookings') }}: {{ __('panel.menu_all_bookings_help') }}" data-toggle="tooltip" data-placement="right" class="karvali-menu-help">
+            <i class="fas fa-calendar-check"></i> <span>{{ __('panel.menu_all_bookings') }}</span></a></li>
 
-          <li><a href="{{ route('admin.orders.index') }}">
-            <i class="fas fa-shopping-cart"></i> <span>{{ __('panel.all_orders') }}</span></a></li>
+          <li><a href="{{ route('admin.orders.index') }}" title="{{ __('panel.menu_all_orders_help') }}" aria-label="{{ __('panel.menu_all_orders') }}: {{ __('panel.menu_all_orders_help') }}" data-toggle="tooltip" data-placement="right" class="karvali-menu-help">
+            <i class="fas fa-shopping-cart"></i> <span>{{ __('panel.menu_all_orders') }}</span></a></li>
 
           <li><a href="{{ route('admin.users.index') }}">
             <i class="fas fa-user"></i> <span>{{ __('panel.users') }}</span></a></li>
@@ -68,6 +68,8 @@
 
         <li><a href="{{ route('admin.posts.index') }}">
           <i class="fas fa-newspaper"></i> <span>{{ __('panel.posts') }}</span></a></li>
+        <li><a href="{{ route('admin.posts.create') }}">
+          <i class="fas fa-pen"></i> <span>{{ __('panel.create_post') }}</span></a></li>
 
         <li><a href="{{ route('admin.companies.index') }}">
           <i class="fas fa-shopping-bag"></i> <span>{{ __('panel.companies') }}</span></a></li>
@@ -85,6 +87,9 @@
         <li><a href="{{ route('admin.attributes.index') }}">
                 <i class="fas fa-tags" aria-hidden="true"></i> <span>{{ __('panel.attributes') }}</span></a></li>
 
+        <li><a href="{{ route('admin.attributes.create') }}">
+                <i class="fas fa-plus-circle" aria-hidden="true"></i> <span>{{ __('panel.create_attribute') }}</span></a></li>
+
             <li><a href="{{ route('admin.teams.index') }}">
                     <i class="fas fa-users" aria-hidden="true"></i> <span>{{ __('panel.groups_teams') }}</span></a></li>
 
@@ -100,19 +105,19 @@
             <i class="fas fa-pen"></i> <span>{{ __('panel.create_post') }}</span></a></li>
         @endhasrole
 
-        @hasrole('Customer')
-          <li><a href="{{ route('front.my-bookings') }}">
-            <i class="fas fa-calendar-check"></i> <span>{{ __('front.my_bookings') }}</span></a></li>
-          <li><a href="{{ route('front.my-orders') }}">
-            <i class="fas fa-shopping-cart"></i> <span>{{ __('front.my_orders') }}</span></a></li>
-        @endhasrole
+        {{-- Personal buying/booking: Customer + owners, same account/email. --}}
+        @if(\App\Services\PersonalAccess::allowed(auth()->user()))
+          <li><a href="{{ route('admin.my-bookings') }}" title="{{ __('panel.menu_my_bookings_help') }}" aria-label="{{ __('panel.menu_my_bookings') }}: {{ __('panel.menu_my_bookings_help') }}" data-toggle="tooltip" data-placement="right" class="karvali-menu-help">
+            <i class="fas fa-calendar-check"></i> <span>{{ __('panel.menu_my_bookings') }}</span></a></li>
+          <li><a href="{{ route('admin.my-orders') }}" title="{{ __('panel.menu_my_orders_help') }}" aria-label="{{ __('panel.menu_my_orders') }}: {{ __('panel.menu_my_orders_help') }}" data-toggle="tooltip" data-placement="right" class="karvali-menu-help">
+            <i class="fas fa-shopping-cart"></i> <span>{{ __('panel.menu_my_orders') }}</span></a></li>
+          <li><a href="{{ route('admin.my-membership') }}" title="{{ __('panel.menu_my_membership_help') }}" aria-label="{{ __('panel.menu_my_membership') }}: {{ __('panel.menu_my_membership_help') }}" data-toggle="tooltip" data-placement="right" class="karvali-menu-help">
+            <i class="fas fa-id-card"></i> <span>{{ __('panel.menu_my_membership') }}</span></a></li>
+        @endif
 
         @hasrole('Company/Products Owner')
-          <li><a href="{{ route('owner.pro-orders.index') }}"><i class="fas fa-bell"></i> <span>{{ __('panel.pro_orders') }}</span></a></li>
+          <li><a href="{{ route('owner.pro-orders.index') }}" title="{{ __('panel.menu_live_orders_help') }}" aria-label="{{ __('panel.menu_live_orders') }}: {{ __('panel.menu_live_orders_help') }}" data-toggle="tooltip" data-placement="right" class="karvali-menu-help"><i class="fas fa-bell"></i> <span>{{ __('panel.menu_live_orders') }}</span></a></li>
         @endhasrole
-        @hasanyrole('Company/Products Owner|Accommodation/Rooms Owner|Venue/Events Owner|Group/Events Owner')
-          <li><a href="{{ route('admin.my-membership') }}"><i class="fas fa-id-card"></i> <span>{{ __('panel.my_membership') }}</span></a></li>
-        @endhasanyrole
         @include('auth.sidebar')
 
         <li>

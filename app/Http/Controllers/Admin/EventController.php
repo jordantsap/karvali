@@ -2,6 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\Group;
+use App\Models\Venue;
+use App\Models\User;
+
 use App\Models\Event;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -12,16 +18,36 @@ use Illuminate\Support\Facades\File;
 
 class EventController extends Controller
 {
+    public function __construct()
+    {
+        $this->forbidAdminOwnerItemBeforeValidation();
+    }
     /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-events'), 403);
-        $events = Event::orderBy('id', 'DESC')->paginate(10);
-        return view('admin.events.index', compact('events'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'venue_id', 'group_id', 'user_id', 'from', 'to']);
+        $query = Event::with(['translations', 'user']);
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['venue_id' => 'venue_id', 'group_id' => 'group_id', 'user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters, 'start_date');
+        \App\Services\DashboardFilters::applySort($query, ['date_asc'=>['start_date','asc'],'date_desc'=>['start_date','desc'],'status'=>['active','desc']]);
+        $events = $query->orderBy('id', 'DESC')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('venue_id', 'panel.venue', 'select', DashboardFilters::titleOptions(Venue::with('translations')->get())),
+            DashboardFilters::field('group_id', 'panel.group', 'select', DashboardFilters::titleOptions(Group::with('translations')->get())),
+            DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','status','date_asc','date_desc']);
+return view('admin.events.index', compact('events', 'filters', 'filterFields', 'sortOptions'));
     }
 
     /**
@@ -31,6 +57,7 @@ class EventController extends Controller
      */
     public function create()
     {
+        $this->forbidAdminOwnerItem();
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-events'), 403);
         return view('admin.events.create');
     }
@@ -43,6 +70,7 @@ class EventController extends Controller
      */
     public function store(Request $request)
     {
+        $this->forbidAdminOwnerItem();
         abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-events'), 403);
         $this->validate($request, array(
           'user_id' => 'integer|Auth::user()->id',
@@ -137,10 +165,7 @@ class EventController extends Controller
                 }
 
         $event->save();
-        $notification = array(
-        'message' => 'Event added successfully',
-        'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::created('event', $event, ['active']);
         return redirect(route('admin.events.show',$event->id))->with($notification);
     }
 
@@ -153,7 +178,7 @@ class EventController extends Controller
     public function show($id)
     {
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-events'), 403);
-      $event = Event::find($id);
+      $event = Event::with('translations')->findOrFail($id);
         return view('admin.events.event', compact('event'));
     }
 
@@ -165,6 +190,7 @@ class EventController extends Controller
      */
     public function edit($id)
     {
+        $this->forbidAdminOwnerItem();
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-events'), 403);
       $event = Event::find($id);
         return view('admin.events.edit', compact('event'));
@@ -179,6 +205,7 @@ class EventController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $this->forbidAdminOwnerItem();
         abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-events'), 403);
         $this->validate($request, array(
           'user_id' => 'integer|Auth::user()->id',
@@ -207,6 +234,7 @@ class EventController extends Controller
           'description' => 'required|min:5',
       ));
            $event = Event::find($id);
+        $beforeNotification = ChangeNotification::snapshot($event);
 
            $event->user_id = Auth::user()->id;
            $event->title = $request->input('title');
@@ -309,10 +337,7 @@ class EventController extends Controller
                }
        $event->save();
 
-       $notification = array(
-       'message' => 'Event updated successfully',
-       'alert-type' => 'info'
-       );
+       $notification = ChangeNotification::updated('event', $beforeNotification ?? [], $event);
        return redirect(route('admin.events.show', $event->id))->with($notification);
     }
 
@@ -324,12 +349,10 @@ class EventController extends Controller
      */
     public function destroy($id)
     {
+        $event = \App\Models\Event::find($id); $beforeNotification = ChangeNotification::snapshot($event);
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('delete-events'), 403);
           Event::where('id',$id)->delete();
-          $notification = array(
-          'message' => 'User deleted successfully',
-          'alert-type' => 'success'
-          );
+          $notification = ChangeNotification::deleted('event', $event, $beforeNotification ?? null);
           return redirect(route('admin.events.index'))->with($notification);
     }
 }

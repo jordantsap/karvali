@@ -25,7 +25,7 @@ class CompanyController extends Controller
     ->with(['category.translations','likes','comments',
             'products' => fn ($q) => $q->where('active', 1)
                 ->with(['translations','category.translations','activeOptionGroups'])
-                ->orderBy('id')])
+                ->orderBy('menu_sort_order')->orderBy('id')])
     ->firstOrFail();
 
     // Μενού μαγαζιού (E1): προϊόντα ομαδοποιημένα ανά κατηγορία προϊόντος.

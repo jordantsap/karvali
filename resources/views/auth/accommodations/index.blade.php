@@ -18,6 +18,7 @@
         <div class="col-xs-12">
           <div class="box">
             <div class="box-body">
+@include('partials.dashboard-filters', ['filterTotal' => $accommodations->total()])
               <table id="example1" class="table table-bordered table-hover">
                 <thead>
                 <tr>

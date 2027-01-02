@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+
 use App\Helpers\GetInputs;
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
@@ -24,6 +27,11 @@ use Intervention\Image\Facades\Image;
 
 class AccommodationController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Accommodation/Rooms Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -31,14 +39,23 @@ class AccommodationController extends Controller
      */
 
 
-    public function index()
+    public function index(Request $request)
     {
-        $accommodations = Accommodation::where('user_id', auth()->user()->id)
-            ->withTranslation()
-            ->orderByDesc('created_at')
-            ->paginate();
-
-        return view('auth.accommodations.index', compact('accommodations'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'accommodation_type_id', 'from', 'to']);
+        $query = Accommodation::where('user_id', auth()->id())->withTranslation();
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['accommodation_type_id' => 'accommodation_type_id']);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $accommodations = $query->orderByDesc('created_at')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('accommodation_type_id', 'panel.type', 'select', DashboardFilters::titleOptions(AccommodationType::with('translations')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('auth.accommodations.index', compact('accommodations', 'filters', 'filterFields'));
     }
 
     /**
@@ -122,9 +139,9 @@ class AccommodationController extends Controller
         $accommodation->save();
 
 //        return $accommodation->uploads();
-        toastr()->addSuccess('Accommodation was saved successfully.');
+        $notification = ChangeNotification::created('accommodation', $accommodation, ['active']);
 
-        return redirect(route('owner.accommodations.index'));
+        return redirect(route('owner.accommodations.index'))->with($notification);
 
     }
 
@@ -138,8 +155,8 @@ class AccommodationController extends Controller
     {
         $this->authorizeOwnership($accommodation->user_id);
         $accommodation = Accommodation::with('accommodationType','amenities')
-            ->whereTranslation('slug',$accommodation->slug)
-            ->first();
+            ->whereKey($accommodation->id)->where('user_id', auth()->id())
+            ->firstOrFail();
 
 //        $room = $accommodation->has('rooms');
 
@@ -172,6 +189,7 @@ class AccommodationController extends Controller
      */
     public function update(Request $request, Accommodation $accommodation)
     {
+        $beforeNotification = ChangeNotification::snapshot($accommodation);
         $this->authorizeOwnership($accommodation->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
@@ -213,9 +231,9 @@ class AccommodationController extends Controller
         $accommodation->save();
 
 
-        toastr()->addSuccess('Accommodation Updated successfully.');
+        $notification = ChangeNotification::updated('accommodation', $beforeNotification ?? [], $accommodation);
 
-        return redirect(route('owner.accommodations.show', $accommodation->id));
+        return redirect(route('owner.accommodations.show', $accommodation->id))->with($notification);
     }
 
     /**
@@ -226,11 +244,12 @@ class AccommodationController extends Controller
      */
     public function destroy(Accommodation $accommodation)
     {
+        $beforeNotification = ChangeNotification::snapshot($accommodation);
         $this->authorizeOwnership($accommodation->user_id);
         Accommodation::where('id',$accommodation->id)->delete();
 
-        toastr()->addSuccess('Accommodation was deleted successfully.');
+        $notification = ChangeNotification::deleted('accommodation', $accommodation, $beforeNotification ?? null);
 
-        return redirect(route('owner.accommodations.index'));
+        return redirect(route('owner.accommodations.index'))->with($notification);
     }
 }

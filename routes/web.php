@@ -12,7 +12,7 @@ Route::get('lang/{language}', ['as' => 'lang.switch', 'uses' => 'LanguageControl
 Route::get('search', 'SearchController@getresults')->name('searchresults');
 
 Route::middleware(['guest'])->group(function() {
-    // Όλοι οι ρόλοι, και Customer: ένα σκέτο /login. Μετά: Customer frontend, άλλοι backend.
+    // Όλοι οι ρόλοι, και Customer: ένα σκέτο /login. Μετά: όλοι dashboard.
     // Εγγραφή επαγγελματία σκέτο /register.
     Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
     Route::post('login', 'Auth\LoginController@login')->name('login.post');
@@ -31,18 +31,19 @@ Route::middleware(['guest'])->group(function() {
     Route::redirect('admin/register', 'register');
     Route::redirect('admin/register/{membership_title}', 'register/{membership_title}');
 
-    //Password reset routes
-    Route::get('reset', 'Auth\ForgotPasswordController@showLinkRequestForm')
-        ->name('guest.password.request');
-    Route::post('email', 'Auth\ForgotPasswordController@sendResetLinkEmail')
-        ->name('guest.password.email');
-    Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')
-        ->name('guest.password.reset');
-    Route::post('password/reset', 'Auth\ResetPasswordController@reset')->name('password.update');
-    Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
-    Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email');
-    Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
 });
+
+// Password reset stays reachable when already signed in: possession of
+// the emailed token is the proof. Guest middleware used to bounce a
+// signed-in user away from the reset page/link, so reset looked broken.
+Route::get('reset', 'Auth\ForgotPasswordController@showLinkRequestForm')
+    ->name('guest.password.request');
+Route::post('email', 'Auth\ForgotPasswordController@sendResetLinkEmail')
+    ->name('guest.password.email')->middleware('throttle:5,1');
+Route::post('password/reset', 'Auth\ResetPasswordController@reset')->name('password.update');
+Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
+Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email')->middleware('throttle:5,1');
+Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
 //VERIFY ROUTES
 // Route::get('email/verify', 'Auth\VerificationController@show')->name('verification.notice');
 // Route::get('email/verify/{id}', 'Auth\VerificationController@verify')->name('verification.verify');
@@ -96,11 +97,12 @@ Route::as('front.')->group(function () {
     Route::post('/rooms/{room}/book', [BookingController::class, 'store'])->name('bookings.store')->middleware('throttle:5,1');
     Route::get('/rooms/{room}/quote', [BookingController::class, 'quote'])->name('bookings.quote');
     Route::get('/rooms/{room}/blocked-dates', [BookingController::class, 'blockedDates'])->name('bookings.blocked-dates');
-    Route::get('my-account', [\App\Http\Controllers\Client\AccountController::class, 'index'])->middleware('auth')->name('my-account');
-    Route::get('my-bookings', [BookingController::class, 'myBookings'])->middleware('auth')->name('my-bookings');
-    Route::post('my-bookings/{booking}/cancel', [BookingController::class, 'cancelMine'])->middleware('auth')->name('my-bookings.cancel');
-    Route::get('my-orders', [\App\Http\Controllers\Client\OrderController::class, 'myOrders'])->middleware('auth')->name('my-orders');
-    Route::post('my-orders/{order}/cancel', [\App\Http\Controllers\Client\OrderController::class, 'cancelMine'])->middleware('auth')->name('my-orders.cancel');
+    // Παλιά Customer front URLs: redirect στο dashboard, ώστε links/emails να μη σπάνε.
+    Route::get('my-account', fn () => redirect()->route('admin.dashboard'))->middleware('auth')->name('my-account');
+    Route::get('my-bookings', function () { \App\Services\PersonalAccess::authorize(auth()->user()); return redirect()->route('admin.my-bookings'); })->middleware('auth')->name('my-bookings');
+    Route::post('my-bookings/{booking}/cancel', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'cancelBooking'])->middleware('auth')->name('my-bookings.cancel');
+    Route::get('my-orders', function () { \App\Services\PersonalAccess::authorize(auth()->user()); return redirect()->route('admin.my-orders'); })->middleware('auth')->name('my-orders');
+    Route::post('my-orders/{order}/cancel', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'cancelOrder'])->middleware('auth')->name('my-orders.cancel');
 
     Route::get('accommodations/{accommodationId}/rooms/{room}', 'RoomController@show')->name('accommodation.room.show');
 

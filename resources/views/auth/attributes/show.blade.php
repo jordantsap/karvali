@@ -4,9 +4,9 @@
 <div class="content-wrapper">
   <section class="content-header">
     <h1>
-      {{ __('panel.attribute') }} {{$attribute->title}}
+      {{ __('panel.attribute') }} {{ \App\Services\TranslationFallback::value($attribute, 'title') }}
 {{--      @can ('update', App\Models\Attribute::class)--}}
-        <small>@hasanyrole('Super-Admin|Admin')<a class="btn btn-primary" href="{{route('owner.attributes.edit', $attribute->id)}}">{{ __('panel.edit') }}</a>@endhasanyrole -
+        <small>@if($attribute->canBeManagedBy(auth()->user()))<a class="btn btn-primary" href="{{route('owner.attributes.edit', $attribute->id)}}">{{ __('panel.edit') }}</a>@endif -
             <a class="btn btn-warning" href="javascript:history.back()">{{ __('panel.go_back') }}</a></small>
 {{--      @endcan--}}
     </h1>
@@ -18,7 +18,7 @@
       <div class="box-body">
         <div class="col-sm-6 form-group">
           <label for="title">{{ __('front.title') }}</label>
-          <input type="text" class="form-control" id="title" placeholder="{{$attribute->title}}" value="{{$attribute->title}}" >
+          <input type="text" class="form-control" id="title" placeholder="{{ \App\Services\TranslationFallback::value($attribute, 'title') }}" value="{{ \App\Services\TranslationFallback::value($attribute, 'title') }}" readonly>
         </div>
 
         <div class="col-sm-6">
@@ -26,7 +26,7 @@
           <div class="form-group">
             <label for="productType">{{ __('front.category') }}</label>
             <div class="col-xs-12 input-group">
-                <input class="form-control" type="text" placeholder="{{$attribute->productType->title}}" value="{{$attribute->productType->title}}" readonly>
+                <input class="form-control" type="text" placeholder="{{ \App\Services\TranslationFallback::value($attribute->productType, 'title') }}" value="{{ \App\Services\TranslationFallback::value($attribute->productType, 'title') }}" readonly>
             </div>
           </div>
         </div>

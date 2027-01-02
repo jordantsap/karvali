@@ -118,8 +118,11 @@ class OrderPagesTest extends TestCase {
     public function test_my_orders_shows_only_own() {
         $mine = $this->makeOrder($this->company, $this->customer->id);
         $theirs = $this->makeOrder($this->company, $this->other->id);
-        $this->get('/my-orders')->assertRedirect();
-        $this->actingAs($this->customer)->get('/my-orders')->assertOk()
+        $this->get('/manage/my-orders')->assertRedirect();
+        $this->actingAs($this->customer)->get('/my-orders')->assertRedirect('/manage/my-orders');
+        $this->actingAs($this->customer)->get('/manage/my-orders')->assertOk()
+            ->assertSee('content-wrapper', false)
+            ->assertSee(__('panel.orders_i_placed'))->assertSee(__('panel.total_label').': '.trans_choice('panel.orders_i_placed_count', 1, ['count' => 1]))
             ->assertSee('<td>'.$mine->id.'<br>', false)
             ->assertDontSee('<td>'.$theirs->id.'<br>', false);
     }
@@ -127,7 +130,8 @@ class OrderPagesTest extends TestCase {
         Mail::fake();
         $order = $this->makeOrder($this->company, $this->customer->id, 'Pending', 'shipping', 2);
         $this->product->forceFill(['stock' => 3])->save();
-        $this->actingAs($this->customer)->post('/my-orders/'.$order->id.'/cancel');
+        $this->actingAs($this->customer)->post('/manage/my-orders/'.$order->id.'/cancel')
+            ->assertSessionHas('message', fn ($m) => str_contains($m, 'Pending') && str_contains($m, 'Cancelled'));
         $this->assertSame('Cancelled', $order->fresh()->status);
         $this->assertSame(5, (int) $this->product->fresh()->stock);
         Mail::assertQueued(OrderStatusChanged::class, fn ($m) => $m->hasTo('op-shop-a@example.test'));
@@ -135,10 +139,10 @@ class OrderPagesTest extends TestCase {
     public function test_customer_cannot_cancel_others_or_confirmed_order() {
         Mail::fake();
         $others = $this->makeOrder($this->company, $this->other->id);
-        $this->actingAs($this->customer)->post('/my-orders/'.$others->id.'/cancel')->assertForbidden();
+        $this->actingAs($this->customer)->post('/manage/my-orders/'.$others->id.'/cancel')->assertForbidden();
         $this->assertSame('Pending', $others->fresh()->status);
         $confirmed = $this->makeOrder($this->company, $this->customer->id, 'Confirmed');
-        $this->actingAs($this->customer)->post('/my-orders/'.$confirmed->id.'/cancel')
+        $this->actingAs($this->customer)->post('/manage/my-orders/'.$confirmed->id.'/cancel')
             ->assertSessionHasErrors('cancel');
         $this->assertSame('Confirmed', $confirmed->fresh()->status);
     }

@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Services\MembershipCapabilities;
+
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Accommodation;
@@ -16,18 +20,35 @@ use Intervention\Image\Facades\Image;
 
 class RoomController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Accommodation/Rooms Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */
-    public function index()
+    public function index(Request $request)
     {
-        $rooms = Room::whereIn('accommodation_id', auth()->user()->accommodations->pluck('id'))
-            ->withTranslation()
-            ->paginate();
-
-        return view('auth.rooms.index', compact('rooms'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'accommodation_id', 'room_type_id', 'from', 'to']);
+        $query = Room::whereIn('accommodation_id', auth()->user()->accommodations->pluck('id'))->withTranslation();
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['accommodation_id' => 'accommodation_id', 'room_type_id' => 'room_type_id']);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query, ['price_asc'=>['price','asc'],'price_desc'=>['price','desc'],'status'=>['active','desc']]);
+        $rooms = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('accommodation_id', 'panel.accommodation', 'select', DashboardFilters::titleOptions(Accommodation::where('user_id', auth()->id())->with('translations')->get())),
+            DashboardFilters::field('room_type_id', 'panel.type', 'select', DashboardFilters::titleOptions(RoomType::with('translations')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','status','price_asc','price_desc']);
+return view('auth.rooms.index', compact('rooms', 'filters', 'filterFields', 'sortOptions'));
     }
 
     /**
@@ -37,6 +58,7 @@ class RoomController extends Controller
      */
     public function create()
     {
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'rooms')) return $block;
 //        $categories = RoomType::all();
         $roomTypes = RoomType::all();
         $accommodations = Accommodation::where('user_id', auth()->id())->get();
@@ -54,6 +76,7 @@ class RoomController extends Controller
     public function store(Request $request)
     {
         $this->authorizeOwnership(Accommodation::find($request->accommodation_id)?->user_id);
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'rooms')) return $block;
         $room = new Room();
         $room->active = $request->active;
         $room->accommodation_id = $request->accommodation_id;
@@ -110,9 +133,9 @@ class RoomController extends Controller
 
         $room->save();
 
-        toastr()->addSuccess('Accommodation was saved successfully.');
+        $notification = ChangeNotification::created('room', $room, ['price', 'capacity', 'active']);
 
-        return redirect(route('owner.rooms.show', $room->id));
+        return redirect(route('owner.rooms.show', $room->id))->with($notification);
     }
 
     /**
@@ -154,6 +177,7 @@ class RoomController extends Controller
      */
     public function update(Request $request, Room $room)
     {
+        $beforeNotification = ChangeNotification::snapshot($room);
         $this->authorizeOwnership($room->accommodation->user_id ?? null);
         if ($request->filled('accommodation_id')) $this->authorizeOwnership(Accommodation::find($request->accommodation_id)?->user_id);
         $request->validate([
@@ -204,9 +228,9 @@ class RoomController extends Controller
         $room->save();
 
 
-        toastr()->addSuccess('Room was Updated successfully.');
+        $notification = ChangeNotification::updated('room', $beforeNotification ?? [], $room);
 
-        return redirect(route('owner.rooms.show', $room));
+        return redirect(route('owner.rooms.show', $room))->with($notification);
     }
 
     /**
@@ -217,9 +241,10 @@ class RoomController extends Controller
      */
     public function destroy(Room $room)
     {
+        $beforeNotification = ChangeNotification::snapshot($room);
         $this->authorizeOwnership($room->accommodation->user_id ?? null);
         Room::where('id',$room->id)->delete();
-        toastr()->addSuccess('Room was deleted successfully.');
-        return redirect(route('owner.rooms.index'));
+        $notification = ChangeNotification::deleted('room', $room, $beforeNotification ?? null);
+        return redirect(route('owner.rooms.index'))->with($notification);
     }
 }

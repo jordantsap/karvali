@@ -32,6 +32,8 @@ class PackagesFrontTest extends TestCase{
    $r=$this->actingAs($u)->get('/manage/dashboard')->assertOk();foreach($links as $link)$r->assertSee($link);
    if($role!=='Blogger')$this->actingAs($u)->get('/manage/my-membership')->assertOk()->assertSee(__('panel.choose_renewal'),false);}
   $super=$this->user('superui','Super-Admin');$this->actingAs($super)->get('/manage/plan-settings')->assertOk()->assertSee(__('panel.unlimited_blank'),false);
-  $admin=$this->user('adminui','Admin');$this->actingAs($admin)->get('/manage/memberships')->assertOk()->assertSee(__('panel.payments'),false);
+  $admin=$this->user('adminui','Admin');$this->actingAs($admin)->get('/manage/memberships')->assertOk()->assertSee(__('panel.payments'),false)
+   ->assertSee('name="plan_id"',false)->assertSee('value="'.$plan->id.'"',false)->assertSee('Main',false);
+  $this->actingAs($admin)->get('/manage/memberships?plan_id='.$plan->id)->assertOk()->assertSee('Main',false);
  }
 }

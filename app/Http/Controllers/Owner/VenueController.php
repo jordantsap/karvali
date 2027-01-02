@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Amenity;
@@ -14,18 +17,27 @@ use Intervention\Image\Facades\Image;
 
 class VenueController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Venue/Events Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('auth.venues.index', [
-            'venues' => Venue::where('user_id', auth()->user()->id)
-                ->withTranslation()
-                ->paginate()
-        ]);
+        $filters = DashboardFilters::values($request, ['search', 'active', 'from', 'to']);
+        $query = Venue::where('user_id', auth()->id())->withTranslation();
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $venues = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), DashboardFilters::activeField(), ...DashboardFilters::dateFields()];
+        return view('auth.venues.index', compact('venues', 'filters', 'filterFields'));
     }
 
     /**
@@ -109,9 +121,9 @@ class VenueController extends Controller
 
         $venue->save();
 
-        toastr()->addSuccess('Venue was saved successfully.');
+        $notification = ChangeNotification::created('venue', $venue, ['active']);
 
-        return redirect(route('owner.venues.show', $venue->id));
+        return redirect(route('owner.venues.show', $venue->id))->with($notification);
     }
 
     /**
@@ -123,7 +135,7 @@ class VenueController extends Controller
     public function show(Venue $venue)
     {
         $this->authorizeOwnership($venue->user_id);
-        $venue = Venue::with('events')->withTranslation()->find($venue->id)->first();
+        $venue = Venue::with(['events' => fn ($q) => $q->where('user_id', auth()->id())])->withTranslation()->findOrFail($venue->id);
 
         return view('auth.venues.show', compact('venue'));
     }
@@ -151,6 +163,7 @@ class VenueController extends Controller
      */
     public function update(Request $request, Venue $venue)
     {
+        $beforeNotification = ChangeNotification::snapshot($venue);
         $this->authorizeOwnership($venue->user_id);
         $imageFields = GetInputsHelper::imageFields();
 
@@ -188,9 +201,9 @@ class VenueController extends Controller
         }
         $venue->save();
 
-        toastr()->addSuccess('Venue was Updated successfully.');
+        $notification = ChangeNotification::updated('venue', $beforeNotification ?? [], $venue);
 
-        return redirect(route('owner.venues.show', $venue->id));
+        return redirect(route('owner.venues.show', $venue->id))->with($notification);
     }
 
     /**
@@ -202,6 +215,9 @@ class VenueController extends Controller
     public function destroy(Venue $venue)
     {
         $this->authorizeOwnership($venue->user_id);
-        //
+        $beforeNotification = ChangeNotification::snapshot($venue);
+        $venue->delete();
+        $notification = ChangeNotification::deleted('venue', $venue, $beforeNotification);
+        return redirect(route('owner.venues.index'))->with($notification);
     }
 }

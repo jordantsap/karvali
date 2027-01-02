@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\User;
+use Illuminate\Http\Request;
+
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAccommodationRequest;
 use App\Http\Requests\UpdateAccommodationRequest;
@@ -10,15 +15,34 @@ use App\Models\AccommodationType;
 
 class AccommodationController extends Controller
 {
+    public function __construct()
+    {
+        $this->forbidAdminOwnerItemBeforeValidation();
+    }
     /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
+        $filters = DashboardFilters::values($request, ['search', 'active', 'accommodation_type_id', 'user_id', 'from', 'to']);
+        $query = Accommodation::with(['translations', 'accommodationType.translations', 'user']);
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['accommodation_type_id' => 'accommodation_type_id', 'user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters);
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('accommodation_type_id', 'panel.type', 'select', DashboardFilters::titleOptions(AccommodationType::with('translations')->get())),
+            DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        \App\Services\DashboardFilters::applySort($query);
         return view('admin.accommodations.index', [
-            'accommodations' => Accommodation::with('accommodationType')->withTranslation()->paginate(),
+            'accommodations' => $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString(),
+            'filters' => $filters, 'filterFields' => $filterFields,
         ]);
     }
 
@@ -29,6 +53,7 @@ class AccommodationController extends Controller
      */
     public function create()
     {
+        $this->forbidAdminOwnerItem();
         $accommodationType = AccommodationType::withTranslatioin()->get();
 
         return view('admin.accommodations.create', compact('accommodationType'));
@@ -42,6 +67,7 @@ class AccommodationController extends Controller
      */
     public function store(StoreAccommodationRequest $request,  Accommodation $accommodation)
     {
+        $this->forbidAdminOwnerItem();
         $accommodation = new Accommodation();
 
         $accommodation->user_id = $request->user_id;
@@ -72,9 +98,9 @@ class AccommodationController extends Controller
 
         $accommodation->save();
 
-        toastr()->addSuccess('Accommodation was saved successfully.');
+        $notification = ChangeNotification::created('accommodation', $accommodation, ['active']);
 
-        return redirect(route('admin.accommodations.show', $accommodation->id));
+        return redirect(route('admin.accommodations.show', $accommodation->id))->with($notification);
     }
 
     /**
@@ -85,7 +111,9 @@ class AccommodationController extends Controller
      */
     public function show(Accommodation $accommodation)
     {
-        //
+        $accommodation->load(['translations', 'accommodationType.translations', 'user']);
+
+        return view('admin.accommodations.show', compact('accommodation'));
     }
 
     /**
@@ -96,6 +124,7 @@ class AccommodationController extends Controller
      */
     public function edit(Accommodation $accommodation)
     {
+        $this->forbidAdminOwnerItem();
         //
     }
 
@@ -108,6 +137,7 @@ class AccommodationController extends Controller
      */
     public function update(UpdateAccommodationRequest $request, Accommodation $accommodation)
     {
+        $this->forbidAdminOwnerItem();
         //
     }
 

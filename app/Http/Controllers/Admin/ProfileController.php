@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Admin;
+use App\Services\ChangeNotification;
 use App\Http\Controllers\Controller;
 use App\Services\SafeUpload;
 use Illuminate\Http\Request;
@@ -31,14 +32,15 @@ class ProfileController extends Controller {
             if ($user->avatar && is_file($dir . '/' . basename($user->avatar))) @unlink($dir . '/' . basename($user->avatar));
             $data['avatar'] = $name;
         }
+        $beforeNotification = ChangeNotification::snapshot($user);
         $user->fill($data)->save();
-        return back()->with('success', __('panel.profile_saved'));
+        return back()->with(ChangeNotification::updated('profile', $beforeNotification, $user));
     }
     public function updatePassword(Request $request) {
         $request->validate(['current_password' => 'required|current_password', 'password' => 'required|string|min:8|confirmed']);
         $request->user()->forceFill(['password' => Hash::make($request->password)])->save();
         $request->session()->regenerate();
-        return back()->with('success', __('panel.password_changed'));
+        return back()->with(ChangeNotification::payload(__('notifications.password_changed')));
     }
     public function updateEmail(Request $request) {
         $user = $request->user();
@@ -48,7 +50,8 @@ class ProfileController extends Controller {
         ]);
         // Χωρίς MustVerifyEmail ενεργοποίηση (κίνδυνος lockout παλιών owners):
         // το νέο email σημειώνεται μη επαληθευμένο για μελλοντική επαλήθευση.
+        $beforeNotification = ChangeNotification::snapshot($user);
         $user->forceFill(['email' => $data['email'], 'email_verified_at' => null])->save();
-        return back()->with('success', __('panel.email_changed'));
+        return back()->with(ChangeNotification::updated('profile', $beforeNotification, $user, ['email']));
     }
 }

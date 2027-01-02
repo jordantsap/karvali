@@ -16,7 +16,7 @@ use Tests\TestCase;
  * All Bookings/All Orders ΜΟΝΟ Super-Admin + Admin.
  * Accommodation owner: μόνο δικές του κρατήσεις (/owner/bookings).
  * Company owner: μόνο δικές του παραγγελίες (/owner/orders).
- * Customer: My Bookings/My Orders. Blogger/Venue/Group: τίποτα.
+ * Customer+owners: προσωπικά My Bookings/My Orders. Blogger: τίποτα.
  * Και τα routes επιβάλλουν το ίδιο (403 στους υπόλοιπους).
  */
 class MenuRolesTest extends TestCase
@@ -33,18 +33,18 @@ class MenuRolesTest extends TestCase
     private const ALLOWED = [
         'Super-Admin' => ['/manage/bookings', '/manage/orders'],
         'Admin' => ['/manage/bookings', '/manage/orders'],
-        'Company/Products Owner' => ['/owner/orders'],
-        'Accommodation/Rooms Owner' => ['/owner/bookings'],
-        'Venue/Events Owner' => [],
-        'Group/Events Owner' => [],
+        'Company/Products Owner' => ['/owner/orders', '/manage/my-bookings', '/manage/my-orders'],
+        'Accommodation/Rooms Owner' => ['/owner/bookings', '/manage/my-bookings', '/manage/my-orders'],
+        'Venue/Events Owner' => ['/manage/my-bookings', '/manage/my-orders'],
+        'Group/Events Owner' => ['/manage/my-bookings', '/manage/my-orders'],
         'Blogger' => [],
-        'Customer' => ['/my-bookings', '/my-orders'],
+        'Customer' => ['/manage/my-bookings', '/manage/my-orders'],
     ];
 
     private const ALL_LINKS = [
         '/manage/bookings', '/manage/orders',
         '/owner/bookings', '/owner/orders',
-        '/my-bookings', '/my-orders',
+        '/manage/my-bookings', '/manage/my-orders',
     ];
 
     protected function setUp(): void
@@ -94,11 +94,11 @@ class MenuRolesTest extends TestCase
 
             // Ετικέτες: All μόνο στους admin, My στους owner/customer.
             if (in_array($role, ['Super-Admin', 'Admin'], true)) {
-                $response->assertSee(__('panel.all_bookings'), false);
-                $response->assertSee(__('panel.all_orders'), false);
+                $response->assertSee(__('panel.menu_all_bookings'), false);
+                $response->assertSee(__('panel.menu_all_orders'), false);
             } else {
-                $response->assertDontSee(__('panel.all_bookings'), false);
-                $response->assertDontSee(__('panel.all_orders'), false);
+                $response->assertDontSee(__('panel.menu_all_bookings'), false);
+                $response->assertDontSee(__('panel.menu_all_orders'), false);
             }
         }
     }
@@ -151,11 +151,11 @@ class MenuRolesTest extends TestCase
     {
         $seller = $this->makeUser('roleseller', 'Company/Products Owner');
         $this->actingAs($seller)->get('/owner/orders')->assertOk()
-            ->assertSee(__('front.my_orders'), false);
+            ->assertSee(__('panel.orders_to_my_shops'), false);
 
         $host = $this->makeUser('rolehost', 'Accommodation/Rooms Owner');
         $this->actingAs($host)->get('/owner/bookings')->assertOk()
-            ->assertSee(__('front.my_bookings'), false);
+            ->assertSee(__('panel.bookings_for_my_rooms'), false);
     }
 
     public function test_boxes_match_sidebar_menu_per_role()
@@ -165,7 +165,7 @@ class MenuRolesTest extends TestCase
         // Dashboard/Προφίλ/Create/Logout) δεν λείπει από τα κουτιά.
         $admin = [
             '/manage/memberships' => 'panel.memberships',
-            '/manage/bookings' => 'panel.all_bookings', '/manage/orders' => 'panel.all_orders',
+            '/manage/bookings' => 'panel.menu_all_bookings', '/manage/orders' => 'panel.menu_all_orders',
             '/manage/users' => 'panel.users', '/manage/newsletters' => 'panel.newsletters',
             '/manage/adverts' => 'panel.adverts',
             '/manage/accommodations' => 'panel.accommodations',
@@ -181,24 +181,33 @@ class MenuRolesTest extends TestCase
             'Super-Admin' => ['/manage/roles' => 'panel.roles', '/manage/permissions' => 'panel.permissions', '/manage/plan-settings' => 'panel.pricing_settings'] + $admin,
             'Admin' => $admin,
             'Company/Products Owner' => [
+                '/manage/my-bookings' => 'panel.menu_my_bookings', '/manage/my-orders' => 'panel.menu_my_orders',
+                '/manage/my-membership' => 'panel.menu_my_membership',
                 '/owner/companies' => 'panel.companies', '/owner/products' => 'front.products',
-                '/owner/orders' => 'front.my_orders', '/owner/pro-orders' => 'panel.pro_orders',
-                '/owner/attributes' => 'panel.attributes', '/manage/my-membership' => 'panel.my_membership',
+                '/owner/orders' => 'panel.menu_shop_orders', '/owner/pro-orders' => 'panel.menu_live_orders',
+                '/owner/attributes' => 'panel.attributes',
             ],
             'Accommodation/Rooms Owner' => [
+                '/manage/my-bookings' => 'panel.menu_my_bookings', '/manage/my-orders' => 'panel.menu_my_orders',
+                '/manage/my-membership' => 'panel.menu_my_membership',
                 '/owner/accommodations' => 'panel.accommodations', '/owner/rooms' => 'panel.rooms',
-                '/owner/bookings' => 'front.my_bookings', '/owner/room-types' => 'panel.room_types',
-                '/owner/amenities' => 'panel.amenities', '/manage/my-membership' => 'panel.my_membership',
+                '/owner/bookings' => 'panel.menu_room_bookings', '/owner/room-types' => 'panel.menu_room_types',
+                '/owner/amenities' => 'panel.menu_system_amenities',
             ],
             'Venue/Events Owner' => [
-                '/owner/venues' => 'panel.venues', '/owner/events' => 'front.events', '/manage/my-membership' => 'panel.my_membership',
+                '/manage/my-bookings' => 'panel.menu_my_bookings', '/manage/my-orders' => 'panel.menu_my_orders',
+                '/manage/my-membership' => 'panel.menu_my_membership',
+                '/owner/venues' => 'panel.venues', '/owner/events' => 'front.events',
             ],
             'Group/Events Owner' => [
-                '/owner/groups' => 'front.groups', '/owner/clubevents' => 'front.events', '/manage/my-membership' => 'panel.my_membership',
+                '/manage/my-bookings' => 'panel.menu_my_bookings', '/manage/my-orders' => 'panel.menu_my_orders',
+                '/manage/my-membership' => 'panel.menu_my_membership',
+                '/owner/groups' => 'front.groups', '/owner/clubevents' => 'front.events',
             ],
             'Blogger' => ['/manage/posts' => 'panel.posts'],
             'Customer' => [
-                '/my-bookings' => 'front.my_bookings', '/my-orders' => 'front.my_orders',
+                '/manage/my-bookings' => 'panel.menu_my_bookings', '/manage/my-orders' => 'panel.menu_my_orders',
+                '/manage/my-membership' => 'panel.menu_my_membership',
             ],
         ];
 
@@ -239,11 +248,11 @@ class MenuRolesTest extends TestCase
                 // μένουν» / «30 days left» (makeUser: λήξη σε 30 ημέρες).
                 // Αριθμός + κατηγορία μαζί στο h3 (και 0), κατηγορία όχι ξανά από κάτω σε <p>.
                 foreach ($expected[$role] as $path => $labelKey) {
-                    if ($labelKey === 'panel.my_membership') continue;
+                    if ($labelKey === 'panel.menu_my_membership') continue;
                     $this->assertMatchesRegularExpression('/<h3[^>]*>\d+ '.preg_quote(__($labelKey), '/').'<\/h3>/', $html, "$role box count+label $labelKey");
                     $this->assertStringNotContainsString('<p>'.__($labelKey).'</p>', $html, "$role box label repeated $labelKey");
                 }
-                if (in_array($role, ['Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner'], true)) {
+                if (in_array($role, ['Company/Products Owner', 'Accommodation/Rooms Owner', 'Venue/Events Owner', 'Group/Events Owner', 'Customer'], true)) {
                     $this->assertStringContainsString('<h3 style="font-size:30px">'.__('panel.membership_days_left', ['days' => 30]).'</h3>', $html, "$role membership days big");
                     $this->assertSame('30 ημέρες μένουν', __('panel.membership_days_left', ['days' => 30], 'el'));
                     $this->assertSame('30 days left', __('panel.membership_days_left', ['days' => 30], 'en'));

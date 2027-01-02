@@ -20,10 +20,10 @@ class ShopTotals
         $groups = [];
         foreach (collect($lines)->groupBy(fn ($l) => $l['product']->company_id ?? 0) as $companyId => $group) {
             $subtotal = round($group->sum(
-                fn ($l) => ($l['unit_price'] ?? (float) $l['product']->price) * $l['qty']
+                fn ($l) => ($l['unit_price'] ?? $l['product']->effectivePrice()) * $l['qty']
             ), 2);
-            $vat = round($subtotal * config('shop.vat_percent') / 100, 2);
-            $shipping = self::shippingCost($deliveryMethod, $subtotal);
+            $vat = round($group->sum(fn ($l) => (($l['unit_price'] ?? $l['product']->effectivePrice()) * $l['qty']) * (float) ($l['product']->vat_rate ?? config('shop.vat_percent')) / 100), 2);
+            $shipping = self::shippingCost($deliveryMethod, $subtotal, $companyId ?: null);
             $total = round($subtotal + $vat + $shipping, 2);
             $deposit = $paymentMethod === 'deposit_transfer'
                 ? round($total * config('shop.deposit_percent') / 100, 2) : 0;
@@ -47,9 +47,17 @@ class ShopTotals
         ];
     }
 
-    private static function shippingCost(string $method, float $subtotal): float
+    private static function shippingCost(string $method, float $subtotal, ?int $companyId = null): float
     {
         if ($method !== 'shipping') return 0;
+        $company = $companyId ? \App\Models\Company::find($companyId) : null;
+        if ($company) {
+            if (isset($company->delivery_enabled) && !$company->delivery_enabled) return 0;
+            $threshold = (float) ($company->free_delivery_threshold ?? config('shop.free_shipping_threshold'));
+            if ($threshold > 0 && $subtotal >= $threshold) return 0;
+            // Κενό delivery_fee = παλιά γενική ρύθμιση· ρητό 0 = δωρεάν.
+            return round((float) ($company->delivery_fee ?? config('shop.shipping_cost')), 2);
+        }
         $threshold = (float) config('shop.free_shipping_threshold');
         if ($threshold > 0 && $subtotal >= $threshold) return 0;
         return (float) config('shop.shipping_cost');

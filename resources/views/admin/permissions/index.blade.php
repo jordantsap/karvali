@@ -18,6 +18,7 @@
         <div class="col-xs-12">
           <div class="box">
             <div class="box-body">
+@include('partials.dashboard-filters', ['filterTotal' => $permissions->total()])
               @foreach ($permissions->chunk(4) as $chunk)
                 <div class="row">
                   @foreach ($chunk as $permission)
@@ -47,4 +48,5 @@
     </section>
     <!-- /.content -->
   </div>
+{{ $permissions->links() }}
 @endsection

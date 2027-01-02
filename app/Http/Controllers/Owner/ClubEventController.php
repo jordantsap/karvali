@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Services\MembershipCapabilities;
+
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Amenity;
@@ -19,17 +23,34 @@ use Intervention\Image\Facades\Image;
 
 class ClubEventController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Group/Events Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *
      * @return Application|Factory|View
      */
-    public function index()
+    public function index(Request $request)
     {
-        $events = Event::where('user_id', auth()->user()->id)
-            ->withTranslation()
-            ->paginate();
-        return view('auth.club-events.index', compact('events'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'group_id', 'from', 'to']);
+        $query = Event::where('user_id', auth()->id())->whereNotNull('group_id')->withTranslation();
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['group_id' => 'group_id']);
+        DashboardFilters::dateRange($query, $filters, 'start_date');
+        \App\Services\DashboardFilters::applySort($query, ['date_asc'=>['start_date','asc'],'date_desc'=>['start_date','desc'],'status'=>['active','desc']]);
+        $events = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('group_id', 'panel.group', 'select', DashboardFilters::titleOptions(Group::where('user_id', auth()->id())->with('translations')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','status','date_asc','date_desc']);
+return view('auth.club-events.index', compact('events', 'filters', 'filterFields', 'sortOptions'));
     }
 
     /**
@@ -39,6 +60,7 @@ class ClubEventController extends Controller
      */
     public function create()
     {
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'club_events')) return $block;
         $grouptypes = GroupType::withTranslation()->get();
         $groups = Group::where('user_id', auth()->id())->get();
         $amenities = Amenity::withTranslation()->get();
@@ -55,6 +77,7 @@ class ClubEventController extends Controller
     {
 //        dd($request->all());
         if ($request->filled('group_id')) $this->authorizeOwnership(Group::find($request->group_id)?->user_id);
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'club_events')) return $block;
         $event = new Event();
         $event->user_id = auth()->id();
         $event->group_id = $request->group_id;
@@ -114,9 +137,9 @@ class ClubEventController extends Controller
 
         $event->save();
 
-        toastr()->addSuccess('Venue was saved successfully.');
+        $notification = ChangeNotification::created('club_event', $event, ['active']);
 
-        return redirect(route('owner.clubevents.show', $event->id));
+        return redirect(route('owner.clubevents.show', $event->id))->with($notification);
     }
 
     /**
@@ -128,6 +151,7 @@ class ClubEventController extends Controller
     public function show(Event $clubevent)
     {
         $this->authorizeOwnership($clubevent->user_id);
+        abort_if(empty($clubevent->group_id), 404);
 //        $clubevent = Event::withTranslation()->get();//where('user_id','==', auth()->id());
 
         return view('auth.club-events.event', compact('clubevent'));
@@ -142,6 +166,7 @@ class ClubEventController extends Controller
     public function edit(Event $clubevent)
     {
         $this->authorizeOwnership($clubevent->user_id);
+        abort_if(empty($clubevent->group_id), 404);
 
         return view('auth.club-events.edit', compact('clubevent'));
     }
@@ -155,7 +180,9 @@ class ClubEventController extends Controller
      */
     public function update(Request $request, Event $event)
     {
+        $beforeNotification = ChangeNotification::snapshot($event);
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->group_id), 404);
         $imageFields = GetInputsHelper::imageFields();
 
         if ($request->filled('group_id')) $this->authorizeOwnership(Group::find($request->group_id)?->user_id);
@@ -194,9 +221,9 @@ class ClubEventController extends Controller
 
         $event->save();
 
-        toastr()->addSuccess('Event was Updated successfully.');
+        $notification = ChangeNotification::updated('club_event', $beforeNotification ?? [], $event);
 
-        return redirect(route('owner.clubevents.show', $event->id));
+        return redirect(route('owner.clubevents.show', $event->id))->with($notification);
     }
 
     /**
@@ -207,6 +234,12 @@ class ClubEventController extends Controller
      */
     public function destroy($id)
     {
-        //
+        $event = Event::findOrFail($id);
+        $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->group_id), 404);
+        $beforeNotification = \App\Services\ChangeNotification::snapshot($event);
+        $event->delete();
+        $notification = \App\Services\ChangeNotification::deleted('club_event', $event, $beforeNotification);
+        return redirect(route('owner.clubevents.index'))->with($notification);
     }
 }

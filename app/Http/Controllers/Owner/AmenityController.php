@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+
 use App\Http\Controllers\Controller;
 use App\Models\Amenity;
 use Illuminate\Contracts\Foundation\Application;
@@ -16,6 +19,8 @@ class AmenityController extends Controller
     // Οι owners βλέπουν μόνο λίστα/προβολή (index/show).
     public function __construct()
     {
+        $this->middleware('role:Super-Admin|Admin|Accommodation/Rooms Owner')
+            ->only(['index', 'show']);
         $this->middleware('role:Super-Admin|Admin')
             ->only(['create', 'store', 'edit', 'update', 'destroy']);
     }
@@ -25,11 +30,16 @@ class AmenityController extends Controller
      *
      * @return Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('auth.amenities.index', [
-            'amenities'=> Amenity::get()
-        ]);
+        $filters = DashboardFilters::values($request, ['search', 'from', 'to']);
+        $query = Amenity::withTranslation();
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $amenities = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
+        return view('auth.amenities.index', compact('amenities', 'filters', 'filterFields'));
     }
 
     /**
@@ -60,9 +70,9 @@ class AmenityController extends Controller
 
         $amenity->save();
 
-        toastr()->addSuccess('Amenity was saved successfully.');
+        $notification = ChangeNotification::created('amenity', $amenity, []);
 
-        return redirect(route('owner.amenities.show', $amenity->id));
+        return redirect(route('owner.amenities.show', $amenity->id))->with($notification);
     }
 
     /**
@@ -98,6 +108,7 @@ class AmenityController extends Controller
      */
     public function update(Request $request, Amenity $amenity)
     {
+        $beforeNotification = ChangeNotification::snapshot($amenity);
         $amenity = Amenity::find($amenity->id);
 
         foreach (config('translatable.locales') as $locale => $lang) {
@@ -106,9 +117,9 @@ class AmenityController extends Controller
 
         $amenity->save();
 
-        toastr()->addSuccess('Amenity was Updated successfully.');
+        $notification = ChangeNotification::updated('amenity', $beforeNotification ?? [], $amenity);
 
-        return redirect(route('owner.amenities.show', $amenity->id));
+        return redirect(route('owner.amenities.show', $amenity->id))->with($notification);
     }
 
     /**
@@ -119,9 +130,10 @@ class AmenityController extends Controller
      */
     public function destroy($id)
     {
+        $amenity = \App\Models\Amenity::find($id); $beforeNotification = ChangeNotification::snapshot($amenity);
 //        $this->authorize('delete-products', 'App\Product');
         Amenity::where('id',$id)->delete();
-        toastr()->addSuccess('Amenity was deleted successfully.');
-        return redirect(route('owner.amenities.index'));
+        $notification = ChangeNotification::deleted('amenity', $amenity, $beforeNotification ?? null);
+        return redirect(route('owner.amenities.index'))->with($notification);
     }
 }

@@ -1,12 +1,11 @@
 @extends('admin.layouts.app')
 @section('content')
 <div class="content-wrapper">
-  <section class="content-header"><h1>{{ __('front.my_orders') }}</h1></section>
+  <section class="content-header"><h1>{{ __('panel.orders_to_my_shops') }}</h1></section>
   <section class="content">
     <div class="box"><div class="box-body">
-@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
-@include('partials.order-filters', ['action' => route('owner.orders.index')])
+@include('partials.order-filters', ['action' => route('owner.orders.index'), 'filterTotal' => $orders->total()])
 <div class="table-responsive"><table class="table table-bordered table-hover">
 <thead><tr><th>#</th><th>{{ __('panel.buyer') }}</th><th>{{ __('panel.company') }}</th><th>{{ __('front.order_products') }}</th><th>{{ __('front.delivery_method') }}</th><th>{{ __('front.total') }}</th><th>{{ __('panel.status') }}</th><th>{{ __('front.payment') }}</th><th></th></tr></thead>
 <tbody>
@@ -17,8 +16,8 @@
 <td>{{ $order->company?->title }}</td>
 <td>@include('partials.order-lines')</td>
 <td>{{ __('front.' . ($order->delivery_method ?? 'pickup')) }}</td>
-<td>{{ number_format($order->billing_total,2) }} €</td><td>{{ $order->status }}</td>
-<td>{{ $order->payment_method }} · {{ $order->payment_status }} · {{ number_format($order->amount_paid,2) }}/{{ number_format($order->billing_total,2) }} €</td>
+<td>{{ number_format($order->billing_total,2) }} €</td><td>{{ \App\Services\StatusLabels::orderStatus($order->status) }}</td>
+<td>{{ \App\Services\StatusLabels::paymentMethod($order->payment_method) }} · {{ \App\Services\StatusLabels::paymentStatus($order->payment_status) }} · {{ number_format($order->amount_paid,2) }}/{{ number_format($order->billing_total,2) }} €</td>
 <td>@include('partials.order-actions', ['routePrefix' => 'owner.orders'])</td></tr>
 @empty
 <tr><td colspan="9">{{ __('front.no_orders') }}</td></tr>

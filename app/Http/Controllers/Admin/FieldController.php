@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+
 use App\Http\Controllers\Controller;
 use App\Models\Field;
 use App\Models\ProductType;
@@ -16,11 +19,21 @@ class FieldController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $fields = Field::with('productType')->paginate();
-
-        return view('admin.fields.index', compact('fields'));
+        $filters = DashboardFilters::values($request, ['search', 'product_type_id', 'from', 'to']);
+        $query = Field::with('productType');
+        DashboardFilters::search($query, $filters, ['title'], false);
+        DashboardFilters::exact($query, $filters, ['product_type_id' => 'product_type_id']);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $fields = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::field('product_type_id', 'panel.filter_category', 'select', DashboardFilters::titleOptions(ProductType::with('translations')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.fields.index', compact('fields', 'filters', 'filterFields'));
     }
 
     /**
@@ -45,9 +58,9 @@ class FieldController extends Controller
     {
         Field::create($request->all());
 
-        toastr()->addSuccess('Field was saved successfully.');
+        $notification = ChangeNotification::created('field', $field, []);
 
-        return redirect(route('admin.fields.index'));
+        return redirect(route('admin.fields.index'))->with($notification);
     }
 
     /**
@@ -86,14 +99,15 @@ class FieldController extends Controller
      */
     public function update(Request $request, Field $field)
     {
+        $beforeNotification = ChangeNotification::snapshot($field);
 
         $field->update($request->all());
 
         $field->save();
 
-        toastr()->addSuccess('Field Updated successfully.');
+        $notification = ChangeNotification::updated('field', $beforeNotification ?? [], $field);
 
-        return redirect(route('admin.fields.show', $field->id));
+        return redirect(route('admin.fields.show', $field->id))->with($notification);
     }
 
     /**
@@ -104,11 +118,9 @@ class FieldController extends Controller
      */
     public function destroy($id)
     {
+        $field = \App\Models\Field::find($id); $beforeNotification = ChangeNotification::snapshot($field);
         Field::where('id',$id)->delete();
-        $notification = array(
-            'message' => 'Field deleted successfully',
-            'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::deleted('field', $field, $beforeNotification ?? null);
         return redirect(route('admin.fields.index'))->with($notification);
     }
 }

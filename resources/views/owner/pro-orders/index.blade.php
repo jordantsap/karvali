@@ -9,15 +9,13 @@
     </section>
 
     <section class="content">
-        @if(session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
         @if($errors->any())
             <div class="alert alert-danger">{{ $errors->first() }}</div>
         @endif
 
         <div class="box box-primary">
             <div class="box-body">
+@include('partials.dashboard-filters', ['filterTotal' => $orders->count()])
                 <button type="button" class="btn btn-primary btn-lg" onclick="enableSound()">
                     <i class="fas fa-volume-up"></i> {{ __('panel.enable_sound') }}
                 </button>
@@ -76,7 +74,7 @@
             </div>
         @endforeach
 
-        <div class="row">
+        <div class="row" data-pro-orders-list data-max-order="{{ $orders->max('id') ?? 0 }}">
             @forelse($orders as $order)
                 <div class="col-md-6 col-lg-4">
                     <div class="box {{ $order->status == 'Pending' ? 'box-warning pro-order-pending' : 'box-primary' }}" data-order="{{ $order->id }}">
@@ -176,6 +174,10 @@
         o.start();
         setTimeout(() => o.stop(), 700);
     }
+    document.addEventListener('karvali:list-updated', () => {
+        let list = document.querySelector('[data-pro-orders-list]');
+        if (list) last = Math.max(last, parseInt(list.dataset.maxOrder || '0', 10));
+    });
     setInterval(async () => {
         let r = await fetch("{{ route('owner.pro-orders.poll') }}?after=" + last);
         let d = await r.json();
@@ -185,7 +187,7 @@
             last = Math.max(...d.new.map(x => x.id));
             beep();
             document.body.classList.add('pro-orders-flash');
-            setTimeout(() => location.reload(), 1500);
+            setTimeout(() => document.dispatchEvent(new CustomEvent('karvali:filter-refresh')), 1500);
         }
     }, 10000);
 </script>

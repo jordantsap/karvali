@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Newsletter;
@@ -13,11 +16,16 @@ class NewsletterController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-      $newsletters = Newsletter::paginate(5);
-
-        return view('admin.newsletters.index', compact('newsletters'));
+        $filters = DashboardFilters::values($request, ['search', 'from', 'to']);
+        $query = Newsletter::query();
+        DashboardFilters::search($query, $filters, ['name', 'email'], false);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $newsletters = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
+        return view('admin.newsletters.index', compact('newsletters', 'filters', 'filterFields'));
     }
 
     /**
@@ -49,10 +57,7 @@ class NewsletterController extends Controller
 
       $newsletter->save();
 
-      $notification = array(
-      'message' => 'Newsletter added successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::created('newsletter', $newsletter, ['email']);
       return redirect(route('admin.newsletters.index'))->with($notification);
     }
 
@@ -97,15 +102,13 @@ class NewsletterController extends Controller
           ]);
 
       $newsletter = Newsletter::findOrFail($id);
+        $beforeNotification = ChangeNotification::snapshot($newsletter);
       $newsletter->email = $request->email;
       $newsletter->name = $request->name;
 
       $newsletter->save();
 
-      $notification = array(
-      'message' => 'Newsletter added successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::updated('newsletter', $beforeNotification ?? [], $newsletter);
       return redirect(route('admin.newsletters.index'))->with($notification);
     }
 
@@ -117,11 +120,9 @@ class NewsletterController extends Controller
      */
     public function destroy($id)
     {
+        $newsletter = \App\Models\Newsletter::find($id); $beforeNotification = ChangeNotification::snapshot($newsletter);
         Newsletter::findOrFail($id)->delete();
-        $notification = array(
-        'message' => 'Newsletter deleted successfully',
-        'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::deleted('newsletter', $newsletter, $beforeNotification ?? null);
         return redirect(route('admin.newsletters.index'))->with($notification);
     }
 }

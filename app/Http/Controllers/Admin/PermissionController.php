@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+
 use App\Models\Permission;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -22,11 +25,17 @@ class PermissionController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
       $this->authorize('view-permissions', 'App\Permission');
-        $permissions = Permission::all();
-        return view('admin.permissions.index',compact('permissions'));
+        $filters = DashboardFilters::values($request, ['search']);
+        $query = Permission::query();
+        DashboardFilters::search($query, $filters, ['name'], false);
+        \App\Services\DashboardFilters::applySort($query, ['title'=>['name','asc']]);
+        $permissions = $query->orderBy('name')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search')];
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','title']);
+return view('admin.permissions.index', compact('permissions', 'filters', 'filterFields', 'sortOptions'));
     }
 
     /**
@@ -58,7 +67,7 @@ class PermissionController extends Controller
         // $permission->for = $request->for;
         $permission->save();
 
-        return redirect(route('admin.permissions.index'));
+        return redirect(route('admin.permissions.index'))->with(ChangeNotification::created('permission', $permission, ['name']));
     }
 
     /**
@@ -96,6 +105,7 @@ class PermissionController extends Controller
      */
     public function update(Request $request, Permission $permission)
     {
+        $beforeNotification = ChangeNotification::snapshot($permission);
       $this->authorize('update-permissions', 'App\Permission');
         $this->validate($request,[
             'name' => 'required|max:50',
@@ -106,7 +116,7 @@ class PermissionController extends Controller
         // $permission->for = $request->for;
         $permission->save();
 
-        return redirect(route('admin.permissions.index'))->with('message','Permission updated successfully');
+        return redirect(route('admin.permissions.index'))->with(ChangeNotification::updated('permission', $beforeNotification ?? [], $permission));
     }
 
     /**
@@ -117,8 +127,9 @@ class PermissionController extends Controller
      */
     public function destroy(Permission $permission)
     {
+        $beforeNotification = ChangeNotification::snapshot($permission);
       $this->authorize('delete-permissions', 'App\Permission');
         Permission::where('id',$permission->id)->delete();
-        return redirect()->back()->with('message','Permission Deleted Successfully');
+        return redirect()->back()->with(ChangeNotification::deleted('permission', $permission, $beforeNotification ?? null));
     }
 }

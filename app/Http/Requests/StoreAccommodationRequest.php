@@ -14,7 +14,19 @@ class StoreAccommodationRequest extends FormRequest
      */
     public function authorize()
     {
-        return true;
+        // Authorization πριν validation: Admin route ποτέ, Owner route
+        // μόνο Accommodation/Rooms Owner.
+        $user = $this->user();
+        return (bool) ($user
+            && $user->hasRole('Accommodation/Rooms Owner')
+            && !$this->routeIs('admin.*'));
+    }
+
+    protected function failedAuthorization()
+    {
+        abort(403, __($this->routeIs('admin.*')
+            ? 'panel.admin_owner_item_forbidden'
+            : 'panel.owner_item_forbidden'));
     }
 
     /**

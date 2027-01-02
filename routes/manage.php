@@ -94,6 +94,16 @@ Route::prefix('manage')->as('admin.')->middleware(['auth'])->group(callback: fun
     Route::put('profile', 'Admin\ProfileController@update')->name('profile.update');
     Route::put('profile/password', 'Admin\ProfileController@updatePassword')->name('profile.password');
     Route::put('profile/email', 'Admin\ProfileController@updateEmail')->name('profile.email');
+    // Personal account pages: Customer + every owner role (same account/email
+    // can buy/book as a person). Blogger/Admin/Super-Admin without an
+    // eligible role get 403 here.
+    // Explicit PersonalAccess check lives in CustomerDashboardController.
+    Route::group([], function () {
+        Route::get('my-orders', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'myOrders'])->name('my-orders');
+        Route::post('my-orders/{order}/cancel', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'cancelOrder'])->name('my-orders.cancel');
+        Route::get('my-bookings', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'myBookings'])->name('my-bookings');
+        Route::post('my-bookings/{booking}/cancel', [\App\Http\Controllers\Admin\CustomerDashboardController::class, 'cancelBooking'])->name('my-bookings.cancel');
+    });
     Route::get('my-membership',[\App\Http\Controllers\Admin\MyMembershipController::class,'show'])->name('my-membership');
     Route::post('my-membership/cancel',[\App\Http\Controllers\Admin\MyMembershipController::class,'cancel'])->name('my-membership.cancel');
     Route::post('my-membership/auto-renew',[\App\Http\Controllers\Admin\MyMembershipController::class,'autoRenew'])->name('my-membership.auto-renew');

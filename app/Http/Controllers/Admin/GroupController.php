@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\User;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use DB;
@@ -14,16 +18,33 @@ use Illuminate\Support\Facades\File;
 
 class GroupController extends Controller
 {
+    public function __construct()
+    {
+        $this->forbidAdminOwnerItemBeforeValidation();
+    }
     /**
      * Display a listing of the resource.
      *
      * @return
      */
-    public function index(Request $request1)
+    public function index(Request $request)
     {
-//      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-groups'), 403);
-        $groups = Group::orderBy('id', 'DESC')->paginate(10);
-        return view('admin.groups.index', compact('groups'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'group_type', 'user_id', 'from', 'to']);
+        $query = Group::with(['category', 'translations', 'user']);
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['group_type' => 'group_type', 'user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $groups = $query->orderBy('id', 'DESC')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('group_type', 'panel.type', 'select', DashboardFilters::titleOptions(GroupType::with('translations')->get())),
+            DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.groups.index', compact('groups', 'filters', 'filterFields'));
     }
 
     /**
@@ -33,6 +54,7 @@ class GroupController extends Controller
      */
     public function create()
     {
+        $this->forbidAdminOwnerItem();
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('create-groups'), 403);
       $grouptypes = GroupType::all();
         return view('admin.groups.create', compact('grouptypes'));
@@ -46,6 +68,7 @@ class GroupController extends Controller
      */
     public function store(Request $request)
     {
+        $this->forbidAdminOwnerItem();
 
       $group = new Group;
 
@@ -73,10 +96,7 @@ class GroupController extends Controller
         }
         $group->save();
 
-        $notification = array(
-        'message' => __('panel.club_added'),
-        'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::created('club', $group, ['active']);
         return redirect(route('admin.groups.show',$group->id))->with($notification);
     }
 
@@ -86,11 +106,14 @@ class GroupController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show(Group $group)
+    public function show($id)
     {
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-groups'), 403);
       $categories = GroupType::all();
-      $group = Group::with('category')->find($group->id);
+      // The resource is named "teams", so its route parameter is {team},
+      // not {group}. Type-hinting Group $group therefore created an empty
+      // model and find(null) returned null. Load by the actual id instead.
+      $group = Group::with(['category', 'translations'])->findOrFail($id);
         return view('admin.groups.group', compact('group','categories'));
     }
 
@@ -102,6 +125,7 @@ class GroupController extends Controller
      */
     public function edit($id)
     {
+        $this->forbidAdminOwnerItem();
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-groups'), 403);
       $categories = GroupType::all();
       $group = Group::find($id);
@@ -117,6 +141,7 @@ class GroupController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $this->forbidAdminOwnerItem();
         abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('update-groups'), 403);
         $request->validate([
           'user_id' => 'Auth::user()->id',
@@ -144,6 +169,7 @@ class GroupController extends Controller
        ]);
 
        $group = Group::find($id);
+        $beforeNotification = ChangeNotification::snapshot($group);
        $group->user_id = Auth::user()->id;
        $group->title = $request->title;
        $group->slug = Str::slug($request->title, '-');
@@ -244,10 +270,7 @@ class GroupController extends Controller
 
        $group->save();
 
-       $notification = array(
-       'message' => __('panel.club_updated'),
-       'alert-type' => 'info'
-       );
+       $notification = ChangeNotification::updated('club', $beforeNotification ?? [], $group);
        return redirect(route('admin.teams.show', $group->id))->with($notification);
     }
 
@@ -259,12 +282,10 @@ class GroupController extends Controller
      */
     public function destroy($id)
     {
+        $group = \App\Models\Group::find($id); $beforeNotification = ChangeNotification::snapshot($group);
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('delete-groups'), 403);
           Group::where('id',$id)->delete();
-          $notification = array(
-          'message' => 'User deleted successfully',
-          'alert-type' => 'success'
-          );
+          $notification = ChangeNotification::deleted('club', $group, $beforeNotification ?? null);
           return redirect(route('admin.teams.index'))->with($notification);
     }
 }

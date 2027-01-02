@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\User;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
@@ -18,11 +22,26 @@ class PostController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-      $posts = Post::when(auth()->user()->hasRole('Blogger'), fn ($q) => $q->where('user_id', auth()->id()))
-          ->orderBy('id', 'DESC')->paginate(10);
-      return view('admin.posts.index', compact('posts'));
+      // Admin/Super-Admin και Blogger βλέπουν όλα τα posts.
+      // Ο Blogger επεμβαίνει (edit/update/delete) μόνο στα δικά του.
+        $filters = DashboardFilters::values($request, ['search', 'active', 'post_type', 'user_id', 'from', 'to']);
+        $query = Post::with(['translations', 'user']);
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['post_type' => 'post_type', 'user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $posts = $query->orderBy('id', 'DESC')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('post_type', 'panel.filter_category', 'select', DashboardFilters::titleOptions(PostType::with('translations')->get())),
+            DashboardFilters::field('user_id', 'panel.user', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.posts.index', compact('posts', 'filters', 'filterFields'));
     }
 
     /**
@@ -32,7 +51,6 @@ class PostController extends Controller
      */
     public function create()
     {
-      $this->authorize('create-posts', 'App\Models\Post');
         $categories = PostType::all();
         return view('admin.posts.create', compact('categories'));
     }
@@ -73,10 +91,7 @@ class PostController extends Controller
           $post->image = $filename;
         }
       $post->save();
-      $notification = array(
-      'message' => 'Post added successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::created('post', $post, ['active']);
       return redirect(route('admin.posts.index'))->with($notification);
     }
 
@@ -86,17 +101,17 @@ class PostController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    private function authorizePost($post): void
+    private function authorizeOwnPost($post): void
     {
-        abort_unless(auth()->user()->hasAnyRole(['Super-Admin', 'Admin'])
-            || (int) $post->user_id === (int) auth()->id(), 403);
+        abort_unless((int) $post->user_id === (int) auth()->id(),
+            403, __('panel.post_owner_forbidden'));
     }
 
     public function show($id)
     {
-      $this->authorize('view-posts', 'App\Models\Post');
       $post = Post::findOrFail($id);
-      $this->authorizePost($post);
+      // Προβολή: Admin/Super-Admin/Blogger βλέπουν κάθε post.
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin', 'Admin', 'Blogger']), 403);
       $category = $post->category;
         return view('admin.posts.post', compact('post', 'category'));
     }
@@ -109,10 +124,9 @@ class PostController extends Controller
      */
     public function edit($id)
     {
-      $this->authorize('update-posts', App\Models\Post::class);
       $categories = PostType::all();
       $post = Post::findOrFail($id);
-      $this->authorizePost($post);
+      $this->authorizeOwnPost($post);
         return view('admin.posts.edit', compact('post','categories'));
     }
 
@@ -125,6 +139,8 @@ class PostController extends Controller
      */
     public function update(Request $request, $id)
     {
+      $post = Post::findOrFail($id);
+      $this->authorizeOwnPost($post);
       $request->validate([
      'title'=>'required|max:100',
      'description' => 'required',
@@ -135,8 +151,7 @@ class PostController extends Controller
      'image'=> 'image',
      ]);
 
-     $post = Post::findOrFail($id);
-     $this->authorizePost($post);
+        $beforeNotification = ChangeNotification::snapshot($post);
      $post->title = $request->title;
      $post->meta_description = $request->input('meta_description');
      $post->meta_keywords = $request->input('meta_keywords');
@@ -161,10 +176,7 @@ class PostController extends Controller
        }
      $post->save();
 
-     $notification = array(
-     'message' => 'Post updated successfully',
-     'alert-type' => 'info'
-     );
+     $notification = ChangeNotification::updated('post', $beforeNotification ?? [], $post);
      return redirect(route('admin.posts.show', $post->id))->with($notification);
     }
 
@@ -177,13 +189,11 @@ class PostController extends Controller
     public function destroy($id)
     {
       $post = Post::findOrFail($id);
-      abort_unless(auth()->user()->can('delete-posts')
+        $beforeNotification = ChangeNotification::snapshot($post);
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin', 'Admin'])
           || (int) $post->user_id === (int) auth()->id(), 403);
        $post->delete();
-       $notification = array(
-       'message' => 'Post deleted successfully',
-       'alert-type' => 'info'
-       );
+       $notification = ChangeNotification::deleted('post', $post, $beforeNotification ?? null);
        return back()->with($notification);
     }
 }

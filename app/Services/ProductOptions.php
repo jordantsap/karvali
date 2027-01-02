@@ -77,7 +77,7 @@ class ProductOptions
         ])->values();
 
         $unitPrice = max(0.0, round(
-            (float) $product->price + (float) $selected->sum('price_delta'), 2
+            $product->effectivePrice() + (float) $selected->sum('price_delta'), 2
         ));
 
         $snapshot = $selected->values()->map(fn ($option, $i) => [
@@ -124,12 +124,12 @@ class ProductOptions
         $ids = self::idsFromCart($cartOptions);
         $comment = self::commentFromCart($cartOptions);
         if (!$ids) {
-            return ['options' => [], 'unit_price' => (float) $product->price, 'comment' => $comment];
+            return ['options' => [], 'unit_price' => $product->effectivePrice(), 'comment' => $comment];
         }
         try {
             $resolved = self::resolve($product, $ids);
         } catch (ValidationException $e) {
-            return ['options' => [], 'unit_price' => (float) $product->price, 'comment' => $comment];
+            return ['options' => [], 'unit_price' => $product->effectivePrice(), 'comment' => $comment];
         }
         return [
             'options' => $resolved['options']->map(fn ($o) => [

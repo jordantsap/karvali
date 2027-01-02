@@ -3,7 +3,6 @@
 <div class="content-wrapper">
   <section class="content-header"><h1>{{ __('panel.pricing_settings') }}</h1></section>
   <section class="content">
-    @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
     <p class="help-block">{{ __('panel.pricing_help') }}</p>
     <form method="post" action="{{ route('admin.plan-settings.update') }}">@csrf @method('PUT')

@@ -150,7 +150,7 @@ class ProductOptionsTest extends TestCase
         $this->assertSame(0, ProductOptionGroup::count());
     }
 
-    public function test_other_owner_cannot_manage_options_but_admin_can()
+    public function test_other_owner_and_admin_cannot_manage_options()
     {
         $group = $this->makeGroup();
         $option = $this->makeOption($group, 1, 'Μεγάλο', 'Large');
@@ -166,15 +166,15 @@ class ProductOptionsTest extends TestCase
             ->assertForbidden();
         $this->assertSame(1, ProductOption::count());
 
-        // Admin από το /manage panel.
+        // Admin βλέπει προϊόν για έλεγχο, δεν αλλάζει επιλογές άλλου.
         $this->actingAs($this->admin)
-            ->get("/manage/products/{$this->product->id}/options")->assertOk();
+            ->get("/manage/products/{$this->product->id}/options")->assertForbidden();
         $this->actingAs($this->admin)
             ->post("/manage/products/{$this->product->id}/options/groups", [
                 'title_el' => 'Έξτρα', 'title_en' => 'Extras',
                 'selection_type' => 'multiple', 'active' => 1,
-            ])->assertSessionHasNoErrors();
-        $this->assertSame(2, ProductOptionGroup::count());
+            ])->assertForbidden();
+        $this->assertSame(1, ProductOptionGroup::count());
     }
 
     public function test_group_min_cannot_exceed_max_and_single_forces_max_one()

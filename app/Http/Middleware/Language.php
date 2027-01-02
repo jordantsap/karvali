@@ -22,7 +22,11 @@ class Language
             $segments = Arr::prepend($segments, config('app.fallback_locale'));
 
             // Redirect to the correct url
-            return redirect()->to(implode('/', $segments));
+            $target = implode('/', $segments);
+            if ($request->getQueryString()) {
+                $target .= '?' . $request->getQueryString();
+            }
+            return redirect()->to($target);
         }
 
         return $next($request);

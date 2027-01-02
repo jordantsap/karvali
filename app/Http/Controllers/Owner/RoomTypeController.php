@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+
 use App\Http\Controllers\Controller;
 use App\Models\Amenity;
 use App\Models\Room;
@@ -14,6 +17,8 @@ class RoomTypeController extends Controller
     // Οι owners βλέπουν μόνο λίστα/προβολή (index/show).
     public function __construct()
     {
+        $this->middleware('role:Super-Admin|Admin|Accommodation/Rooms Owner')
+            ->only(['index', 'show']);
         $this->middleware('role:Super-Admin|Admin')
             ->only(['create', 'store', 'edit', 'update', 'destroy']);
     }
@@ -23,12 +28,16 @@ class RoomTypeController extends Controller
      *
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('auth.roomtypes.index',[
-            'roomTypes'=> RoomType::withTranslation()
-        ->paginate(),
-        ]);
+        $filters = DashboardFilters::values($request, ['search', 'from', 'to']);
+        $query = RoomType::withTranslation();
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $roomTypes = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
+        return view('auth.roomtypes.index', compact('roomTypes', 'filters', 'filterFields'));
     }
 
     /**
@@ -59,9 +68,9 @@ class RoomTypeController extends Controller
 
         $roomType->save();
 
-        toastr()->addSuccess('Room Type was saved successfully.');
+        $notification = ChangeNotification::created('room_type', $roomType, []);
 
-        return redirect(route('owner.room-types.show', $roomType->id));
+        return redirect(route('owner.room-types.show', $roomType->id))->with($notification);
     }
 
     /**
@@ -97,6 +106,7 @@ class RoomTypeController extends Controller
      */
     public function update(Request $request, RoomType $roomType)
     {
+        $beforeNotification = ChangeNotification::snapshot($roomType);
         $roomType = RoomType::find($roomType->id);
 
         foreach (config('translatable.locales') as $locale => $lang) {
@@ -105,9 +115,9 @@ class RoomTypeController extends Controller
 
         $roomType->save();
 
-        toastr()->addSuccess('Room Type was Updated successfully.');
+        $notification = ChangeNotification::updated('room_type', $beforeNotification ?? [], $roomType);
 
-        return redirect(route('owner.room-types.show', $roomType->id));
+        return redirect(route('owner.room-types.show', $roomType->id))->with($notification);
     }
 
     /**
@@ -118,9 +128,10 @@ class RoomTypeController extends Controller
      */
     public function destroy($id)
     {
+        $roomType = \App\Models\RoomType::find($id); $beforeNotification = ChangeNotification::snapshot($roomType);
 //        $this->authorize('delete-products', 'App\Product');
         RoomType::where('id',$id)->delete();
-        toastr()->addSuccess('Room Type was deleted successfully.');
-        return redirect(route('owner.room-types.index'));
+        $notification = ChangeNotification::deleted('room_type', $roomType, $beforeNotification ?? null);
+        return redirect(route('owner.room-types.index'))->with($notification);
     }
 }

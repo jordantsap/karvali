@@ -145,7 +145,7 @@ class CategoryTemplateTest extends TestCase
         $this->actingAs($this->owner)->get('/owner/products/create')
             ->assertOk()->assertSee('order-questions-box', false);
         $this->actingAs($this->admin)->get('/manage/products/create')
-            ->assertOk()->assertSee('order-questions-box', false);
+            ->assertForbidden();
 
         $this->actingAs($this->owner)->post('/owner/products', $this->ownerProductPayload([
             'custom_groups' => [[
@@ -182,7 +182,7 @@ class CategoryTemplateTest extends TestCase
         $this->assertSame(0, ProductOptionGroup::where('product_id', $plain->id)->count());
     }
 
-    public function test_admin_creates_product_template_copied()
+    public function test_admin_cannot_create_product_for_owner()
     {
         $this->makeCategoryTemplate();
 
@@ -192,11 +192,11 @@ class CategoryTemplateTest extends TestCase
             'company_id' => $this->company->id, 'active' => 1,
             'product_type' => $this->productType->id, 'sku' => 'PIZZA-A',
             'price' => 9, 'apply_category_template' => 1,
-        ])->assertSessionHasNoErrors();
+        ])->assertForbidden();
 
-        $product = Product::firstOrFail();
-        $this->assertSame(2, ProductOptionGroup::where('product_id', $product->id)->count());
-        $this->assertSame(3, ProductOption::count());
+        $this->assertSame(0, Product::count());
+        $this->assertSame(0, ProductOptionGroup::count());
+        $this->assertSame(0, ProductOption::count());
     }
 
     public function test_recopy_idempotent_and_template_change_does_not_change_product()

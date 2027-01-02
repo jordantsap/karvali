@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Models\User;
+
 use App\Http\Controllers\Controller;
 use App\Models\unused\Advert;
 use Illuminate\Http\Request;
@@ -16,10 +20,23 @@ class AdvertController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-      $adverts = Advert::paginate(10);
-        return view('admin.adverts.index', compact('adverts'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'user_id', 'from', 'to']);
+        $query = Advert::query();
+        DashboardFilters::search($query, $filters, ['link_title', 'banner_alt', 'url'], false);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['user_id' => 'user_id']);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $adverts = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('admin.adverts.index', compact('adverts', 'filters', 'filterFields'));
     }
 
     /**
@@ -74,10 +91,7 @@ class AdvertController extends Controller
         }
 
       $advert->save();
-      $notification = array(
-      'message' => 'Advert added successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::created('advert', $advert, ['active']);
       return redirect(route('admin.adverts.show',$advert->id))->with($notification);
     }
 
@@ -114,6 +128,7 @@ class AdvertController extends Controller
      */
     public function update(Request $request, Advert $advert)
     {
+        $beforeNotification = ChangeNotification::snapshot($advert);
       $this->validate($request, array(
         'active' => 'nullable',
         'link_title' => 'required|max:50',
@@ -153,10 +168,7 @@ class AdvertController extends Controller
        }
      $advert->save();
 
-     $notification = array(
-     'message' => 'Advertisement updated successfully',
-     'alert-type' => 'info'
-     );
+     $notification = ChangeNotification::updated('advert', $beforeNotification ?? [], $advert);
      return redirect(route('admin.adverts.show', $advert->id))->with($notification);
     }
 

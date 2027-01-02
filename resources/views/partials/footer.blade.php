@@ -25,42 +25,7 @@
 
 <script src="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 <link rel="stylesheet" type="text/css" href="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
-<script>
-@if(Session::has('message'))
-toastr.options.positionClass = 'toast-bottom-left';
-toastr.options.timeOut = 5000;
-toastr.options.extendedTimeOut = 400;
-toastr.options.showMethod = 'slideDown','fadeIn';
-toastr.options.hideMethod = 'slideUp','fadeOut';
-toastr.options.showDuration = 600;
-toastr.options.hideDuration = 600;
-toastr.options.closeDuration = 400;
-toastr.options.progressBar = true;
-
-var type = "{{ Session::get('alert-type', 'info') }}";
-switch(type){
-    case 'info':
-        toastr.info("{{ Session::get('message') }}");
-        break;
-
-    case 'warning':
-        toastr.warning("{{ Session::get('message') }}");
-        break;
-
-    case 'success':
-        toastr.success("{{ Session::get('message') }}");
-        break;
-
-    case 'error':
-        toastr.error("{{ Session::get('message') }}");
-        break;
-    case 'danger':
-        toastr.warning(@json(__('front.kapua_suite')), 'Turtle Bay Resort', 'dghsdfhsdhgd');
-        break;
-
-}
-@endif
-</script>
+@include('partials.centered-toast')
 
 {{--    //     // initialize both timepickers at once--}}
 

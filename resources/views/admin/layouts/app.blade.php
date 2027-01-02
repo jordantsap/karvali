@@ -102,28 +102,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
 
-<script>
-@if(Session::has('message'))
-var type = "{{ Session::get('alert-type', 'info') }}";
-switch(type){
-  case 'info':
-  toastr.info("{{ Session::get('message') }}");
-  break;
-
-  case 'warning':
-  toastr.warning("{{ Session::get('message') }}");
-  break;
-
-  case 'success':
-  toastr.success("{{ Session::get('message') }}");
-  break;
-
-  case 'error':
-  toastr.error("{{ Session::get('message') }}");
-  break;
-}
-@endif
-</script>
+@include('partials.centered-toast')
 <!-- jQuery UI 1.11.4 -->
 <script src="https://code.jquery.com/ui/1.11.4/jquery-ui.min.js"></script>
 <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
@@ -141,6 +120,8 @@ switch(type){
 <script>
 var url = window.location;
 {{--// for sidebar menu but not for treeview submenu--}}
+if ($.fn.tooltip) { $('.karvali-menu-help').tooltip({trigger: 'hover focus', container: 'body'}); }
+
 $('ul.sidebar-menu a').filter(function() {
     return this.href == url;
 }).parent().siblings().removeClass('active').end().addClass('active');
@@ -167,6 +148,7 @@ $('ul.treeview-menu a').filter(function() {
     });
 </script>
 @livewireScripts
+<script src="{{ asset('js/dashboard-filters.js') }}"></script>
 
 </body>
 </html>

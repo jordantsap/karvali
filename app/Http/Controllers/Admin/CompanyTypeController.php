@@ -2,22 +2,25 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\CompanyType;
 
 class CompanyTypeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $companyTypes = CompanyType::withTranslation()
-
-        // ->where('user_id', auth()->user()->id)
-
-            ->orderBy('created_at', 'desc')->get();
-
-        return view('admin.company-types.index',compact('companyTypes'));
-
+        $filters = DashboardFilters::values($request, ['search', 'from', 'to']);
+        $query = CompanyType::withTranslation();
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $companyTypes = $query->orderBy('created_at', 'desc')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
+        return view('admin.company-types.index', compact('companyTypes', 'filters', 'filterFields'));
     }
 
     public function create()
@@ -26,17 +29,21 @@ class CompanyTypeController extends Controller
     }
     public function store(Request $request)
     {
+        $request->validate(['el.title' => 'required|string|max:255', 'en.title' => 'nullable|string|max:255']);
         $companyType = new CompanyType();
-
-        foreach (config('translatable.locales') as $locale => $lang) {
-            $companyType->translateOrNew($locale)->title = $request->{$locale}['title'];
+        foreach (['el', 'en'] as $locale) {
+            $title = $request->input($locale . '.title');
+            if ($title) {
+                $companyType->translateOrNew($locale)->title = $title;
+                $companyType->translateOrNew($locale)->slug = \Illuminate\Support\Str::slug($title);
+            }
         }
 
         $companyType->save();
 
-        toastr()->addSuccess('CompanyType was saved successfully.');
+        $notification = ChangeNotification::created('company_type', $companyType, []);
 
-        return redirect(route('admin.company-types.index'));
+        return redirect(route('admin.company-types.index'))->with($notification);
     }
 
     /**
@@ -47,12 +54,10 @@ class CompanyTypeController extends Controller
      */
     public function destroy($id)
     {
+        $companyType = \App\Models\CompanyType::find($id); $beforeNotification = ChangeNotification::snapshot($companyType);
         //   $ this->authorize('delete-products', 'App\Product');
         CompanyType::where('id',$id)->delete();
-        $notification = array(
-            'message' => 'CompanyType deleted successfully',
-            'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::deleted('company_type', $companyType, $beforeNotification ?? null);
         return redirect(route('admin.company-types.index'))->with($notification);
     }
 }

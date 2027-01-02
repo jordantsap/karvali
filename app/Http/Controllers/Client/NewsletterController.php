@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Services\ChangeNotification;
+
 use App\Http\Controllers\Controller;
 use App\Models\Newsletter;
 use Illuminate\Http\Request;
@@ -26,10 +28,7 @@ class NewsletterController extends Controller
 
         $newsletter = Newsletter::create($data);
 
-        $notification = array(
-            'message' => __('bottom.newsletter_subscribed', ['url' => $newsletter->unsubscribeUrl()]),
-            'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::created('newsletter', $newsletter, ['email']);
         return back()->with($notification);
     }
 
@@ -45,12 +44,9 @@ class NewsletterController extends Controller
 
     public function unsubscribe(Newsletter $newsletter)
     {
+        $beforeNotification = ChangeNotification::snapshot($newsletter);
         $newsletter->delete();
-
-        $notification = array(
-            'message' => __('bottom.newsletter_unsubscribed'),
-            'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::deleted('newsletter', $newsletter, $beforeNotification);
         return redirect()->route('front.homepage')->with($notification);
     }
 }

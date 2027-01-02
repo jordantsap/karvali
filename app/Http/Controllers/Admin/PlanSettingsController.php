@@ -1,5 +1,6 @@
 <?php
 namespace App\Http\Controllers\Admin;
+use App\Services\ChangeNotification;
 use App\Http\Controllers\Controller;
 use App\Models\Plan;
 use Illuminate\Http\Request;
@@ -37,8 +38,10 @@ class PlanSettingsController extends Controller
             }
         }
         $data = $r->validate($rules);
+        $notificationDetails = [];
         foreach ($data['plans'] as $id=>$v) {
             $plan = Plan::find($id); if (!$plan) continue;
+            $beforeNotification = ChangeNotification::snapshot($plan);
             $translations = $v['translations'] ?? []; unset($v['translations']);
             foreach (['featured','is_active','prices_include_vat','auto_renew_available'] as $b) $v[$b] = !empty($r->input("plans.$id.$b"));
             $v['payment_methods'] = $r->input("plans.$id.payment_methods", []);
@@ -55,7 +58,11 @@ class PlanSettingsController extends Controller
                 }
             }
             $plan->save();
+            $planDetails = ChangeNotification::diff($beforeNotification, ChangeNotification::snapshot($plan));
+            if ($planDetails) $notificationDetails[] = ChangeNotification::nameOf($plan) . ': ' . implode(', ', $planDetails);
         }
-        return back()->with('success', __('panel.pricing_saved'));
+        return back()->with($notificationDetails
+            ? ChangeNotification::payload(__('notifications.changed', ['name' => __('notifications.entities.plan'), 'details' => implode('; ', $notificationDetails)]))
+            : ChangeNotification::payload(__('notifications.no_changes_named', ['name' => __('notifications.entities.plan')]), 'info'));
     }
 }

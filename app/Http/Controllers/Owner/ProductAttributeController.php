@@ -11,6 +11,11 @@ use App\Models\ProductAttribute;
 
 class ProductAttributeController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Company/Products Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -18,7 +23,7 @@ class ProductAttributeController extends Controller
      */
     public function index()
     {
-        $productAttributes = ProductAttribute::all();
+        $productAttributes = ProductAttribute::whereHas('product', fn ($q) => $q->where('user_id', auth()->id()))->get();
 
         return view('auth.product-attributes.index',compact('productAttributes'));
     }
@@ -30,8 +35,8 @@ class ProductAttributeController extends Controller
      */
     public function create()
     {
-        $products = Product::all();
-        $attributes = Attribute::all();
+        $products = Product::where('user_id', auth()->id())->get();
+        $attributes = Attribute::visibleTo(auth()->user())->get();
 
         return view('auth.product-attributes.create',compact('products','attributes'));
     }

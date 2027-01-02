@@ -78,7 +78,7 @@
                                                     href="{{ route('front.company', $product->company->slug) }}"><br>{{ Str::limit($product->company->title, 10) }}</a>
                                             </h4>
                                         </div>
-                                        <h4 class="col-xs-4"><b>{{ __('page.price') }}</b> <br>€ {{ $product->price }}
+                                        <h4 class="col-xs-4"><b>{{ __('page.price') }}</b> <br>€ {{ number_format($product->effectivePrice(),2) }}
                                         </h4>
                                     </div>
                                     <div class="row">
@@ -89,7 +89,7 @@
                                                 <input type="hidden" name="title" value="{{ $product->title }}">
                                                 <input type="hidden" name="price" value="{{ $product->price }}">
                                                 <input id="btn" type="submit" class="btn btn-primary btn-block"
-                                                    value="{{ __('single.addtocart') }}">
+                                                    value="{{ $product->sold_out ? __('front.sold_out') : __('single.addtocart') }}" @disabled($product->sold_out)>
                                             </form>
                                             
                                         </div>

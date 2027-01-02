@@ -21,6 +21,7 @@ class Product extends Model implements TranslatableContract
         'title',
         'slug',
         'description',
+        'ingredients',
     ];
 //    public function getRouteKeyName()
 //    {
@@ -42,8 +43,34 @@ class Product extends Model implements TranslatableContract
         'sku',
         'price',
         'stock',
-        'active','sold_out',
+        'active','sold_out','menu_sort_order','preparation_minutes','unit_type','weight_or_volume','vat_rate','discount_price','discount_start','discount_end','allergens','calories',
     ];
+
+    protected $casts = [
+        'active' => 'boolean', 'sold_out' => 'boolean',
+        'menu_sort_order' => 'integer', 'preparation_minutes' => 'integer',
+        'weight_or_volume' => 'decimal:3', 'vat_rate' => 'decimal:2',
+        'discount_price' => 'decimal:2', 'discount_start' => 'datetime',
+        'discount_end' => 'datetime', 'allergens' => 'array',
+        'calories' => 'integer',
+    ];
+
+    public function discountIsActive(): bool
+    {
+        if ($this->discount_price === null || (float) $this->discount_price < 0
+            || (float) $this->discount_price >= (float) $this->price) {
+            return false;
+        }
+        $now = now();
+        return (!$this->discount_start || $this->discount_start->lte($now))
+            && (!$this->discount_end || $this->discount_end->gte($now));
+    }
+
+    public function effectivePrice(): float
+    {
+        return round($this->discountIsActive()
+            ? (float) $this->discount_price : (float) $this->price, 2);
+    }
 
     public function attributes()
     {

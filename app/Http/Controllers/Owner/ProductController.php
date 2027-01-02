@@ -1,241 +1,118 @@
 <?php
-
 namespace App\Http\Controllers\Owner;
 
-use App\Helpers\GetInputsHelper;
+use App\Http\Controllers\Concerns\HandlesEfoodImages;
 use App\Http\Controllers\Controller;
-use App\Models\AttributeProduct;
-use App\Models\Image as ImageModel;
+use App\Models\Company;
 use App\Models\Product;
 use App\Models\ProductType;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\View\Factory;
-use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\Support\Str;
 use App\Services\CategoryOptionTemplates;
-use Intervention\Image\Facades\Image;
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Services\MembershipCapabilities;
+use App\Services\EfoodFields;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return Application|Factory|View
-     */
-    public function index()
+    public function __construct()
     {
-        $products = Product::where('user_id', auth()->user()->id)
-            ->withTranslation()
-            ->with('category')
-            ->orderByDesc('created_at')
-            ->paginate();
-        return view('auth.products.index', compact('products'));
+        $this->middleware('role:Company/Products Owner');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return Application|Factory|View
-     */
+    use HandlesEfoodImages;
+
+    public function index(Request $request)
+    {
+        $filters = DashboardFilters::values($request, ['search', 'company_id', 'product_type', 'active', 'sold_out', 'from', 'to']);
+        $query = Product::where('user_id', auth()->id())->withTranslation()->with('category');
+        DashboardFilters::search($query, $filters, ['sku']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['company_id' => 'company_id', 'product_type' => 'product_type', 'sold_out' => 'sold_out']);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query, ['price_asc'=>['price','asc'],'price_desc'=>['price','desc'],'status'=>['active','desc']]);
+        $products = $query->orderBy('menu_sort_order')->orderByDesc('created_at')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::field('company_id', 'panel.company', 'select', DashboardFilters::titleOptions(Company::where('user_id', auth()->id())->with('translations')->get())),
+            DashboardFilters::field('product_type', 'panel.filter_category', 'select', DashboardFilters::titleOptions(ProductType::with('translations')->get())),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('sold_out', 'panel.filter_sold_out', 'select', ['1' => __('panel.filter_yes'), '0' => __('panel.filter_no')]),
+            ...DashboardFilters::dateFields(),
+        ];
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','status','price_asc','price_desc']);
+return view('auth.products.index', compact('products', 'filters', 'filterFields', 'sortOptions'));
+    }
+
     public function create()
     {
-        $productTypes = ProductType::with(['fields',
-            'optionTemplateGroups.translations',
-            'optionTemplateGroups.options.translations'])->get();
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'products')) return $block;
+        $productTypes = ProductType::with(['fields', 'optionTemplateGroups.translations', 'optionTemplateGroups.options.translations'])->get();
         $categoryTemplates = CategoryOptionTemplates::previewData($productTypes);
-
-        return view('auth.products.create', compact('productTypes', 'categoryTemplates'));
+        $companies = Company::where('user_id', auth()->id())->withTranslation()->get();
+        $product = null;
+        return view('auth.products.create', compact('productTypes', 'categoryTemplates', 'companies', 'product'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param Request $request
-     * @return Response
-     */
     public function store(Request $request)
     {
-
-//        dd($request->all());
-
-        $request->validate(['stock' => 'nullable|integer|min:1']);
-        // E1b: επικύρωση custom ερωτήσεων πριν δημιουργηθεί το προϊόν.
+        $this->authorizeOwnership(Company::find($request->company_id)?->user_id);
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'products')) return $block;
+        EfoodFields::validateProduct($request, true);
         $customGroups = CategoryOptionTemplates::validateRequest($request);
-        $this->authorizeOwnership(\App\Models\Company::find($request->company_id)?->user_id);
         $product = new Product();
-        $product->active = $request->active;
-        $product->sku = $request->sku;
-        $product->price = $request->price;
-        $product->stock = max(1, (int) $request->input('stock', 1));
+        EfoodFields::fillProduct($product, $request);
         $product->user_id = auth()->id();
-        $product->company_id = $request->company_id;
-        $product->product_type = $request->product_type;
         $product->save();
-
-        // Save option values
-        $optionValues = $request->input('attributevalue', []);
-        foreach ($optionValues as $optionId => $value) {
-            $optionValue = new AttributeProduct();
-            $optionValue->product_id = $product->id;
-            $optionValue->attribute_id = $optionId;
-            $optionValue->value = $value;
-//            $optionValue->translateOrNew($locale)->value = $request->{$locale}[$value];
-            $optionValue->save();
-        }
-
-        $imageFields = GetInputsHelper::imageFields();
-
-        foreach ($imageFields as $fieldName) {
-            if ($request->hasFile($fieldName)) {
-                $image = $request->file($fieldName);
-
-                $imageName = \App\Services\SafeUpload::filename($image);
-                $imagePath = $image->storeAs('images/products', $imageName);
-                $location = public_path("images/products/" . $imageName);
-                Image::make($image)->resize(800, 400)->save($location);
-
-                $product->{$fieldName} = $imagePath;
-            }
-        }
-
+        EfoodFields::saveProductAttributes($product, $request);
+        $this->saveEfoodImages($product, $request, 'products');
         $product->save();
-
-        // Handle multiple image uploads with polymorphic relationship
-        if ($request->hasFile('imgfile')) {
-            $images = $request->file('imgfile');
-            foreach ($images as $image) {
-//                return $image;
-                $imageName = \App\Services\SafeUpload::filename($image);
-                $imagePath = $image->storeAs('images/products', $imageName); // You can specify a custom directory
-                $location = public_path("images/products/" . $imageName);
-                Image::make($image)->resize(800, 400)->save($location);
-                // Save the image path to the database with polymorphic relationship
-                $upload = new ImageModel(['path' => $imagePath]);
-                $product->images()->save($upload);
-
-            }
-        }
-
-        foreach (config('translatable.locales') as $locale => $lang) {
-            $product->translateOrNew($locale)->title = $request->{$locale}['title'];
-            $product->translateOrNew($locale)->slug = Str::slug($request->{$locale}['title']);
-            $product->translateOrNew($locale)->meta_description = $request->{$locale}['meta_description'];
-            $product->translateOrNew($locale)->meta_keywords = $request->{$locale}['meta_keywords'];
-            $product->translateOrNew($locale)->description = $request->{$locale}['description'];
-        }
-
-        $product->save();
-
-        // E1b: αντιγραφή προτύπου κατηγορίας + custom ομάδες στο προϊόν.
         CategoryOptionTemplates::applyFromRequest($product, $request, $customGroups);
-
-//        return $product->uploads();
-        toastr()->addSuccess('Accommodation was saved successfully.');
-
-        return redirect(route('owner.products.show', $product->id));
+        return redirect(route('owner.products.show', $product->id))
+            ->with(ChangeNotification::created('product', $product, ['price', 'discount_price', 'stock', 'active', 'sold_out', 'sku']));
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param Product $product
-     * @return Application|Factory|View
-     */
     public function show(Product $product)
     {
         $this->authorizeOwnership($product->user_id);
-        // change to attributes
-        $product = Product::findOrFail($product->id);
-
+        $product = Product::with(['translations', 'category.translations', 'company.translations'])->findOrFail($product->id);
         return view('auth.products.product', compact('product'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param Product $product
-     * @return Response
-     */
     public function edit($id)
     {
-        $product = Product::withTranslation()->findOrFail($id);
+        $product = Product::with('translations')->findOrFail($id);
         $this->authorizeOwnership($product->user_id);
-//        $categories = ProductType::withTranslation()->get();
-
-        return view('auth.products.edit', compact('product'));
+        $companies = Company::where('user_id', auth()->id())->withTranslation()->get();
+        $categoryTemplates = [];
+        return view('auth.products.edit', compact('product', 'companies', 'categoryTemplates'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param Request $request
-     * @param Product $product
-     * @return Response
-     */
     public function update(Request $request, Product $product)
     {
+        $before = ChangeNotification::snapshot($product);
         $this->authorizeOwnership($product->user_id);
-        if ($request->filled('company_id')) $this->authorizeOwnership(\App\Models\Company::find($request->company_id)?->user_id);
-        $request->validate(['price' => 'nullable|numeric|min:0', 'stock' => 'nullable|integer|min:1']);
-        $imageFields = GetInputsHelper::imageFields();
-//        dd($request->except($imageFields));
-
-        $product->update($request->except(array_merge($imageFields, ['user_id', '_token', '_method'])));
-
-        foreach ($imageFields as $fieldName) {
-            if ($request->hasFile($fieldName)) {
-                $image = $request->file($fieldName);
-
-                $imageName = \App\Services\SafeUpload::filename($image);
-                $imagePath = $image->storeAs('images/products', $imageName);
-                $location = public_path("images/products/" . $imageName);
-                Image::make($image)->resize(800, 400)->save($location);
-
-                $product->{$fieldName} = $imagePath;
-            }
+        EfoodFields::validateProduct($request, false);
+        if ($request->filled('company_id')) {
+            $this->authorizeOwnership(Company::find($request->company_id)?->user_id);
         }
-        // Handle multiple image uploads with polymorphic relationship
-        if ($request->hasFile('imgfile')) {
-            $product->images()->delete();
-            $images = $request->file('imgfile');
-            foreach ($images as $image) {
-//                return $image;
-                $imageName = \App\Services\SafeUpload::filename($image);
-                $imagePath = $image->storeAs('images/products', $imageName); // You can specify a custom directory
-                $location = public_path("images/products/" . $imageName);
-                Image::make($image)->resize(800, 400)->save($location);
-                // Save the image path to the database with polymorphic relationship
-                $upload = new ImageModel(['path' => $imagePath]);
-                $product->images()->save($upload);
-//                $image->sync([$upload]);
-
-            }
-        }
-
+        EfoodFields::fillProduct($product, $request);
         $product->save();
-
-        toastr()->addSuccess('Product Updated successfully.');
-
-        return redirect(route('owner.products.show', $product->id));
+        EfoodFields::saveProductAttributes($product, $request, true);
+        $this->saveEfoodImages($product, $request, 'products', true);
+        $product->save();
+        return redirect(route('owner.products.show', $product->id))
+            ->with(ChangeNotification::updated('product', $before, $product));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param Product $product
-     * @return Response
-     */
     public function destroy($id)
     {
         $product = Product::findOrFail($id);
+        $before = ChangeNotification::snapshot($product);
         $this->authorizeOwnership($product->user_id);
         $product->delete();
-        $notification = array(
-            'message' => 'Product deleted successfully',
-            'alert-type' => 'info'
-        );
-        return back()->with($notification);
+        return back()->with(ChangeNotification::deleted('product', $product, $before));
     }
+
+
 }

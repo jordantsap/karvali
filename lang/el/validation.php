@@ -37,6 +37,10 @@ return [
     'ipv4'                 => 'Το πεδίο :attribute πρέπει να είναι έγκυρη διεύθυνση IPv4.',
     'ipv6'                 => 'Το πεδίο :attribute πρέπει να είναι έγκυρη διεύθυνση IPv6.',
     'json'                 => 'Το πεδίο :attribute πρέπει να είναι έγκυρο JSON κείμενο.',
+    'lt' => ['numeric'=>'Το :attribute πρέπει να είναι μικρότερο από :value.','file'=>'Το :attribute πρέπει να είναι μικρότερο από :value kilobytes.','string'=>'Το :attribute πρέπει να έχει λιγότερους από :value χαρακτήρες.','array'=>'Το :attribute πρέπει να έχει λιγότερα από :value στοιχεία.'],
+    'lte' => ['numeric'=>'Το :attribute πρέπει να είναι μικρότερο ή ίσο με :value.','file'=>'Το :attribute πρέπει να είναι μικρότερο ή ίσο με :value kilobytes.','string'=>'Το :attribute πρέπει να έχει έως :value χαρακτήρες.','array'=>'Το :attribute πρέπει να έχει έως :value στοιχεία.'],
+    'gt' => ['numeric'=>'Το :attribute πρέπει να είναι μεγαλύτερο από :value.','file'=>'Το :attribute πρέπει να είναι μεγαλύτερο από :value kilobytes.','string'=>'Το :attribute πρέπει να έχει περισσότερους από :value χαρακτήρες.','array'=>'Το :attribute πρέπει να έχει περισσότερα από :value στοιχεία.'],
+    'gte' => ['numeric'=>'Το :attribute πρέπει να είναι μεγαλύτερο ή ίσο με :value.','file'=>'Το :attribute πρέπει να είναι μεγαλύτερο ή ίσο με :value kilobytes.','string'=>'Το :attribute πρέπει να έχει τουλάχιστον :value χαρακτήρες.','array'=>'Το :attribute πρέπει να έχει τουλάχιστον :value στοιχεία.'],
     'max'                  => [
         'numeric' => 'Το :attribute δε πρέπει να ειναι μεγαλύτερο απο :max.',
         'file'    => 'The :attribute may not be greater than :max kilobytes.',

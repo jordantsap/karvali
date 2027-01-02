@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use App\Services\MembershipCapabilities;
+
 use App\Helpers\GetInputs;
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
@@ -18,18 +22,34 @@ use Intervention\Image\Facades\Image;
 
 class EventController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Venue/Events Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *
      * @return Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $events = Event::where('user_id', auth()->user()->id)
-            ->withTranslation()
-            ->paginate();
-
-        return view('auth.events.index', compact('events'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'venue_id', 'from', 'to']);
+        $query = Event::where('user_id', auth()->id())->whereNotNull('venue_id')->withTranslation();
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['venue_id' => 'venue_id']);
+        DashboardFilters::dateRange($query, $filters, 'start_date');
+        \App\Services\DashboardFilters::applySort($query, ['date_asc'=>['start_date','asc'],'date_desc'=>['start_date','desc'],'status'=>['active','desc']]);
+        $events = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('venue_id', 'panel.venue', 'select', DashboardFilters::titleOptions(Venue::where('user_id', auth()->id())->with('translations')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','status','date_asc','date_desc']);
+return view('auth.events.index', compact('events', 'filters', 'filterFields', 'sortOptions'));
     }
 
     /**
@@ -39,6 +59,7 @@ class EventController extends Controller
      */
     public function create()
     {
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'venue_events')) return $block;
         $venues = Venue::where('user_id', auth()->user()->id)
             ->withTranslation()
             ->get();
@@ -56,6 +77,7 @@ class EventController extends Controller
     {
 //        dd($request->all());
         if ($request->filled('venue_id')) $this->authorizeOwnership(Venue::find($request->venue_id)?->user_id);
+        if ($block = MembershipCapabilities::limitBlock(auth()->user(), 'venue_events')) return $block;
         $event = new Event();
         $event->user_id = auth()->id();
         $event->venue_id = $request->venue_id;
@@ -115,9 +137,9 @@ class EventController extends Controller
 
         $event->save();
 
-        toastr()->addSuccess('Venue was saved successfully.');
+        $notification = ChangeNotification::created('event', $event, ['active']);
 
-        return redirect(route('owner.events.show', $event->id));
+        return redirect(route('owner.events.show', $event->id))->with($notification);
     }
 
     /**
@@ -129,6 +151,7 @@ class EventController extends Controller
     public function show(Event $event)
     {
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->venue_id), 404);
         return view('auth.events.event', compact('event'));
     }
 
@@ -141,6 +164,7 @@ class EventController extends Controller
     public function edit(Event $event)
     {
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->venue_id), 404);
         return view('auth.events.edit', compact('event'));
     }
 
@@ -153,7 +177,9 @@ class EventController extends Controller
      */
     public function update(Request $request, Event $event)
     {
+        $beforeNotification = ChangeNotification::snapshot($event);
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->venue_id), 404);
         $imageFields = GetInputsHelper::imageFields();
 
         if ($request->filled('venue_id')) $this->authorizeOwnership(Venue::find($request->venue_id)?->user_id);
@@ -192,9 +218,9 @@ class EventController extends Controller
 
         $event->save();
 
-        toastr()->addSuccess('Event was Updated successfully.');
+        $notification = ChangeNotification::updated('event', $beforeNotification ?? [], $event);
 
-        return redirect(route('owner.events.show', $event->id));
+        return redirect(route('owner.events.show', $event->id))->with($notification);
     }
 
     /**
@@ -205,9 +231,11 @@ class EventController extends Controller
      */
     public function destroy(Event $event)
     {
+        $beforeNotification = ChangeNotification::snapshot($event);
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->venue_id), 404);
         Event::where('id',$event->id)->delete();
-        toastr()->addSuccess('The Event was deleted successfully.');
-        return redirect(route('owner.events.index'));
+        $notification = ChangeNotification::deleted('event', $event, $beforeNotification ?? null);
+        return redirect(route('owner.events.index'))->with($notification);
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Services\ChangeNotification;
+
 use App\Models\Event;
 use App\Models\Group;
 use App\Models\Comment;
@@ -85,6 +87,7 @@ class EventController extends Controller
      */
     public function update(Request $request, Event $event)
     {
+         $beforeNotification = ChangeNotification::snapshot($event);
       $this->validate($request, array(
         'group_id' => 'nullable|integer',
         'user_id' => 'integer|Auth::user()->id',
@@ -147,7 +150,7 @@ class EventController extends Controller
 
          $event->save();
 
-         return redirect()->route('front.event.show', $event->slug)->with('success', 'Η εκδήλωση ανανεώθηκε επιτυχώς!');
+         return redirect()->route('front.event.show', $event->slug)->with(ChangeNotification::updated('event', $beforeNotification ?? [], $event));
     }
 
     /**

@@ -2,12 +2,18 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+use Illuminate\Http\Request;
+
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAttributeRequest;
-use App\Models\Accommodation;
+use App\Http\Requests\UpdateAttributeRequest;
 use App\Models\Attribute;
+use App\Models\AttributeType;
 use App\Models\ProductType;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class AttributeController extends Controller
 {
@@ -16,11 +22,23 @@ class AttributeController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $attributes = Attribute::all();
-
-        return view('admin.attributes.index', compact('attributes'));
+        $filters = DashboardFilters::values($request, ['search', 'product_type_id', 'attribute_type_id', 'scope']);
+        $query = Attribute::query()->with(['translations', 'productType.translations', 'attributeType']);
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::exact($query, $filters, ['product_type_id' => 'product_type_id', 'attribute_type_id' => 'attribute_type_id']);
+        if (($filters['scope'] ?? '') === 'global') $query->whereNull('created_by');
+        if (($filters['scope'] ?? '') === 'mine') $query->where('created_by', auth()->id());
+        \App\Services\DashboardFilters::applySort($query);
+        $attributes = $query->orderBy('id')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::field('product_type_id', 'panel.filter_category', 'select', DashboardFilters::titleOptions(ProductType::with('translations')->get())),
+            DashboardFilters::field('attribute_type_id', 'panel.type', 'select', AttributeType::orderBy('id')->pluck('type', 'id')->mapWithKeys(fn ($v, $k) => [(string) $k => $v])->all()),
+            DashboardFilters::field('scope', 'panel.filter_scope', 'select', ['global' => __('panel.filter_global')]),
+        ];
+        return view('admin.attributes.index', compact('attributes', 'filters', 'filterFields'));
     }
 
     /**
@@ -30,8 +48,10 @@ class AttributeController extends Controller
      */
     public function create()
     {
-        $productType = ProductType::all();
-        return view('admin.attributes.create', compact('productType'));
+        $productTypes = ProductType::with('translations')->orderBy('id')->get();
+        $attributeTypes = AttributeType::ensureDefaults();
+        $attribute = null;
+        return view('admin.attributes.create', compact('productTypes', 'attributeTypes', 'attribute'));
     }
 
     /**
@@ -40,24 +60,21 @@ class AttributeController extends Controller
      * @param  \App\Http\Requests\StoreAttributeRequest  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(StoreAttributeRequest $request, Attribute $attribute)
+    public function store(StoreAttributeRequest $request)
     {
-        $attribute = new Attribute();
-
-        $attribute->product_type_id = $request->product_type;
-        $attribute->attribute_type_id = $request->attribute_type;
-
-        $attribute->save();
-
-        foreach (config('translatable.locales') as $locale => $lang) {
-            $attribute->translateOrNew($locale)->title = $request->{$locale}['title'];
-        }
-
-        $attribute->save();
-
-        toastr()->addSuccess('Attribute was saved successfully.');
-
-        return redirect(route('admin.attributes.show', $attribute->id));
+        $data = $request->validated();
+        $attribute = DB::transaction(function () use ($data) {
+            $attribute = Attribute::create([
+                'product_type_id' => $data['product_type'],
+                'attribute_type_id' => $data['attribute_type'],
+                'created_by' => null,
+            ]);
+            $this->fillTitles($attribute, $data);
+            $attribute->save();
+            return $attribute;
+        });
+        $notification = ChangeNotification::created('attribute', $attribute, []);
+        return redirect(route('admin.attributes.show', $attribute->id))->with($notification);
     }
 
     /**
@@ -68,6 +85,7 @@ class AttributeController extends Controller
      */
     public function show(Attribute $attribute)
     {
+        $attribute->load(['translations', 'productType.translations', 'attributeType']);
         return view('admin.attributes.show', compact('attribute'));
     }
 
@@ -79,8 +97,10 @@ class AttributeController extends Controller
      */
     public function edit(Attribute $attribute)
     {
-        $productTypes = ProductType::withTranslation()->get();
-        return view('admin.attributes.edit', compact('attribute', 'productTypes'));
+        $attribute->load('translations');
+        $productTypes = ProductType::with('translations')->orderBy('id')->get();
+        $attributeTypes = AttributeType::ensureDefaults();
+        return view('admin.attributes.edit', compact('attribute', 'productTypes', 'attributeTypes'));
     }
 
     /**
@@ -90,18 +110,29 @@ class AttributeController extends Controller
      * @param  \App\Models\Attribute  $attribute
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Attribute $attribute)
+    public function update(UpdateAttributeRequest $request, Attribute $attribute)
     {
-        $attribute = Attribute::find($attribute->id);
-        foreach (config('translatable.locales') as $locale => $lang) {
-            $attribute->translateOrNew($locale)->title = $request->{$locale}['title'];
+        $beforeNotification = ChangeNotification::snapshot($attribute);
+        $data = $request->validated();
+        DB::transaction(function () use ($attribute, $data) {
+            $attribute->product_type_id = $data['product_type'];
+            $attribute->attribute_type_id = $data['attribute_type'];
+            $this->fillTitles($attribute, $data);
+            $attribute->save();
+        });
+        $notification = ChangeNotification::updated('attribute', $beforeNotification, $attribute->fresh());
+        return redirect(route('admin.attributes.show', $attribute->id))->with($notification);
+    }
+
+    private function fillTitles(Attribute $attribute, array $data): void
+    {
+        foreach (['el', 'en'] as $locale) {
+            $title = trim((string) ($data[$locale]['title'] ?? ''));
+            if ($title === '') continue;
+            $translation = $attribute->translateOrNew($locale);
+            $translation->title = $title;
+            $translation->slug = Str::slug($title);
         }
-
-        $attribute->save();
-
-        toastr()->addSuccess('Attribute was Updated successfully.');
-
-        return redirect(route('admin.attributes.show', $attribute->id));
     }
 
     /**
@@ -112,9 +143,10 @@ class AttributeController extends Controller
      */
     public function destroy($id)
     {
-//        $this->authorize('delete-products', 'App\Product');
-        Attribute::where('id',$id)->delete();
-        toastr()->addSuccess('Attribute was deleted successfully.');
-        return redirect(route('admin.attributes.index'));
+        $attribute = Attribute::findOrFail($id);
+        $beforeNotification = ChangeNotification::snapshot($attribute);
+        $attribute->delete();
+        $notification = ChangeNotification::deleted('attribute', $attribute, $beforeNotification ?? null);
+        return redirect(route('admin.attributes.index'))->with($notification);
     }
 }

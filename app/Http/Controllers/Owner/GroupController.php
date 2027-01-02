@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+
 use App\Helpers\GetInputsHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Group;
@@ -18,17 +21,33 @@ use Intervention\Image\ImageManagerStatic as Image;
 
 class GroupController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('role:Group/Events Owner');
+    }
+
     /**
      * Display a listing of the resource.
      *
      * @return
      */
-    public function index(Request $request1)
+    public function index(Request $request)
     {
-//      $this->authorize('view-groups', 'App\Group');
-        $groups = Group::where('user_id', auth()->id())->orderBy('id', 'DESC')->paginate(10);
-
-        return view('auth.groups.index', compact('groups'));
+        $filters = DashboardFilters::values($request, ['search', 'active', 'group_type', 'from', 'to']);
+        $query = Group::where('user_id', auth()->id())->withTranslation();
+        DashboardFilters::search($query, $filters, ['email', 'telephone']);
+        DashboardFilters::active($query, $filters);
+        DashboardFilters::exact($query, $filters, ['group_type' => 'group_type']);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $groups = $query->orderBy('id', 'DESC')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [
+            DashboardFilters::field('search', 'panel.filter_search'),
+            DashboardFilters::activeField(),
+            DashboardFilters::field('group_type', 'panel.type', 'select', DashboardFilters::titleOptions(GroupType::with('translations')->get())),
+            ...DashboardFilters::dateFields(),
+        ];
+        return view('auth.groups.index', compact('groups', 'filters', 'filterFields'));
     }
 
     /**
@@ -38,7 +57,6 @@ class GroupController extends Controller
      */
     public function create()
     {
-      $this->authorize('create-groups', 'App\Models\Group');
       $grouptypes = GroupType::all();
         return view('auth.groups.create', compact('grouptypes'));
     }
@@ -94,10 +112,7 @@ class GroupController extends Controller
         }
         $group->save();
 
-        $notification = array(
-        'message' => __('panel.club_added'),
-        'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::created('club', $group, ['active']);
         return redirect(route('owner.groups.show',$group->id))->with($notification);
     }
 
@@ -110,9 +125,8 @@ class GroupController extends Controller
     public function show(Group $group)
     {
         $this->authorizeOwnership($group->user_id);
-      $this->authorize('view-groups', 'App\Models\Group');
       $categories = GroupType::all();
-      $group = Group::with('category')->whereTranslation('slug',$group->slug)->first();
+      $group = Group::with('category')->whereKey($group->id)->where('user_id', auth()->id())->firstOrFail();
 
         return view('auth.groups.group', compact('group','categories'));
     }
@@ -125,7 +139,6 @@ class GroupController extends Controller
      */
     public function edit($id)
     {
-      $this->authorize('update-groups', 'App\Group');
       $categories = GroupType::all();
       $group = Group::findOrFail($id);
       $this->authorizeOwnership($group->user_id);
@@ -141,8 +154,8 @@ class GroupController extends Controller
      */
     public function update(Request $request, Group $group)
     {
+        $beforeNotification = ChangeNotification::snapshot($group);
         $this->authorizeOwnership($group->user_id);
-        $this->authorize('update-groups', 'App\Models\Group');
 //        dd($request->all());
 
         $imageFields = GetInputsHelper::imageFields();
@@ -164,10 +177,7 @@ class GroupController extends Controller
         }
        $group->save();
 
-       $notification = array(
-       'message' => __('panel.club_updated'),
-       'alert-type' => 'info'
-       );
+       $notification = ChangeNotification::updated('club', $beforeNotification ?? [], $group);
        return redirect(route('owner.groups.show', $group->id))->with($notification);
     }
 
@@ -179,14 +189,11 @@ class GroupController extends Controller
      */
     public function destroy($id)
     {
-      $this->authorize('delete-groups', 'App\Group');
           $group = Group::findOrFail($id);
+        $beforeNotification = ChangeNotification::snapshot($group);
           $this->authorizeOwnership($group->user_id);
           $group->delete();
-          $notification = array(
-          'message' => 'User deleted successfully',
-          'alert-type' => 'success'
-          );
+          $notification = ChangeNotification::deleted('club', $group, $beforeNotification ?? null);
           return redirect(route('owner.groups.index'))->with($notification);
     }
 }

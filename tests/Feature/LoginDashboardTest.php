@@ -50,7 +50,7 @@ class LoginDashboardTest extends TestCase
         return $user;
     }
 
-    /** Ένα σκέτο /login για όλους: Customer -> frontend dashboard, άλλοι -> backend dashboard. */
+    /** Ένα σκέτο /login για όλους: όλοι οι ρόλοι, και Customer, -> dashboard. */
     public function test_customer_login_lands_every_role_on_dashboard()
     {
         foreach (self::ROLES as $i => $role) {
@@ -59,7 +59,7 @@ class LoginDashboardTest extends TestCase
             $this->post('/login', [
                 'email' => $user->email,
                 'password' => 'password123',
-            ])->assertRedirect($role === 'Customer' ? '/my-account' : '/manage/dashboard');
+            ])->assertRedirect('/manage/dashboard');
 
             $this->assertAuthenticatedAs($user);
             $this->get('/manage/dashboard')->assertOk();
@@ -68,8 +68,8 @@ class LoginDashboardTest extends TestCase
         }
     }
 
-    /** Customer από σκέτο /login: μπροστά, ακόμα και με intended URL. */
-    public function test_customer_login_lands_on_front_customer_dashboard()
+    /** Customer από σκέτο /login: dashboard, ακόμα και με intended URL. */
+    public function test_customer_login_lands_on_dashboard()
     {
         $user = $this->makeUser('customerx', 'Customer');
 
@@ -77,7 +77,7 @@ class LoginDashboardTest extends TestCase
             ->post('/login', [
                 'email' => $user->email,
                 'password' => 'password123',
-            ])->assertRedirect('/my-account');
+            ])->assertRedirect('/manage/dashboard');
     }
 
     /** Συνδεδεμένος χρήστης που ανοίγει login πάει dashboard (όχι σπασμένο URL). */
@@ -90,7 +90,7 @@ class LoginDashboardTest extends TestCase
     }
 
     /** Εγγραφή πελάτη (auto-login) -> dashboard. */
-    public function test_customer_registration_lands_on_front_customer_dashboard()
+    public function test_customer_registration_lands_on_dashboard()
     {
         $this->post('/customer/register', [
             'fullname' => 'New Customer',
@@ -98,22 +98,27 @@ class LoginDashboardTest extends TestCase
             'email' => 'newcustomer@example.test',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertRedirect('/my-account');
+        ])->assertRedirect('/manage/dashboard');
 
         $this->assertAuthenticated();
-        $this->get('/my-account')->assertOk()->assertSee(__('front.customer_dashboard'));
+        $this->get('/manage/dashboard')->assertOk()->assertSee('0 '.__('panel.menu_my_bookings'))
+            ->assertSee('0 '.__('panel.menu_my_orders'));
     }
 
     public function test_customer_account_hub_links_and_header()
     {
         $user = $this->makeUser('hubcustomer', 'Customer');
-        $this->actingAs($user)->get('/my-account')->assertOk()
-            ->assertSee(__('front.customer_dashboard'))
-            ->assertSee(__('front.profile'))->assertSee('0 '.__('front.my_bookings'))
-            ->assertSee('0 '.__('front.my_orders'))->assertSee(__('front.my_membership'))
-            ->assertSee(__('front.logout'));
-        $this->actingAs($user)->get('/login')->assertRedirect('/my-account');
-        // Το μπροστινό dashboard είναι μόνο για Customer· owner πάει backend.
+        $this->actingAs($user)->get('/manage/dashboard')->assertOk()
+            ->assertSee('/manage/profile', false)
+            ->assertSee('/manage/my-bookings', false)
+            ->assertSee('/manage/my-orders', false)
+            ->assertSee('/manage/my-membership', false)
+            ->assertSee('0 '.__('panel.menu_my_bookings'))
+            ->assertSee('0 '.__('panel.menu_my_orders'))
+            ->assertSee(__('panel.menu_my_membership'))
+            ->assertSee('/logout', false);
+        $this->actingAs($user)->get('/login')->assertRedirect('/manage/dashboard');
+        $this->actingAs($user)->get('/my-account')->assertRedirect('/manage/dashboard');
         $owner = $this->makeUser('hubowner', 'Company/Products Owner');
         $this->actingAs($owner)->get('/my-account')->assertRedirect('/manage/dashboard');
     }
@@ -152,12 +157,37 @@ class LoginDashboardTest extends TestCase
         $this->get('/admin/register/main')->assertRedirect('/register/main');
         $this->get('/manage/dashboard')->assertRedirect('/login');
         $this->get('/my-account')->assertRedirect('/login');
+        // Browser/password-manager autocomplete on auth forms.
+        $this->get('/login')->assertOk()
+            ->assertSee('name="email" value="" required autofocus autocomplete="email"', false)
+            ->assertSee('autocomplete="current-password"', false)
+            ->assertDontSee('autocomplete="off"', false);
+        foreach (['/register', '/customer/register'] as $registerUrl) {
+            $this->get($registerUrl)->assertOk()
+                ->assertSee('autocomplete="name"', false)
+                ->assertSee('autocomplete="username"', false)
+                ->assertSee('autocomplete="email"', false)
+                ->assertSee('name="password" autocomplete="new-password"', false)
+                ->assertSee('name="password_confirmation" autocomplete="new-password"', false);
+        }
+        $this->get('/password/reset')->assertOk()
+            ->assertSee('autocomplete="email"', false);
+        $this->get('/password/reset/test-token?email=reset@example.test')->assertOk()
+            ->assertSee('autocomplete="email"', false)
+            ->assertSee('name="password" required autocomplete="new-password"', false)
+            ->assertSee('name="password_confirmation" required autocomplete="new-password"', false);
+        $profile = file_get_contents(resource_path('views/admin/profile.blade.php'));
+        foreach (['autocomplete="name"', 'autocomplete="username"', 'autocomplete="tel"',
+                  'autocomplete="tel-mobile"', 'autocomplete="email"',
+                  'autocomplete="current-password"', 'autocomplete="new-password"'] as $attr) {
+            $this->assertStringContainsString($attr, $profile);
+        }
         // Footer: ένα login για όλους, εγγραφή πελάτη + εγγραφή επαγγελματία.
         $footer = file_get_contents(resource_path('views/partials/bottom.blade.php'));
         $this->assertSame(1, substr_count($footer, "route('login')"));
         $this->assertStringContainsString("route('customer.register')", $footer);
         $this->assertStringContainsString("route('register')", $footer);
-        foreach (['auth/login','auth/customer/register','auth/admin/register','front/my-account'] as $v) {
+        foreach (['auth/login','auth/customer/register','auth/admin/register'] as $v) {
             $this->assertStringContainsString("@extends('layouts.main')", file_get_contents(resource_path("views/$v.blade.php")));
         }
     }

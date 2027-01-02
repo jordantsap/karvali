@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\ChangeNotification;
+use App\Services\DashboardFilters;
+
 use Illuminate\Http\Request;
 use App\Models\Permission;
 use App\Http\Controllers\Controller;
@@ -14,11 +17,17 @@ class RoleController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         $this->authorize('view-roles', 'App\Role');
-        $roles = Role::all();
-        return view('admin.roles.index', compact('roles'));
+        $filters = DashboardFilters::values($request, ['search']);
+        $query = Role::query();
+        DashboardFilters::search($query, $filters, ['name'], false);
+        \App\Services\DashboardFilters::applySort($query, ['title'=>['name','asc']]);
+        $roles = $query->orderBy('name')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search')];
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','title']);
+return view('admin.roles.index', compact('roles', 'filters', 'filterFields', 'sortOptions'));
     }
 
     /**
@@ -49,10 +58,7 @@ class RoleController extends Controller
       $role->name = $request->name;
       $role->save();
       $role->permissions()->sync($request->permission);
-      $notification = array(
-      'message' => 'Role added successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::created('role', $role, ['name']);
       return redirect(route('admin.roles.index'))->with($notification);
     }
 
@@ -98,13 +104,11 @@ class RoleController extends Controller
             'name' =>'max:50',
             ]);
         $role = Role::find($id);
+        $beforeNotification = ChangeNotification::snapshot($role);
         $role->name = $request->name;
         $role->save();
         $role->permissions()->sync($request->permission);
-        $notification = array(
-        'message' => 'Role updated successfully',
-        'alert-type' => 'info'
-        );
+        $notification = ChangeNotification::updated('role', $beforeNotification ?? [], $role);
         return redirect(route('admin.roles.index'))->with($notification);
     }
 
@@ -119,13 +123,11 @@ class RoleController extends Controller
         $this->authorize('delete-roles', 'App\Models\Role');
 
       $role =  Role::find($id);
+        $beforeNotification = ChangeNotification::snapshot($role);
 
       $role->delete();
 
-      $notification = array(
-      'message' => 'Role updated successfully',
-      'alert-type' => 'info'
-      );
+      $notification = ChangeNotification::deleted('role', $role, $beforeNotification ?? null);
 
       return redirect('/shares')->with($notification);
     }

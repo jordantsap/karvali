@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Services\ChangeNotification;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\Controller;
@@ -9,6 +11,7 @@ use Gloudemans\Shoppingcart\Facades\Cart;
 use App\Models\Product;
 use App\Services\ProductOptions;
 use App\Services\ShopTotals;
+use Illuminate\Validation\ValidationException;
 
 class CartController extends Controller
 {
@@ -83,7 +86,16 @@ class CartController extends Controller
             'options' => 'nullable|array',
             'comment' => 'nullable|string|max:500',
         ]);
-        $product = Product::where('active', 1)->findOrFail($data['id']);
+        $product = Product::where('active', 1)->with('company')->findOrFail($data['id']);
+        if (!empty($product->sold_out)) {
+            throw ValidationException::withMessages(['cart' => __('front.product_sold_out', ['title' => $product->title])]);
+        }
+        $company = $product->company;
+        if ($company && ((isset($company->orders_open) && !$company->orders_open) || !empty($company->holiday_mode)
+            || (((is_array($company->opening_hours) && $company->opening_hours)
+                || (is_array($company->closed_days) && $company->closed_days)) && !$company->is_open_now))) {
+            throw ValidationException::withMessages(['cart' => __('front.company_closed')]);
+        }
         // options έρχεται ανά ομάδα: options[group_id] (radio) ή
         // options[group_id][] (checkbox). Τα κλειδιά αγνοούνται.
         $optionIds = collect($data['options'] ?? [])->flatten()
@@ -99,10 +111,7 @@ class CartController extends Controller
             0,
             ProductOptions::cartPayload($resolved['option_ids'], $data['comment'] ?? null)
         )->associate('App\\Models\\Product');
-        $notification = array(
-          'message' => __('alerts.productadded'),
-          'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::payload(__('notifications.cart_added', ['name' => $product->title ?? ('#' . $product->id), 'quantity' => (int) ($data['quantity'] ?? 1)]));
 
         return redirect()->back()->with($notification);
     }
@@ -117,13 +126,15 @@ class CartController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate(['quantity' => 'required|integer|min:1']);
+        $cartItem = Cart::instance('default')->get($id);
+        $oldQuantity = $cartItem ? (int) $cartItem->qty : 0;
         Cart::instance('default')->update($id, max(1, (int) $request->quantity));
 
         // $notification = array(
         //   'message' => 'Η ποσότητα του προϊόντος ανανεώθηκε!',
         //   'alert-type' => 'info'
         // );
-        session()->flash('message', __('alerts.productupdated'));
+        session()->flash('message', __('notifications.cart_quantity', ['name' => $cartItem->name ?? $id, 'old' => $oldQuantity, 'new' => max(1, (int) $request->quantity)])); session()->flash('alert-type', 'success');
         return response()->json(['success' => true]);
     }
 
@@ -135,11 +146,9 @@ class CartController extends Controller
      */
     public function destroy($id)
     {
+        $cartItem = Cart::instance('default')->get($id);
         Cart::instance('default')->remove($id);
-        $notification = array(
-          'message' => __('alerts.productdestroy'),
-          'alert-type' => 'success'
-        );
+        $notification = ChangeNotification::payload(__('notifications.cart_removed', ['name' => $cartItem->name ?? $id]));
         return redirect()->back()->with($notification);
     }
 
@@ -150,11 +159,9 @@ class CartController extends Controller
      */
     public function clean()
     {
+      $cartCount = Cart::instance('default')->count();
       Cart::instance('default')->destroy();
-      $notification = array(
-        'message' => __('alerts.cartclean'),
-        'alert-type' => 'success'
-      );
+      $notification = ChangeNotification::payload(__('notifications.cart_cleared', ['count' => $cartCount]));
       return redirect()->back()->with($notification);
     }
 

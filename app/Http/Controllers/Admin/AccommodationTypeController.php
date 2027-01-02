@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\DashboardFilters;
 use App\Models\AccommodationType;
 use App\Models\Post;
 use Illuminate\Contracts\Foundation\Application;
@@ -25,12 +26,16 @@ class AccommodationTypeController extends Controller
      *
      * @return Application|Factory|View
      */
-    public function index()
+    public function index(Request $request)
     {
-        $accommodationTypes = AccommodationType::withTranslation()
-            ->orderBy('created_at', 'desc')->get();
-
-        return view('admin.accommodation-types.index',compact('accommodationTypes'));
+        $filters = DashboardFilters::values($request, ['search', 'from', 'to']);
+        $query = AccommodationType::withTranslation();
+        DashboardFilters::search($query, $filters);
+        DashboardFilters::dateRange($query, $filters);
+        \App\Services\DashboardFilters::applySort($query);
+        $accommodationTypes = $query->orderBy('created_at', 'desc')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
+        $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
+        return view('admin.accommodation-types.index', compact('accommodationTypes', 'filters', 'filterFields'));
     }
 
     /**
@@ -66,7 +71,6 @@ class AccommodationTypeController extends Controller
         ]);
         return $accommodationType->get();
 
-//        toastr()->addSuccess('Accommodation Type Created Successfully');
 //
 //        return redirect(route('admin.accommodation-types.index'));
     }
