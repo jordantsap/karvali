@@ -75,11 +75,16 @@ class MembershipCapabilitiesTest extends TestCase
         $this->assertSame('role', $rows['accommodations']['reason_key']);
 
         $this->actingAs($user)->get('/manage/my-membership')->assertOk()
-            ->assertSee(__('panel.limits_explanation'), false)
-            ->assertSee('0 / 1', false)
+            ->assertSee(__('panel.limit_created_full', ['used' => 1, 'limit' => 1]), false)
+            ->assertSee(__('panel.limit_created_remaining', ['used' => 0, 'limit' => 2, 'remaining' => 2]), false)
+            ->assertSee('data-toggle="popover"', false)
+            ->assertSee('data-trigger="hover focus click"', false)
+            ->assertSee('data-content="' . e(__('panel.limits_help_popup')) . '"', false)
+            ->assertDontSee('<td colspan="2">' . __('panel.limits_explanation'), false)
+            ->assertDontSee('<p>' . __('panel.limits_explanation'), false)
             ->assertSee(__('panel.capabilities_title'), false)
             ->assertSee('1 / 1', false)
-            ->assertSee(__('panel.capability_no'), false);
+            ->assertSee(__('panel.no'), false);
 
         $this->actingAs($user)->get('/owner/companies/create')
             ->assertRedirect(route('admin.my-membership'))
@@ -201,12 +206,14 @@ class MembershipCapabilitiesTest extends TestCase
     {
         foreach (['el', 'en'] as $locale) {
             app()->setLocale($locale);
-            foreach (['limits_explanation', 'capabilities_title', 'capability_shops',
+            foreach (['limits_explanation', 'limits_help_popup', 'limit_created_remaining',
+                      'limit_created_full', 'limit_created_over', 'limit_created_unlimited',
+                      'capabilities_title', 'capability_shops',
                       'capability_reason_limit_full', 'capability_limit_blocked',
                       'membership_state_payment_pending'] as $key) {
                 $this->assertNotSame('panel.' . $key, __('panel.' . $key), "$locale $key");
             }
-            $this->assertStringContainsString('0 / 1', __('panel.limits_explanation'));
+            $this->assertStringContainsString('0 / 1', __('panel.limits_help_popup'));
         }
     }
 

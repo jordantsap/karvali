@@ -29,15 +29,19 @@
                 <tr><th>{{ __('panel.payment_date') }}</th><td>{{ $latestPayment->payment_date?->format('d/m/Y H:i') }}</td></tr>
                 <tr><th>{{ __('panel.invoice_receipt') }}</th><td>{{ $latestPayment->invoice_number ?? __('panel.invoice_pending') }}</td></tr>
               @else<tr><td colspan="2">{{ __('panel.no_records') }}</td></tr>@endif
-              <tr><th colspan="2">{{ __('panel.limits_usage') }}</th></tr>
-              <tr><td colspan="2">{{ __('panel.limits_explanation') }} {{ __('panel.limits_events_note') }}</td></tr>
+              <tr><th colspan="2">{{ __('panel.limits_usage') }}
+                <button type="button" class="btn btn-xs btn-default karvali-limits-help" data-toggle="popover"
+                  data-trigger="hover focus click" data-placement="auto top" data-container="body"
+                  title="{{ __('panel.limits_help_label') }}" data-content="{{ __('panel.limits_help_popup') }}"
+                  aria-label="{{ __('panel.limits_help_label') }}"><i class="fa fa-question-circle"></i></button>
+              </th></tr>
               @foreach($capabilities['limits'] as $limitRow)
                 <tr><th>{{ __('panel.usage_'.$limitRow['key']) }}</th><td>
-                  {{ $limitRow['used'] }} / {{ $limitRow['unlimited'] ? __('panel.unlimited') : $limitRow['limit'] }}
-                  · {{ __('panel.limit_remaining') }}: {{ $limitRow['unlimited'] ? __('panel.unlimited') : $limitRow['remaining'] }}
-                  @if($limitRow['over'] > 0)<span class="label label-danger">{{ __('panel.limit_over_label', ['count' => $limitRow['over']]) }}</span>
-                  @elseif($limitRow['full'])<span class="label label-danger">{{ __('panel.limit_full_label') }}</span>
-                  @else<span class="label label-success">{{ __('panel.limit_available_label') }}</span>@endif
+                  @if($limitRow['unlimited']){{ __('panel.limit_created_unlimited', ['used' => $limitRow['used']]) }}
+                  @elseif($limitRow['over'] > 0){{ __('panel.limit_created_over', ['used' => $limitRow['used'], 'limit' => $limitRow['limit'], 'over' => $limitRow['over']]) }}
+                  @elseif($limitRow['full']){{ __('panel.limit_created_full', ['used' => $limitRow['used'], 'limit' => $limitRow['limit']]) }}
+                  @else{{ __('panel.limit_created_remaining', ['used' => $limitRow['used'], 'limit' => $limitRow['limit'], 'remaining' => $limitRow['remaining']]) }}@endif
+                  @if($limitRow['key'] === 'events') {{ __('panel.limits_events_short') }}@endif
                 </td></tr>
               @endforeach
               <tr><th>{{ __('panel.commission_products') }}</th><td>{{ number_format((float)($membership->plan?->commission_products ?? 0),2) }}%</td></tr>
@@ -61,14 +65,18 @@
     </div>
 
 
-    <div class="box box-success"><div class="box-header with-border"><h3 class="box-title">{{ __('panel.capabilities_title') }}</h3></div>
+    <div class="box box-success"><div class="box-header with-border"><h3 class="box-title">{{ __('panel.capabilities_title') }}
+          <button type="button" class="btn btn-xs btn-default karvali-limits-help" data-toggle="popover"
+            data-trigger="hover focus click" data-placement="auto top" data-container="body"
+            title="{{ __('panel.limits_help_label') }}" data-content="{{ __('panel.limits_help_popup') }}"
+            aria-label="{{ __('panel.limits_help_label') }}"><i class="fa fa-question-circle"></i></button>
+        </h3></div>
       <div class="box-body">
         <p>{{ __('panel.capabilities_intro', [
           'roles' => $capabilities['role_label'] ?: '—',
           'plan' => $capabilities['plan']?->name ?? __('panel.no_plan_limit'),
           'state' => __('panel.membership_state_'.$capabilities['state']),
         ]) }}</p>
-        <p>{{ __('panel.limits_explanation') }} {{ __('panel.limits_events_note') }}</p>
         <div class="table-responsive"><table class="table table-bordered table-hover">
           <thead><tr>
             <th>{{ __('panel.capability_item') }}</th>
@@ -82,7 +90,7 @@
               <td><strong>{{ __('panel.capability_'.$row['key']) }}</strong></td>
               <td>@if($row['no_numeric_limit'])—@else{{ $row['used'] }} / {{ $row['unlimited'] ? __('panel.unlimited') : ($row['limit'] ?? __('panel.no_plan_limit')) }}@endif</td>
               <td>@if($row['no_numeric_limit'])—@elseif($row['unlimited']){{ __('panel.unlimited') }}@else{{ $row['remaining'] ?? '—' }}@endif</td>
-              <td>@if($row['can'])<span class="label label-success">{{ __('panel.capability_yes') }}</span>@else<span class="label label-danger">{{ __('panel.capability_no') }}</span>@endif</td>
+              <td>@if($row['can'])<span class="label label-success">{{ __('panel.yes') }}</span>@else<span class="label label-danger">{{ __('panel.no') }}</span>@endif</td>
               <td>{{ $row['reason'] }}</td>
             </tr>
           @endforeach
@@ -124,4 +132,12 @@
     </div>
   </section>
 </div>
+<style>.popover{max-width:320px}.karvali-limits-help{min-width:28px;min-height:28px}</style>
+<script>
+window.addEventListener('load', function () {
+  if (window.jQuery && jQuery.fn.popover) {
+    jQuery('.karvali-limits-help').popover();
+  }
+});
+</script>
 @endsection
