@@ -28,4 +28,16 @@ class Controller extends BaseController
     {
         abort(403, __('panel.admin_owner_item_forbidden'));
     }
+
+    /**
+     * Admin owner-item create/edit απαγορεύεται πριν από FormRequest
+     * validation, ώστε άδειο/λάθος payload να δίνει 403 και όχι 302.
+     */
+    protected function forbidAdminOwnerItemBeforeValidation(): void
+    {
+        $this->middleware(function ($request, $next) {
+            $this->forbidAdminOwnerItem();
+            return $next($request);
+        })->only(['create', 'store', 'edit', 'update']);
+    }
 }

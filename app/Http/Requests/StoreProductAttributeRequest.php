@@ -16,6 +16,11 @@ class StoreProductAttributeRequest extends FormRequest
         return false;
     }
 
+    protected function failedAuthorization()
+    {
+        abort(403, __('panel.owner_item_forbidden'));
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

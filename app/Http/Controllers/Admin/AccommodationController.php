@@ -12,6 +12,10 @@ use App\Models\AccommodationType;
 
 class AccommodationController extends Controller
 {
+    public function __construct()
+    {
+        $this->forbidAdminOwnerItemBeforeValidation();
+    }
     /**
      * Display a listing of the resource.
      *

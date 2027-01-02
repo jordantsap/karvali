@@ -16,6 +16,10 @@ use Illuminate\Support\Facades\File;
 
 class GroupController extends Controller
 {
+    public function __construct()
+    {
+        $this->forbidAdminOwnerItemBeforeValidation();
+    }
     /**
      * Display a listing of the resource.
      *

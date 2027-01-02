@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\File;
 
 class EventController extends Controller
 {
+    public function __construct()
+    {
+        $this->forbidAdminOwnerItemBeforeValidation();
+    }
     /**
      * Display a listing of the resource.
      *

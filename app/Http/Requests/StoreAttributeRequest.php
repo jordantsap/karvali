@@ -8,7 +8,15 @@ class StoreAttributeRequest extends FormRequest
 {
     public function authorize()
     {
-        return true;
+        $user = $this->user();
+        return (bool) ($user && $user->hasAnyRole([
+            'Super-Admin', 'Admin', 'Company/Products Owner',
+        ]));
+    }
+
+    protected function failedAuthorization()
+    {
+        abort(403, __('panel.owner_item_forbidden'));
     }
 
     protected function prepareForValidation(): void

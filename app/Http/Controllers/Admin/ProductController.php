@@ -15,6 +15,11 @@ class ProductController extends Controller
 {
     use HandlesEfoodImages;
 
+    public function __construct()
+    {
+        $this->forbidAdminOwnerItemBeforeValidation();
+    }
+
     private function authorizeAdmin(): void
     {
         abort_unless(auth()->user()->hasAnyRole(['Super-Admin', 'Admin']), 403);

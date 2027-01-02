@@ -261,6 +261,26 @@ class OwnershipPhase1Test extends TestCase
                 $this->actingAs($user)->put("/manage/{$resource}/{$id}", [])->assertForbidden();
             }
             // Rooms/venues/club events: μόνο owner routes, Admin κλειστός.
+            // Άδειο payload: authorization πριν validation, πάντα 403.
+            foreach ([
+                '/owner/companies', '/owner/products', '/owner/accommodations',
+                '/owner/rooms', '/owner/venues', '/owner/events',
+                '/owner/groups', '/owner/clubevents',
+            ] as $url) {
+                $this->actingAs($user)->post($url, [])->assertForbidden();
+            }
+            foreach ([
+                '/owner/companies/' . $company->id,
+                '/owner/products/' . $product->id,
+                '/owner/accommodations/' . $accommodation->id,
+                '/owner/rooms/' . $room->id,
+                '/owner/venues/' . $venue->id,
+                '/owner/events/' . $venueEvent->id,
+                '/owner/groups/' . $group->id,
+                '/owner/clubevents/' . $clubEvent->id,
+            ] as $url) {
+                $this->actingAs($user)->put($url, [])->assertForbidden();
+            }
             foreach ([
                 '/owner/companies/create', '/owner/products/create',
                 '/owner/accommodations/create', '/owner/rooms/create',
@@ -433,6 +453,8 @@ class OwnershipPhase1Test extends TestCase
                         'title' => 'Hack', 'description' => 'Hack',
                         'post_type' => $this->postType->id,
                     ])->assertForbidden();
+                    $this->actingAs($user)->put('/manage/posts/' . $post->id, [])
+                        ->assertForbidden();
                 }
             }
             $this->actingAs($user)->post('/manage/posts', [
@@ -532,6 +554,8 @@ class OwnershipPhase1Test extends TestCase
                 'attribute_type' => $type->id,
                 'el' => ['title' => 'Hack'],
             ])->assertForbidden();
+            $this->actingAs($owner)->patch('/owner/attributes/' . $readOnly->id, [])
+                ->assertForbidden();
             $this->actingAs($owner)->delete('/owner/attributes/' . $readOnly->id)->assertForbidden();
             $this->assertDatabaseHas('attributes', ['id' => $readOnly->id]);
         }
