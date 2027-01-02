@@ -26,7 +26,7 @@ class EventController extends Controller
     public function index()
     {
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-events'), 403);
-        $events = Event::orderBy('id', 'DESC')->paginate(10);
+        $events = Event::with('translations')->orderBy('id', 'DESC')->paginate(10);
         return view('admin.events.index', compact('events'));
     }
 
@@ -158,7 +158,7 @@ class EventController extends Controller
     public function show($id)
     {
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-events'), 403);
-      $event = Event::find($id);
+      $event = Event::with('translations')->findOrFail($id);
         return view('admin.events.event', compact('event'));
     }
 

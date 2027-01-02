@@ -42,9 +42,9 @@
                       @else None
                       @endif --}}
                     </td>
-                    <td>{{$group->title}}</td>
-                    <td><img width="150px" height="150px" src="{{asset('images/venues/'.$group->logo)}}" alt="{{$group->title}}"></td>
-                    <td>{{Str::limit($group->description, 20)}}</td>
+                    <td>{{ \App\Services\TranslationFallback::value($group, 'title') }}</td>
+                    <td><img width="150px" height="150px" src="{{asset('images/venues/'.$group->logo)}}" alt="{{ \App\Services\TranslationFallback::value($group, 'title') }}"></td>
+                    <td>{{ Str::limit(\App\Services\TranslationFallback::value($group, 'description'), 20) }}</td>
                     <td>
                     @hasanyrole('Super-Admin|Admin')
 

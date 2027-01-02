@@ -38,13 +38,13 @@
                                         <td>{{$accommodation->id}}</td>
                                         <td>{{$accommodation->active?"yes":'no'}}</td>
                                         <td>
-                                            @if( $accommodation->accommodationType){{ $accommodation->accommodationType->title }}
+                                            @if( $accommodation->accommodationType){{ \App\Services\TranslationFallback::value($accommodation->accommodationType, 'title') }}
                                             @else None
                                             @endif
                                         </td>
-                                        <td>{{Str::limit($accommodation->title,10)}}</td>
-                                        <td>{{$accommodation->manager}}</td>
-                                        <td><img width="150px" height="150px" src="{{asset('images/accommodations/'.$accommodation->logo)}}" alt="{{$accommodation->title}}"></td>
+                                        <td>{{ Str::limit(\App\Services\TranslationFallback::value($accommodation, 'title'), 10) }}</td>
+                                        <td>{{ \App\Services\TranslationFallback::value($accommodation, 'manager') }}</td>
+                                        <td><img width="150px" height="150px" src="{{asset('images/accommodations/'.$accommodation->logo)}}" alt="{{ \App\Services\TranslationFallback::value($accommodation, 'title') }}"></td>
                                         <td>
 {{--                                            @can ('update-companies', App\Company::class)--}}
 

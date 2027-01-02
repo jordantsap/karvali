@@ -6,7 +6,7 @@
   <!-- Content Header (Page header) -->
   <section class="content-header">
     <h1>
-      Group : {{$group->title}}
+      Group : {{ \App\Services\TranslationFallback::value($group, 'title') }}
       @can ('update-groups', App\Models\Group::class)
 
       @endcan
@@ -24,7 +24,7 @@
           <div class="form-group">
             <label for="title">{{ __('panel.association_name') }}</label>
             <div class="input-group">
-              <input type="text" value="{{ $group->title }}" class="form-control" name="title"
+              <input type="text" value="{{ \App\Services\TranslationFallback::value($group, 'title') }}" class="form-control" name="title"
                 id="title" placeholder="{{ __('panel.enter_name') }}" required>
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-home"></span>
@@ -47,7 +47,7 @@
       <div class="form-group">
         <label for="meta_description">{{ __('panel.meta_description') }}</label>
         <div class="input-group">
-          <input type="text" value="{{ $group->meta_description }}" class="form-control" name="meta_description"
+          <input type="text" value="{{ \App\Services\TranslationFallback::value($group, 'meta_description') }}" class="form-control" name="meta_description"
             id="meta_description" placeholder="meta_description" required>
           <span class="input-group-addon">
             <span class="glyphicon glyphicon-home"></span>
@@ -58,7 +58,7 @@
       <div class="form-group">
         <label for="meta_keywords">{{ __('panel.meta_keywords') }}</label>
         <div class="input-group">
-          <input type="text" value="{{ $group->meta_keywords }}" class="form-control" name="meta_keywords"
+          <input type="text" value="{{ \App\Services\TranslationFallback::value($group, 'meta_keywords') }}" class="form-control" name="meta_keywords"
             id="meta_keywords" placeholder="meta_keywords" required>
           <span class="input-group-addon">
             <span class="glyphicon glyphicon-home"></span>
@@ -78,7 +78,7 @@
           <div class="form-group">
             <label for="manager">{{ __('panel.name_of_responsible_person') }}</label>
             <div class="input-group">
-              <input type="text" value="{{ $group->manager }}" class="form-control" id="manager"
+              <input type="text" value="{{ \App\Services\TranslationFallback::value($group, 'manager') }}" class="form-control" id="manager"
                 name="manager" placeholder="{{ __('panel.for_further_clarifications') }}" required>
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-user"></span>
@@ -205,7 +205,7 @@
           <div class="form-group">
             <label for="description">{{ __('front.description') }}</label>
             <div class="input-group">
-              <textarea name="description" id="description" class="form-control" rows="5" required>{{ $group->description }}</textarea>
+              <textarea name="description" id="description" class="form-control" rows="5" required>{{ \App\Services\TranslationFallback::value($group, 'description') }}</textarea>
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-info-sign"></span>
               </span>

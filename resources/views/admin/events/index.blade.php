@@ -34,9 +34,9 @@
                   <tr>
                     <td>{{$event->id}}</td>
                     <td>{{$event->active?"yes":'no'}}</td>
-                    <td>{{$event->title}}</td>
-                    <td><img width="150px" height="150px" src="{{asset('images/events/'.$event->logo)}}" alt="{{$event->title}}"></td>
-                    <td>{{Str::limit($event->description, 20)}}</td>
+                    <td>{{ \App\Services\TranslationFallback::value($event, 'title') }}</td>
+                    <td><img width="150px" height="150px" src="{{asset('images/events/'.$event->logo)}}" alt="{{ \App\Services\TranslationFallback::value($event, 'title') }}"></td>
+                    <td>{{ Str::limit(\App\Services\TranslationFallback::value($event, 'description'), 20) }}</td>
                     <td>
                     @hasanyrole('Super-Admin|Admin')
 

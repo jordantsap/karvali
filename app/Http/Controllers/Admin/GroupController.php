@@ -28,7 +28,7 @@ class GroupController extends Controller
     public function index(Request $request1)
     {
 //      abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-groups'), 403);
-        $groups = Group::orderBy('id', 'DESC')->paginate(10);
+        $groups = Group::with(['category', 'translations'])->orderBy('id', 'DESC')->paginate(10);
         return view('admin.groups.index', compact('groups'));
     }
 
@@ -91,11 +91,14 @@ class GroupController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show(Group $group)
+    public function show($id)
     {
       abort_unless(auth()->user()->hasAnyRole(['Super-Admin','Admin']) || auth()->user()->can('view-groups'), 403);
       $categories = GroupType::all();
-      $group = Group::with('category')->find($group->id);
+      // The resource is named "teams", so its route parameter is {team},
+      // not {group}. Type-hinting Group $group therefore created an empty
+      // model and find(null) returned null. Load by the actual id instead.
+      $group = Group::with(['category', 'translations'])->findOrFail($id);
         return view('admin.groups.group', compact('group','categories'));
     }
 

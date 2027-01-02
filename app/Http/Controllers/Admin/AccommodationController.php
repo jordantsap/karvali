@@ -24,7 +24,7 @@ class AccommodationController extends Controller
     public function index()
     {
         return view('admin.accommodations.index', [
-            'accommodations' => Accommodation::with('accommodationType')->withTranslation()->paginate(),
+            'accommodations' => Accommodation::with(['translations', 'accommodationType.translations'])->paginate(),
         ]);
     }
 
@@ -93,7 +93,9 @@ class AccommodationController extends Controller
      */
     public function show(Accommodation $accommodation)
     {
-        //
+        $accommodation->load(['translations', 'accommodationType.translations', 'user']);
+
+        return view('admin.accommodations.show', compact('accommodation'));
     }
 
     /**

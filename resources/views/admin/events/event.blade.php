@@ -4,7 +4,7 @@
 <div class="content-wrapper">
   <section class="content-header">
     <h1>
-      Event : {{$event->title}}
+      Event : {{ \App\Services\TranslationFallback::value($event, 'title') }}
       @can ('update-events', App\Event::class)
 
       @endcan
@@ -17,7 +17,7 @@
           <div class="form-group">
             <label for="title">{{ __('panel.event_organizer_name') }}</label>
             <div class="input-group">
-              <input type="text" value="{{ $event->title }}" class="form-control" name="title" id="title" placeholder="{{ __('panel.enter_name') }}" disabled>
+              <input type="text" value="{{ \App\Services\TranslationFallback::value($event, 'title') }}" class="form-control" name="title" id="title" placeholder="{{ __('panel.enter_name') }}" disabled>
               <span class="input-group-addon">
                 <span class="glyphicon glyphicon-home"></span>
               </span>
@@ -26,12 +26,12 @@
 
           <div class="form-group">
             <label for="meta_description">{{ __('panel.meta_description') }}</label>
-            <input type="text" value="{{$event->meta_description}}" class="form-control" id="meta_description" placeholder="meta_description" disabled>
+            <input type="text" value="{{ \App\Services\TranslationFallback::value($event, 'meta_description') }}" class="form-control" id="meta_description" placeholder="meta_description" disabled>
           </div>
 
           <div class="form-group">
             <label for="meta_keywords">{{ __('panel.meta_keywords') }}</label>
-            <input type="text" value="{{$event->meta_keywords}}" class="form-control" id="meta_keywords" placeholder="meta_keywords" disabled>
+            <input type="text" value="{{ \App\Services\TranslationFallback::value($event, 'meta_keywords') }}" class="form-control" id="meta_keywords" placeholder="meta_keywords" disabled>
           </div>
 
           <div class="row">
@@ -108,7 +108,7 @@
         <div class="form-group">
           <label for="header">{{ __('panel.header_2') }}</label>
           <div class="input-group">
-            <img width="100%" height="200px" src="{{ asset('images/events/'.$event->header) }}" alt="{{ $event->title }}">
+            <img width="100%" height="200px" src="{{ asset('images/events/'.$event->header) }}" alt="{{ \App\Services\TranslationFallback::value($event, 'title') }}">
           </div>
         </div>
 
@@ -117,7 +117,7 @@
             <div class="form-group">
               <label for="logo">{{ __('front.logo') }}</label>
               <div class="input-group">
-                <img width="100%" height="200px" src="{{ asset('images/events/'.$event->logo) }}" alt="{{ $event->title }}">
+                <img width="100%" height="200px" src="{{ asset('images/events/'.$event->logo) }}" alt="{{ \App\Services\TranslationFallback::value($event, 'title') }}">
               </div>
             </div>
           </div>
@@ -125,7 +125,7 @@
             <div class="form-group">
               <label for="image1">{{ __('panel.homepage_image_2') }}</label>
               <div class="input-group">
-                <img width="100%" height="200px" src="{{ asset('images/events/'.$event->image1) }}" alt="{{ $event->title }}">
+                <img width="100%" height="200px" src="{{ asset('images/events/'.$event->image1) }}" alt="{{ \App\Services\TranslationFallback::value($event, 'title') }}">
               </div>
             </div>
           </div>
@@ -133,7 +133,7 @@
             <div class="form-group">
               <label for="image2">{{ __('panel.association_list_image') }}</label>
               <div class="input-group">
-                <img width="100%" height="200px" src="{{ asset('images/events/'.$event->image2)}}" alt="{{ $event->title }}">
+                <img width="100%" height="200px" src="{{ asset('images/events/'.$event->image2)}}" alt="{{ \App\Services\TranslationFallback::value($event, 'title') }}">
               </div>
             </div>
           </div>
@@ -141,7 +141,7 @@
             <div class="form-group">
               <label for="image3">{{ __('panel.association_page_images') }}</label>
               <div class="input-group">
-                <img width="100%" height="200px" src="{{ asset('images/events/'.$event->image3) }}" alt="{{ $event->title }}">
+                <img width="100%" height="200px" src="{{ asset('images/events/'.$event->image3) }}" alt="{{ \App\Services\TranslationFallback::value($event, 'title') }}">
               </div>
             </div>
           </div>
@@ -202,7 +202,7 @@
             <div class="form-group">
               <label for="description">{{ __('front.description') }}</label>
               <div class="input-group">
-                <textarea name="description" placeholder="{{ __('front.description') }}" id="description" class="form-control" rows="5" required>{{ $event->description }}</textarea>
+                <textarea name="description" placeholder="{{ __('front.description') }}" id="description" class="form-control" rows="5" required>{{ \App\Services\TranslationFallback::value($event, 'description') }}</textarea>
                 <span class="input-group-addon">
                   <span class="glyphicon glyphicon-info-sign"></span>
                 </span>

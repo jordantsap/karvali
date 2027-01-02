@@ -33,8 +33,8 @@ class ProductController extends Controller
             ->when($request->filled('product_type'), fn ($q) => $q->where('product_type', $request->integer('product_type')))
             ->when($request->filled('active'), fn ($q) => $q->where('active', $request->boolean('active')))
             ->orderBy('menu_sort_order')->orderByDesc('id')->paginate(15)->withQueryString();
-        $companies = Company::withTranslation()->orderBy('id')->get();
-        $categories = ProductType::withTranslation()->orderBy('id')->get();
+        $companies = Company::with('translations')->orderBy('id')->get();
+        $categories = ProductType::with('translations')->orderBy('id')->get();
         return view('admin.products.index', compact('products', 'companies', 'categories'));
     }
 
@@ -44,7 +44,7 @@ class ProductController extends Controller
         $this->authorizeAdmin();
         $producttypes = ProductType::with(['optionTemplateGroups.translations', 'optionTemplateGroups.options.translations'])->get();
         $categoryTemplates = CategoryOptionTemplates::previewData($producttypes);
-        $companies = Company::withTranslation()->orderBy('id')->get();
+        $companies = Company::with('translations')->orderBy('id')->get();
         $product = null;
         return view('admin.products.create', compact('producttypes', 'categoryTemplates', 'companies', 'product'));
     }
@@ -83,7 +83,7 @@ class ProductController extends Controller
         $this->authorizeAdmin();
         $product = Product::with('translations')->findOrFail($id);
         $categories = ProductType::withTranslation()->get();
-        $companies = Company::withTranslation()->orderBy('id')->get();
+        $companies = Company::with('translations')->orderBy('id')->get();
         $categoryTemplates = [];
         return view('admin.products.edit', compact('product', 'categories', 'companies', 'categoryTemplates'));
     }

@@ -30,7 +30,7 @@ class CompanyController extends Controller
             ->when($request->filled('company_type'), fn ($q) => $q->where('company_type', $request->integer('company_type')))
             ->when($request->filled('active'), fn ($q) => $q->where('active', $request->boolean('active')))
             ->orderByDesc('id')->paginate(15)->withQueryString();
-        $companytypes = CompanyType::withTranslation()->get();
+        $companytypes = CompanyType::with('translations')->get();
         return view('admin.companies.index', compact('companies', 'companytypes'));
     }
 
@@ -38,7 +38,7 @@ class CompanyController extends Controller
     {
         $this->forbidAdminOwnerItem();
         $this->authorizeAdmin();
-        $companytypes = CompanyType::withTranslation()->get();
+        $companytypes = CompanyType::with('translations')->get();
         $company = null;
         return view('admin.companies.create', compact('companytypes', 'company'));
     }

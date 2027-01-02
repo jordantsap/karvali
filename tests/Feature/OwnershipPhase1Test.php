@@ -242,6 +242,12 @@ class OwnershipPhase1Test extends TestCase
         $group = $this->makeGroup($this->users['group']);
         $venueEvent = $this->makeEvent($this->users['venue'], ['venue_id' => $venue->id]);
         $clubEvent = $this->makeEvent($this->users['group'], ['group_id' => $group->id]);
+        // Real owner data may have Greek only. Admin index/show pages must
+        // fall back to it instead of returning 500 in the English locale.
+        foreach ([$company, $product, $accommodation, $group, $venueEvent] as $item) {
+            $item->translations()->where('locale', 'en')->delete();
+            $item->unsetRelation('translations');
+        }
 
         $adminItems = [
             ['companies', $company->id], ['products', $product->id],
@@ -251,10 +257,17 @@ class OwnershipPhase1Test extends TestCase
         foreach (['super', 'admin'] as $name) {
             $user = $this->users[$name];
             foreach ($adminItems as [$resource, $id]) {
-                $this->actingAs($user)->get("/manage/{$resource}")->assertOk()
+                $index = $this->actingAs($user)->get("/manage/{$resource}")->assertOk()
                     ->assertDontSee('href="' . url("/manage/{$resource}/create") . '"', false)
                     ->assertDontSee('href="' . url("/manage/{$resource}/{$id}/edit") . '"', false);
-                $this->actingAs($user)->get("/manage/{$resource}/{$id}")->assertOk();
+                $show = $this->actingAs($user)->get("/manage/{$resource}/{$id}")->assertOk();
+                $expectedTitles = [
+                    'companies' => 'Shop el', 'products' => 'Product el',
+                    'accommodations' => 'Home el', 'teams' => 'Group el',
+                    'events' => 'Event el',
+                ];
+                $index->assertSee($expectedTitles[$resource]);
+                $show->assertSee($expectedTitles[$resource]);
                 $this->actingAs($user)->get("/manage/{$resource}/create")->assertForbidden();
                 $this->actingAs($user)->post("/manage/{$resource}", [])->assertForbidden();
                 $this->actingAs($user)->get("/manage/{$resource}/{$id}/edit")->assertForbidden();
