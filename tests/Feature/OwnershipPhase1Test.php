@@ -24,7 +24,9 @@ use App\Models\RoomType;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -459,6 +461,30 @@ class OwnershipPhase1Test extends TestCase
 
     public function test_company_owner_views_global_and_other_attributes_read_only()
     {
+        // created_by must match users.id exactly (increments = INT
+        // UNSIGNED); a BIGINT foreignId breaks the MySQL foreign key.
+        $this->assertTrue(Schema::hasColumn('attributes', 'created_by'));
+        if (DB::connection()->getDriverName() === 'mysql') {
+            $columnType = function (string $table, string $column) {
+                return DB::selectOne(
+                    'SELECT column_type AS t FROM information_schema.columns
+                     WHERE table_schema = DATABASE() AND table_name = ?
+                       AND column_name = ?',
+                    [$table, $column]
+                )->t;
+            };
+            $this->assertSame(
+                $columnType('users', 'id'),
+                $columnType('attributes', 'created_by')
+            );
+            $this->assertSame(1, (int) DB::selectOne(
+                'SELECT COUNT(*) AS c FROM information_schema.key_column_usage
+                 WHERE table_schema = DATABASE() AND table_name = ?
+                   AND column_name = ? AND referenced_table_name = ?',
+                ['attributes', 'created_by', 'users']
+            )->c);
+        }
+
         app()->setLocale('el');
         $owner = $this->users['company'];
         $type = AttributeType::create(['type' => 'checkbox']);
