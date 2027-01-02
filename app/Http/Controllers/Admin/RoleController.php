@@ -23,9 +23,11 @@ class RoleController extends Controller
         $filters = DashboardFilters::values($request, ['search']);
         $query = Role::query();
         DashboardFilters::search($query, $filters, ['name'], false);
-        $roles = $query->orderBy('name')->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query, ['title'=>['name','asc']]);
+        $roles = $query->orderBy('name')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [DashboardFilters::field('search', 'panel.filter_search')];
-        return view('admin.roles.index', compact('roles', 'filters', 'filterFields'));
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','title']);
+return view('admin.roles.index', compact('roles', 'filters', 'filterFields', 'sortOptions'));
     }
 
     /**

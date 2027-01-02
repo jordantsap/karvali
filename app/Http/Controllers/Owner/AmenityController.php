@@ -36,7 +36,8 @@ class AmenityController extends Controller
         $query = Amenity::withTranslation();
         DashboardFilters::search($query, $filters);
         DashboardFilters::dateRange($query, $filters);
-        $amenities = $query->latest()->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $amenities = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
         return view('auth.amenities.index', compact('amenities', 'filters', 'filterFields'));
     }

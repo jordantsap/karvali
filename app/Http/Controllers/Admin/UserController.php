@@ -38,7 +38,8 @@ class UserController extends Controller
         if (($filters['blocked'] ?? '') === '1') $query->whereNotNull('blocked_at');
         if (($filters['blocked'] ?? '') === '0') $query->whereNull('blocked_at');
         DashboardFilters::dateRange($query, $filters);
-        $users = $query->latest()->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query, ['title'=>['username','asc'],'status'=>['active','desc']]);
+        $users = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [
             DashboardFilters::field('search', 'panel.filter_search'),
             DashboardFilters::field('role', 'panel.filter_role', 'select', Role::orderBy('name')->pluck('name', 'name')->all()),
@@ -46,7 +47,8 @@ class UserController extends Controller
             DashboardFilters::field('blocked', 'panel.filter_blocked', 'select', ['1' => __('panel.filter_yes'), '0' => __('panel.filter_no')]),
             ...DashboardFilters::dateFields(),
         ];
-        return view('admin.users.index', compact('users', 'filters', 'filterFields'));
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','title','status']);
+return view('admin.users.index', compact('users', 'filters', 'filterFields', 'sortOptions'));
     }
 
     /**

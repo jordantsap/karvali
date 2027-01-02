@@ -39,7 +39,8 @@ class GroupController extends Controller
         DashboardFilters::active($query, $filters);
         DashboardFilters::exact($query, $filters, ['group_type' => 'group_type']);
         DashboardFilters::dateRange($query, $filters);
-        $groups = $query->orderBy('id', 'DESC')->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $groups = $query->orderBy('id', 'DESC')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [
             DashboardFilters::field('search', 'panel.filter_search'),
             DashboardFilters::activeField(),

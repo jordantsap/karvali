@@ -38,7 +38,8 @@ class RoomController extends Controller
         DashboardFilters::active($query, $filters);
         DashboardFilters::exact($query, $filters, ['accommodation_id' => 'accommodation_id', 'room_type_id' => 'room_type_id']);
         DashboardFilters::dateRange($query, $filters);
-        $rooms = $query->latest()->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query, ['price_asc'=>['price','asc'],'price_desc'=>['price','desc'],'status'=>['active','desc']]);
+        $rooms = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [
             DashboardFilters::field('search', 'panel.filter_search'),
             DashboardFilters::activeField(),
@@ -46,7 +47,8 @@ class RoomController extends Controller
             DashboardFilters::field('room_type_id', 'panel.type', 'select', DashboardFilters::titleOptions(RoomType::with('translations')->get())),
             ...DashboardFilters::dateFields(),
         ];
-        return view('auth.rooms.index', compact('rooms', 'filters', 'filterFields'));
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','status','price_asc','price_desc']);
+return view('auth.rooms.index', compact('rooms', 'filters', 'filterFields', 'sortOptions'));
     }
 
     /**

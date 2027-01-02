@@ -148,6 +148,7 @@ $('ul.treeview-menu a').filter(function() {
     });
 </script>
 @livewireScripts
+<script src="{{ asset('js/dashboard-filters.js') }}"></script>
 
 </body>
 </html>

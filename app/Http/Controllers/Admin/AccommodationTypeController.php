@@ -32,10 +32,10 @@ class AccommodationTypeController extends Controller
         $query = AccommodationType::withTranslation();
         DashboardFilters::search($query, $filters);
         DashboardFilters::dateRange($query, $filters);
-        $accommodationTypes = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $accommodationTypes = $query->orderBy('created_at', 'desc')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
         return view('admin.accommodation-types.index', compact('accommodationTypes', 'filters', 'filterFields'));
-    }
     }
 
     /**

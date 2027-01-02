@@ -34,7 +34,8 @@ class RoomTypeController extends Controller
         $query = RoomType::withTranslation();
         DashboardFilters::search($query, $filters);
         DashboardFilters::dateRange($query, $filters);
-        $roomTypes = $query->latest()->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $roomTypes = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
         return view('auth.roomtypes.index', compact('roomTypes', 'filters', 'filterFields'));
     }

@@ -23,7 +23,8 @@ class DashboardFilters
 
     public static function any(array $filters): bool
     {
-        foreach ($filters as $value) {
+        foreach ($filters as $key => $value) {
+            if (in_array($key, ['sort', 'per_page', 'page'], true)) continue;
             if ($value !== '' && $value !== null) return true;
         }
         return false;
@@ -88,6 +89,35 @@ class DashboardFilters
                 }
             });
         });
+    }
+
+    public static function perPage(int $default = 20): int
+    {
+        $value = (int) request()->query('per_page', $default);
+        return in_array($value, [10, 20, 50], true) ? $value : $default;
+    }
+
+    public static function sortOptions(array $keys = ['newest', 'oldest']): array
+    {
+        $options = [];
+        foreach ($keys as $key) $options[$key] = __('panel.sort_' . $key);
+        return $options;
+    }
+
+    /** Whitelisted sort; clears the controller default order only when chosen. */
+    public static function applySort($query, array $extra = [])
+    {
+        $map = array_merge([
+            'newest' => ['id', 'desc'],
+            'oldest' => ['id', 'asc'],
+        ], $extra);
+        $sort = (string) request()->query('sort', '');
+        if (!isset($map[$sort])) return $query;
+        $query->getQuery()->orders = null;
+        [$column, $direction] = $map[$sort];
+        $query->orderBy($column, $direction);
+        if ($column !== 'id') $query->orderByDesc('id');
+        return $query;
     }
 
     public static function field(string $name, string $labelKey, string $type = 'search', array $options = []): array

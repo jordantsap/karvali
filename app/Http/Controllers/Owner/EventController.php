@@ -40,14 +40,16 @@ class EventController extends Controller
         DashboardFilters::active($query, $filters);
         DashboardFilters::exact($query, $filters, ['venue_id' => 'venue_id']);
         DashboardFilters::dateRange($query, $filters, 'start_date');
-        $events = $query->latest()->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query, ['date_asc'=>['start_date','asc'],'date_desc'=>['start_date','desc'],'status'=>['active','desc']]);
+        $events = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [
             DashboardFilters::field('search', 'panel.filter_search'),
             DashboardFilters::activeField(),
             DashboardFilters::field('venue_id', 'panel.venue', 'select', DashboardFilters::titleOptions(Venue::where('user_id', auth()->id())->with('translations')->get())),
             ...DashboardFilters::dateFields(),
         ];
-        return view('auth.events.index', compact('events', 'filters', 'filterFields'));
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','status','date_asc','date_desc']);
+return view('auth.events.index', compact('events', 'filters', 'filterFields', 'sortOptions'));
     }
 
     /**

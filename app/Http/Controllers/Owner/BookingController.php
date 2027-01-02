@@ -12,10 +12,11 @@ class BookingController extends Controller {
 
     public function index(\Illuminate\Http\Request $request) {
         $filters = $request->only(['status', 'payment_status', 'payment_method', 'from', 'to', 'search']);
-        $bookings = Booking::with('room.accommodation', 'user', 'extras')
+        $query = Booking::with('room.accommodation', 'user', 'extras')
             ->whereHas('room.accommodation', fn ($q) => $q->where('user_id', auth()->id()))
-            ->filter($filters)
-            ->latest()->paginate(20)->withQueryString();
+            ->filter($filters)->latest();
+        \App\Services\DashboardFilters::applySort($query, ['status' => ['status', 'asc'], 'price_asc' => ['total_price', 'asc'], 'price_desc' => ['total_price', 'desc'], 'date_asc' => ['check_in_date', 'asc'], 'date_desc' => ['check_in_date', 'desc']]);
+        $bookings = $query->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         return view('auth.bookings.index', compact('bookings', 'filters'));
     }
     public function confirm(Booking $booking) { return $this->setStatus($booking, Status::CONFIRMED); }

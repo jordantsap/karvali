@@ -22,7 +22,8 @@ class NewsletterController extends Controller
         $query = Newsletter::query();
         DashboardFilters::search($query, $filters, ['name', 'email'], false);
         DashboardFilters::dateRange($query, $filters);
-        $newsletters = $query->latest()->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $newsletters = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
         return view('admin.newsletters.index', compact('newsletters', 'filters', 'filterFields'));
     }

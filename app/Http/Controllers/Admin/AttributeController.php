@@ -30,7 +30,8 @@ class AttributeController extends Controller
         DashboardFilters::exact($query, $filters, ['product_type_id' => 'product_type_id', 'attribute_type_id' => 'attribute_type_id']);
         if (($filters['scope'] ?? '') === 'global') $query->whereNull('created_by');
         if (($filters['scope'] ?? '') === 'mine') $query->where('created_by', auth()->id());
-        $attributes = $query->orderBy('id')->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $attributes = $query->orderBy('id')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [
             DashboardFilters::field('search', 'panel.filter_search'),
             DashboardFilters::field('product_type_id', 'panel.filter_category', 'select', DashboardFilters::titleOptions(ProductType::with('translations')->get())),

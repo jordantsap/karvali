@@ -26,7 +26,8 @@ class FieldController extends Controller
         DashboardFilters::search($query, $filters, ['title'], false);
         DashboardFilters::exact($query, $filters, ['product_type_id' => 'product_type_id']);
         DashboardFilters::dateRange($query, $filters);
-        $fields = $query->latest()->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $fields = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [
             DashboardFilters::field('search', 'panel.filter_search'),
             DashboardFilters::field('product_type_id', 'panel.filter_category', 'select', DashboardFilters::titleOptions(ProductType::with('translations')->get())),

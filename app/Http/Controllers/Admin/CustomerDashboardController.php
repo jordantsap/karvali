@@ -34,11 +34,10 @@ class CustomerDashboardController extends Controller
     public function myOrders(Request $request)
     {
         $filters = $request->only(['status', 'payment_status', 'payment_method', 'delivery_method', 'from', 'to', 'search']);
-        $orders = Order::with('company.translations', 'lines')
-            ->where('user_id', auth()->id())
-            ->filter($filters)
-            ->latest()
-            ->paginate(20)->withQueryString();
+        $query = Order::with('company.translations', 'lines')
+            ->where('user_id', auth()->id())->filter($filters)->latest();
+        DashboardFilters::applySort($query, ['status' => ['status', 'asc'], 'price_asc' => ['billing_total', 'asc'], 'price_desc' => ['billing_total', 'desc'], 'date_asc' => ['created_at', 'asc'], 'date_desc' => ['created_at', 'desc']]);
+        $orders = $query->paginate(DashboardFilters::perPage())->withQueryString();
 
         return view('admin.customer.my-orders', compact('orders', 'filters'));
     }
@@ -63,11 +62,10 @@ class CustomerDashboardController extends Controller
     public function myBookings(Request $request)
     {
         $filters = $request->only(['status', 'payment_status', 'payment_method', 'from', 'to', 'search']);
-        $bookings = Booking::with('room.translations', 'room.accommodation.translations', 'extras')
-            ->where('user_id', auth()->id())
-            ->filter($filters)
-            ->latest('check_in_date')
-            ->paginate(20)->withQueryString();
+        $query = Booking::with('room.translations', 'room.accommodation.translations', 'extras')
+            ->where('user_id', auth()->id())->filter($filters)->latest('check_in_date');
+        DashboardFilters::applySort($query, ['status' => ['status', 'asc'], 'price_asc' => ['total_price', 'asc'], 'price_desc' => ['total_price', 'desc'], 'date_asc' => ['check_in_date', 'asc'], 'date_desc' => ['check_in_date', 'desc']]);
+        $bookings = $query->paginate(DashboardFilters::perPage())->withQueryString();
 
         return view('admin.customer.my-bookings', compact('bookings', 'filters'));
     }

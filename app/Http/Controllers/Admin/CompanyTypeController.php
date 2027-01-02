@@ -17,7 +17,8 @@ class CompanyTypeController extends Controller
         $query = CompanyType::withTranslation();
         DashboardFilters::search($query, $filters);
         DashboardFilters::dateRange($query, $filters);
-        $companyTypes = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $companyTypes = $query->orderBy('created_at', 'desc')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
         return view('admin.company-types.index', compact('companyTypes', 'filters', 'filterFields'));
     }

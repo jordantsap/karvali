@@ -1,4 +1,4 @@
-<form method="GET" action="{{ $action }}" class="row" style="margin-bottom:12px">
+<form method="GET" action="{{ $action }}" class="row karvali-filter-form" data-karvali-filter-form data-filter-found-label="{{ __('panel.filter_found') }}" data-filter-remove-label="{{ __('panel.filter_remove') }}" style="margin-bottom:12px">
   <div class="col-xs-6 col-sm-4 col-md-3" style="margin-bottom:8px"><label style="display:block;font-weight:normal">{{ __('panel.status') }}
   <select name="status" class="form-control"><option value="">{{ __('panel.filter_all') }}</option>
     @foreach(['Pending','Confirmed','Rejected','CanceledByAdmin','CanceledByUser'] as $st)<option value="{{ $st }}" @selected(($filters['status'] ?? '') === $st)>{{ \App\Services\StatusLabels::bookingStatus($st) }}</option>@endforeach
@@ -14,7 +14,8 @@
   <div class="col-xs-6 col-sm-4 col-md-3" style="margin-bottom:8px"><label style="display:block;font-weight:normal">{{ __('front.check_in') }} <input type="date" name="from" class="form-control" value="{{ $filters['from'] ?? '' }}"></label></div>
   <div class="col-xs-6 col-sm-4 col-md-3" style="margin-bottom:8px"><label style="display:block;font-weight:normal">{{ __('front.check_out') }} <input type="date" name="to" class="form-control" value="{{ $filters['to'] ?? '' }}"></label></div>
   <div class="col-xs-12 col-sm-8 col-md-6" style="margin-bottom:8px"><label style="display:block;font-weight:normal">{{ __('panel.filter_search') }} <input type="search" name="search" class="form-control" placeholder="{{ __('panel.search_guest') }}" value="{{ $filters['search'] ?? '' }}"></label></div>
+  @include('partials.filter-ux', ['sortOptions' => \App\Services\DashboardFilters::sortOptions(['newest','oldest','status','price_asc','price_desc','date_asc','date_desc'])])
   <div class="col-xs-12"><button class="btn btn-primary btn-sm">{{ __('panel.filter') }}</button>
-  <a href="{{ $action }}" class="btn btn-default btn-sm">{{ __('panel.clear_filters') }}</a>
-  @isset($filterTotal)<span class="text-muted" style="margin-left:8px">{{ \App\Services\DashboardFilters::any($filters ?? []) ? __('panel.filter_found') : __('panel.total_label') }}: {{ $filterTotal }}</span>@endisset</div>
+  <a href="{{ $action }}" class="btn btn-default btn-sm" data-filter-clear>{{ __('panel.clear_filters') }}</a>
+  @isset($filterTotal)<span class="text-muted" data-filter-count style="margin-left:8px">{{ \App\Services\DashboardFilters::any($filters ?? []) ? __('panel.filter_found') : __('panel.total_label') }}: {{ $filterTotal }}</span>@endisset</div>
 </form>

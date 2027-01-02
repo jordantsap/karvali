@@ -39,8 +39,9 @@ class AccommodationController extends Controller
             DashboardFilters::field('user_id', 'panel.owner', 'select', DashboardFilters::userOptions(User::orderBy('username')->get())),
             ...DashboardFilters::dateFields(),
         ];
+        \App\Services\DashboardFilters::applySort($query);
         return view('admin.accommodations.index', [
-            'accommodations' => $query->latest()->paginate(20)->withQueryString(),
+            'accommodations' => $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString(),
             'filters' => $filters, 'filterFields' => $filterFields,
         ]);
     }

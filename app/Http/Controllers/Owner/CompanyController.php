@@ -28,7 +28,8 @@ class CompanyController extends Controller
         DashboardFilters::active($query, $filters);
         DashboardFilters::exact($query, $filters, ['company_type' => 'company_type', 'delivery_enabled' => 'delivery_enabled', 'pickup_enabled' => 'pickup_enabled']);
         DashboardFilters::dateRange($query, $filters);
-        $companies = $query->latest()->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $companies = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [
             DashboardFilters::field('search', 'panel.filter_search'),
             DashboardFilters::field('company_type', 'panel.filter_category', 'select', DashboardFilters::titleOptions(CompanyType::with('translations')->get())),

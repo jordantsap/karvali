@@ -30,7 +30,8 @@ class ProductController extends Controller
         DashboardFilters::active($query, $filters);
         DashboardFilters::exact($query, $filters, ['company_id' => 'company_id', 'product_type' => 'product_type', 'sold_out' => 'sold_out']);
         DashboardFilters::dateRange($query, $filters);
-        $products = $query->orderBy('menu_sort_order')->orderByDesc('created_at')->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query, ['price_asc'=>['price','asc'],'price_desc'=>['price','desc'],'status'=>['active','desc']]);
+        $products = $query->orderBy('menu_sort_order')->orderByDesc('created_at')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [
             DashboardFilters::field('search', 'panel.filter_search'),
             DashboardFilters::field('company_id', 'panel.company', 'select', DashboardFilters::titleOptions(Company::where('user_id', auth()->id())->with('translations')->get())),
@@ -39,7 +40,8 @@ class ProductController extends Controller
             DashboardFilters::field('sold_out', 'panel.filter_sold_out', 'select', ['1' => __('panel.filter_yes'), '0' => __('panel.filter_no')]),
             ...DashboardFilters::dateFields(),
         ];
-        return view('auth.products.index', compact('products', 'filters', 'filterFields'));
+                $sortOptions = \App\Services\DashboardFilters::sortOptions(['newest','oldest','status','price_asc','price_desc']);
+return view('auth.products.index', compact('products', 'filters', 'filterFields', 'sortOptions'));
     }
 
     public function create()

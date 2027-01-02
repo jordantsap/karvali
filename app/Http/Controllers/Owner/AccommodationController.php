@@ -47,7 +47,8 @@ class AccommodationController extends Controller
         DashboardFilters::active($query, $filters);
         DashboardFilters::exact($query, $filters, ['accommodation_type_id' => 'accommodation_type_id']);
         DashboardFilters::dateRange($query, $filters);
-        $accommodations = $query->orderByDesc('created_at')->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $accommodations = $query->orderByDesc('created_at')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [
             DashboardFilters::field('search', 'panel.filter_search'),
             DashboardFilters::activeField(),

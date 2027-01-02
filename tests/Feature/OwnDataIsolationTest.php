@@ -257,6 +257,22 @@ class OwnDataIsolationTest extends TestCase
         $this->actingAs($both)->get('/owner/events?search=Club')
             ->assertOk()->assertDontSee('Club Event Alpha el', false);
 
+        // No-reload filter hooks + sort/per-page validation (server stays source of truth).
+        $cheap = $this->makeProduct($this->users['company'], $company, 'Cheap Product Alpha');
+        $cheap->forceFill(['price' => 1])->save();
+        $sorted = $this->actingAs($this->users['company'])
+            ->get('/owner/products?sort=price_asc&per_page=10')->assertOk()
+            ->assertSee('data-karvali-filter-form', false)
+            ->assertSee('data-filter-chips', false)
+            ->assertSee('data-filter-count', false)
+            ->assertSee('js/dashboard-filters.js', false)
+            ->assertDontSee('Other Product Beta el', false);
+        $this->assertTrue(strpos($sorted->getContent(), 'Cheap Product Alpha el') < strpos($sorted->getContent(), 'Own Product Alpha el'));
+        // Invalid sort/per-page fall back safely, scope unchanged.
+        $this->actingAs($this->users['company'])->get('/owner/products?sort=hack;drop&per_page=9999')
+            ->assertOk()->assertSee('Own Product Alpha el', false)->assertDontSee('Other Product Beta el', false);
+        $this->actingAs($this->users['company'])->get('/owner/products?per_page=1')
+            ->assertOk()->assertSee('Own Product Alpha el', false);
         $boxes = collect(RoleBoxes::forUser($both));
         $this->assertSame(1, $boxes->firstWhere('url', route('owner.events.index'))['count']);
         $this->assertSame(1, $boxes->firstWhere('url', route('owner.clubevents.index'))['count']);

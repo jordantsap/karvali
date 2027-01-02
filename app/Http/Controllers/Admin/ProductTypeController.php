@@ -20,7 +20,8 @@ class ProductTypeController extends Controller
         $query = ProductType::withTranslation()->withCount(['products', 'optionTemplateGroups']);
         DashboardFilters::search($query, $filters);
         DashboardFilters::dateRange($query, $filters);
-        $productTypes = $query->orderBy('created_at', 'desc')->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $productTypes = $query->orderBy('created_at', 'desc')->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), ...DashboardFilters::dateFields()];
         return view('admin.product-types.index', compact('productTypes', 'filters', 'filterFields'));
     }

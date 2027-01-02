@@ -34,7 +34,8 @@ class VenueController extends Controller
         DashboardFilters::search($query, $filters, ['email', 'telephone']);
         DashboardFilters::active($query, $filters);
         DashboardFilters::dateRange($query, $filters);
-        $venues = $query->latest()->paginate(20)->withQueryString();
+        \App\Services\DashboardFilters::applySort($query);
+        $venues = $query->latest()->paginate(\App\Services\DashboardFilters::perPage())->withQueryString();
         $filterFields = [DashboardFilters::field('search', 'panel.filter_search'), DashboardFilters::activeField(), ...DashboardFilters::dateFields()];
         return view('auth.venues.index', compact('venues', 'filters', 'filterFields'));
     }
