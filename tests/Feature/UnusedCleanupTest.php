@@ -38,7 +38,7 @@ class UnusedCleanupTest extends TestCase
 
     public function test_live_public_pages_still_work()
     {
-        $this->get('/')->assertOk()->assertSee('home-buy-products', false);
+        $this->get('/')->assertOk()->assertDontSee('home-buy-products', false)->assertSee('data-live-search', false);
         $this->get('/markets')->assertOk()->assertSee('Buy products')->assertSee('How to buy');
         $this->get('/login')->assertOk()->assertSee(__('front.login'));
         $this->get('/customer/register')->assertOk()->assertSee(__('front.customer_register'));

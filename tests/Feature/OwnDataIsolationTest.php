@@ -265,6 +265,10 @@ class OwnDataIsolationTest extends TestCase
             ->assertSee('data-karvali-filter-form', false)
             ->assertSee('data-filter-chips', false)
             ->assertSee('data-filter-count', false)
+            ->assertSee('data-filter-toggle', false)
+            ->assertSee('aria-expanded="true"', false)
+            ->assertSee('data-filter-fields', false)
+            ->assertSee('data-filter-active-count', false)
             ->assertSee('js/dashboard-filters.js', false)
             ->assertDontSee('Other Product Beta el', false);
         $this->assertTrue(strpos($sorted->getContent(), 'Cheap Product Alpha el') < strpos($sorted->getContent(), 'Own Product Alpha el'));

@@ -629,6 +629,10 @@ return [
     'filter_retry' => 'Retry',
     'filter_remove' => 'Remove filter',
     'filter_mine' => 'Mine',
+    'filters' => 'Filters',
+    'filters_active' => ':count active filters',
+    'filters_show' => 'Show filters',
+    'filters_hide' => 'Hide filters',
     'venue' => 'Venue',
     'group' => 'Club',
 ];

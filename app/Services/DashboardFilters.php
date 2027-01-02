@@ -23,11 +23,17 @@ class DashboardFilters
 
     public static function any(array $filters): bool
     {
+        return self::activeCount($filters) > 0;
+    }
+
+    public static function activeCount(array $filters): int
+    {
+        $count = 0;
         foreach ($filters as $key => $value) {
             if (in_array($key, ['sort', 'per_page', 'page'], true)) continue;
-            if ($value !== '' && $value !== null) return true;
+            if ($value !== '' && $value !== null) $count++;
         }
-        return false;
+        return $count;
     }
 
     /** Exact-match criteria: param => column (whitelisted by controller). */

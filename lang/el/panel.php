@@ -629,6 +629,10 @@ return [
     'filter_retry' => 'Ξανά',
     'filter_remove' => 'Αφαίρεση φίλτρου',
     'filter_mine' => 'Δικά μου',
+    'filters' => 'Φίλτρα',
+    'filters_active' => ':count ενεργά φίλτρα',
+    'filters_show' => 'Εμφάνιση φίλτρων',
+    'filters_hide' => 'Απόκρυψη φίλτρων',
     'venue' => 'Χώρος',
     'group' => 'Κλαμπ',
 ];

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('lang/{language}', ['as' => 'lang.switch', 'uses' => 'LanguageController@switchLang']);
 
 Route::get('search', 'SearchController@getresults')->name('searchresults');
+Route::get('search/suggestions', 'SearchController@suggestions')->name('search.suggestions')->middleware('throttle:120,1');
 
 Route::middleware(['guest'])->group(function() {
     // Όλοι οι ρόλοι, και Customer: ένα σκέτο /login. Μετά: όλοι dashboard.

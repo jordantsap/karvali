@@ -40,14 +40,29 @@
     return text + ': ' + value;
   }
 
+  function updateActiveCount(f, count) {
+    var badge = f.querySelector('[data-filter-active-count]');
+    if (badge) {
+      badge.textContent = String(count);
+      badge.style.display = count > 0 ? '' : 'none';
+    }
+    var text = f.querySelector('[data-filter-active-text]');
+    var toggle = f.querySelector('[data-filter-toggle]');
+    if (text && toggle && toggle.dataset.filterActiveLabel) {
+      text.textContent = toggle.dataset.filterActiveLabel.replace('__COUNT__', String(count));
+    }
+  }
+
   function buildChips(f) {
     var box = f.querySelector('[data-filter-chips]');
     if (!box) return;
     box.innerHTML = '';
+    var activeCount = 0;
     Array.prototype.forEach.call(f.elements, function (el) {
       if (!el.name || ['sort', 'per_page', 'page'].indexOf(el.name) !== -1) return;
       if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
       if (!String(el.value || '').trim()) return;
+      activeCount++;
       var chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'btn btn-xs btn-info';
@@ -61,6 +76,38 @@
       });
       box.appendChild(chip);
     });
+    updateActiveCount(f, activeCount);
+  }
+
+  function filterStorageKey() {
+    return 'karvali.filters.' + window.location.pathname;
+  }
+
+  function setFiltersExpanded(f, expanded, remember) {
+    var fields = f.querySelector('[data-filter-fields]');
+    var toggle = f.querySelector('[data-filter-toggle]');
+    if (!fields || !toggle) return;
+    fields.hidden = !expanded;
+    fields.style.display = expanded ? '' : 'none';
+    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    toggle.setAttribute('aria-label', expanded
+      ? (toggle.dataset.filterHideLabel || 'Hide filters')
+      : (toggle.dataset.filterShowLabel || 'Show filters'));
+    var chevron = toggle.querySelector('[data-filter-chevron]');
+    if (chevron) {
+      chevron.className = 'glyphicon glyphicon-chevron-' + (expanded ? 'up' : 'down');
+    }
+    if (remember) {
+      try { window.localStorage.setItem(filterStorageKey(), expanded ? '1' : '0'); } catch (e) {}
+    }
+  }
+
+  function initFilterToggle(f) {
+    if (!f || !f.querySelector('[data-filter-toggle]')) return;
+    var stored = null;
+    try { stored = window.localStorage.getItem(filterStorageKey()); } catch (e) {}
+    var expanded = stored !== null ? stored === '1' : window.innerWidth >= 768;
+    setFiltersExpanded(f, expanded, false);
   }
 
   function setLoading(f, on) {
@@ -172,6 +219,12 @@
   document.addEventListener('click', function (event) {
     var f = form();
     if (!f) return;
+    var toggle = event.target.closest ? event.target.closest('[data-filter-toggle]') : null;
+    if (toggle && f.contains(toggle)) {
+      event.preventDefault();
+      setFiltersExpanded(f, toggle.getAttribute('aria-expanded') !== 'true', true);
+      return;
+    }
     var clear = event.target.closest ? event.target.closest('[data-filter-clear]') : null;
     if (clear && f.contains(clear)) {
       event.preventDefault();
@@ -212,6 +265,6 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     var f = form();
-    if (f) { buildChips(f); reinit(wrapperOf(f)); }
+    if (f) { initFilterToggle(f); buildChips(f); reinit(wrapperOf(f)); }
   });
 })();

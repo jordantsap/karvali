@@ -1,5 +1,8 @@
 @if(!empty($filterFields))
 <form method="GET" action="{{ $filterAction ?? url()->current() }}" class="row karvali-filter-form" data-karvali-filter-form data-filter-found-label="{{ __('panel.filter_found') }}" data-filter-remove-label="{{ __('panel.filter_remove') }}" style="margin-bottom:12px">
+  @php $filterFieldsId = 'karvali-filter-fields-' . substr(md5(($filterAction ?? url()->current()) . request()->path()), 0, 10); @endphp
+  @include('partials.filter-toggle', ['filterFieldsId' => $filterFieldsId, 'filterClearUrl' => ($filterAction ?? url()->current())])
+  <div class="col-xs-12" id="{{ $filterFieldsId }}" data-filter-fields><div class="row">
   @foreach($filterFields as $field)
     <div class="col-xs-6 col-sm-4 col-md-3" style="margin-bottom:8px">
       <label style="display:block;font-weight:normal">{{ __($field['label']) }}
@@ -19,12 +22,10 @@
     </div>
   @endforeach
   @include('partials.filter-ux')
-  <div class="col-xs-12" style="margin-bottom:4px">
+  <div class="col-xs-12" data-filter-actions style="margin-bottom:4px">
     <button class="btn btn-primary btn-sm">{{ __('panel.filter') }}</button>
-    <a href="{{ $filterAction ?? url()->current() }}" class="btn btn-default btn-sm" data-filter-clear>{{ __('panel.clear_filters') }}</a>
-    @isset($filterTotal)
-      <span class="text-muted" data-filter-count style="margin-left:8px">{{ \App\Services\DashboardFilters::any($filters ?? []) ? __('panel.filter_found') : __('panel.total_label') }}: {{ $filterTotal }}</span>
-    @endisset
   </div>
+  </div></div>
+  @include('partials.filter-status')
 </form>
 @endif
