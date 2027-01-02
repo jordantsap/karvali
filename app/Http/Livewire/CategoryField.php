@@ -105,8 +105,13 @@ class CategoryField extends Component
         if (!$this->productId) {
             return;
         }
-        $product = Product::with('attributes')->find($this->productId);
+        $product = Product::with('attributes', 'company')->find($this->productId);
         if (!$product) {
+            return;
+        }
+        $user = auth()->user();
+        if (!$user || (!$user->hasAnyRole(['Super-Admin', 'Admin'])
+            && (int) ($product->company?->user_id ?? $product->user_id) !== (int) $user->id)) {
             return;
         }
         if (!$this->productType && $product->product_type) {
@@ -114,7 +119,8 @@ class CategoryField extends Component
             $this->loadDependent();
         }
         foreach ($product->attributes as $attribute) {
-            if ((int) $attribute->product_type_id !== (int) $this->productType) {
+            if ((int) $attribute->product_type_id !== (int) $this->productType
+                || !$this->attributes->contains('id', (int) $attribute->id)) {
                 continue;
             }
             $this->inputs[] = (int) $attribute->id;
@@ -126,7 +132,7 @@ class CategoryField extends Component
     private function loadDependent(): void
     {
         $this->attributes = $this->productType
-            ? Attribute::withTranslation()
+            ? Attribute::visibleTo(auth()->user())->withTranslation()
                 ->where('product_type_id', $this->productType)
                 ->orderBy('id')
                 ->get()

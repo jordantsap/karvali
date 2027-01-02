@@ -152,7 +152,7 @@ class EfoodFields
                 }
                 if (!$ids) return;
                 $productType = $request?->input('product_type');
-                $valid = Attribute::whereIn('id', $ids)
+                $valid = Attribute::visibleTo(auth()->user())->whereIn('id', $ids)
                     ->when($productType, fn ($q) => $q->where('product_type_id', $productType))
                     ->pluck('id')->map(fn ($id) => (int) $id)->all();
                 if (!$productType || array_diff($ids, $valid)) {
@@ -218,7 +218,7 @@ class EfoodFields
     {
         if (!$request->exists('attributevalue') && !$request->boolean('attributevalue_present')) return;
         if ($replace) AttributeProduct::where('product_id', $product->id)->delete();
-        $validIds = Attribute::where('product_type_id', $product->product_type)
+        $validIds = Attribute::visibleTo(auth()->user())->where('product_type_id', $product->product_type)
             ->pluck('id')->map(fn ($id) => (int) $id)->all();
         foreach ((array) $request->input('attributevalue', []) as $attributeId => $value) {
             $attributeId = (int) $attributeId;

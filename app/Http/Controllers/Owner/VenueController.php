@@ -130,7 +130,7 @@ class VenueController extends Controller
     public function show(Venue $venue)
     {
         $this->authorizeOwnership($venue->user_id);
-        $venue = Venue::with('events')->withTranslation()->find($venue->id)->first();
+        $venue = Venue::with(['events' => fn ($q) => $q->where('user_id', auth()->id())])->withTranslation()->findOrFail($venue->id);
 
         return view('auth.venues.show', compact('venue'));
     }

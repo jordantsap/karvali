@@ -442,7 +442,7 @@ class OwnershipPhase1Test extends TestCase
         $this->actingAs($this->users['customer'])->post('/owner/clubevents', [])->assertForbidden();
     }
 
-    public function test_posts_view_others_but_create_and_edit_only_own()
+    public function test_posts_blogger_own_only_admin_super_all_create_and_edit_only_own()
     {
         app()->setLocale('el');
         $posts = [];
@@ -452,12 +452,24 @@ class OwnershipPhase1Test extends TestCase
 
         foreach (['blogger', 'admin', 'super'] as $name) {
             $user = $this->users[$name];
-            $this->actingAs($user)->get('/manage/posts')->assertOk()
-                ->assertSee('Blogger Post el', false)
-                ->assertSee('Admin Post el', false)
-                ->assertSee('Super Post el', false);
+            $list = $this->actingAs($user)->get('/manage/posts')->assertOk();
+            if ($name === 'blogger') {
+                $list->assertSee('Blogger Post el', false)
+                    ->assertDontSee('Admin Post el', false)
+                    ->assertDontSee('Super Post el', false);
+            } else {
+                $list->assertSee('Blogger Post el', false)
+                    ->assertSee('Admin Post el', false)
+                    ->assertSee('Super Post el', false);
+            }
             foreach ($posts as $ownerName => $post) {
-                $this->actingAs($user)->get('/manage/posts/' . $post->id)->assertOk();
+                if ($name === 'blogger' && $ownerName !== $name) {
+                    $this->actingAs($user)->get('/manage/posts/' . $post->id)->assertForbidden();
+                    $this->actingAs($user)->delete('/manage/posts/' . $post->id)->assertForbidden();
+                    $this->assertDatabaseHas('posts', ['id' => $post->id]);
+                } else {
+                    $this->actingAs($user)->get('/manage/posts/' . $post->id)->assertOk();
+                }
                 if ($ownerName === $name) {
                     $this->actingAs($user)->get('/manage/posts/' . $post->id . '/edit')->assertOk();
                 } else {
@@ -507,7 +519,7 @@ class OwnershipPhase1Test extends TestCase
         }
     }
 
-    public function test_company_owner_views_global_and_other_attributes_read_only()
+    public function test_company_owner_views_only_global_and_own_attributes()
     {
         // created_by must match users.id exactly (increments = INT
         // UNSIGNED); a BIGINT foreignId breaks the MySQL foreign key.
@@ -550,10 +562,10 @@ class OwnershipPhase1Test extends TestCase
 
         $this->actingAs($owner)->get('/owner/attributes')->assertOk()
             ->assertSee('Global Attribute el', false)
-            ->assertSee('Other Attribute el', false)
+            ->assertDontSee('Other Attribute el', false)
             ->assertSee('Own Attribute el', false)
             ->assertSee('href="' . url('/owner/attributes/' . $global->id) . '"', false)
-            ->assertSee('href="' . url('/owner/attributes/' . $other->id) . '"', false)
+            ->assertDontSee('href="' . url('/owner/attributes/' . $other->id) . '"', false)
             ->assertSee('href="' . url('/owner/attributes/' . $own->id . '/edit') . '"', false)
             ->assertSee('action="' . url('/owner/attributes/' . $own->id) . '"', false)
             ->assertDontSee('href="' . url('/owner/attributes/' . $global->id . '/edit') . '"', false)
@@ -561,9 +573,12 @@ class OwnershipPhase1Test extends TestCase
             ->assertDontSee('href="' . url('/owner/attributes/' . $other->id . '/edit') . '"', false)
             ->assertDontSee('action="' . url('/owner/attributes/' . $other->id) . '"', false);
 
+        $this->actingAs($owner)->get('/owner/attributes/' . $other->id)->assertForbidden();
         foreach ([$global, $other] as $readOnly) {
-            $this->actingAs($owner)->get('/owner/attributes/' . $readOnly->id)->assertOk()
-                ->assertDontSee('href="' . url('/owner/attributes/' . $readOnly->id . '/edit') . '"', false);
+            if ($readOnly->id === $global->id) {
+                $this->actingAs($owner)->get('/owner/attributes/' . $readOnly->id)->assertOk()
+                    ->assertDontSee('href="' . url('/owner/attributes/' . $readOnly->id . '/edit') . '"', false);
+            }
             $this->actingAs($owner)->get('/owner/attributes/' . $readOnly->id . '/edit')->assertForbidden();
             $this->actingAs($owner)->patch('/owner/attributes/' . $readOnly->id, [
                 'product_type' => $this->productType->id,

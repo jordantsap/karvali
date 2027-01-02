@@ -187,8 +187,8 @@ class MenuRolesTest extends TestCase
             ],
             'Accommodation/Rooms Owner' => [
                 '/owner/accommodations' => 'panel.accommodations', '/owner/rooms' => 'panel.rooms',
-                '/owner/bookings' => 'front.my_bookings', '/owner/room-types' => 'panel.room_types',
-                '/owner/amenities' => 'panel.amenities', '/manage/my-membership' => 'panel.my_membership',
+                '/owner/bookings' => 'front.my_bookings', '/owner/room-types' => 'panel.system_room_types',
+                '/owner/amenities' => 'panel.system_amenities', '/manage/my-membership' => 'panel.my_membership',
             ],
             'Venue/Events Owner' => [
                 '/owner/venues' => 'panel.venues', '/owner/events' => 'front.events', '/manage/my-membership' => 'panel.my_membership',

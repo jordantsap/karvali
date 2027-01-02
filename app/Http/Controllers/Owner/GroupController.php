@@ -114,7 +114,7 @@ class GroupController extends Controller
     {
         $this->authorizeOwnership($group->user_id);
       $categories = GroupType::all();
-      $group = Group::with('category')->whereTranslation('slug',$group->slug)->first();
+      $group = Group::with('category')->whereKey($group->id)->where('user_id', auth()->id())->firstOrFail();
 
         return view('auth.groups.group', compact('group','categories'));
     }

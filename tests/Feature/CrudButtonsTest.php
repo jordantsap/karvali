@@ -88,7 +88,7 @@ class CrudButtonsTest extends TestCase
         return $post;
     }
 
-    public function test_blogger_sees_create_and_only_own_post_actions()
+    public function test_blogger_sees_create_and_only_own_posts()
     {
         app()->setLocale('el');
         $blogger = $this->makeUser('blogger1', 'Blogger');
@@ -101,8 +101,8 @@ class CrudButtonsTest extends TestCase
             ->assertSee(__('panel.add_new'), false)
             ->assertSee('href="' . url('/manage/posts/' . $mine->id . '/edit') . '"', false)
             ->assertSee('action="' . url('/manage/posts/' . $mine->id) . '"', false)
-            ->assertSee('Theirs el', false)
-            ->assertSee('href="' . url('/manage/posts/' . $theirs->id) . '"', false)
+            ->assertDontSee('Theirs el', false)
+            ->assertDontSee('href="' . url('/manage/posts/' . $theirs->id) . '"', false)
             ->assertDontSee('href="' . url('/manage/posts/' . $theirs->id . '/edit') . '"', false);
 
         $this->actingAs($blogger)->get('/manage/posts/create')->assertOk();

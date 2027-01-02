@@ -22,8 +22,10 @@ class PostController extends Controller
      */
     public function index()
     {
-      // Blogger/Admin/Super-Admin βλέπουν όλα τα posts.
-      $posts = Post::orderBy('id', 'DESC')->paginate(10);
+      // Admin/Super-Admin βλέπουν όλα· Blogger μόνο δικά του.
+      $posts = Post::when(!auth()->user()->hasAnyRole(['Super-Admin', 'Admin']),
+              fn ($q) => $q->where('user_id', auth()->id()))
+          ->orderBy('id', 'DESC')->paginate(10);
       return view('admin.posts.index', compact('posts'));
     }
 
@@ -93,6 +95,8 @@ class PostController extends Controller
     public function show($id)
     {
       $post = Post::findOrFail($id);
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin', 'Admin'])
+          || (int) $post->user_id === (int) auth()->id(), 403);
       $category = $post->category;
         return view('admin.posts.post', compact('post', 'category'));
     }
@@ -171,7 +175,7 @@ class PostController extends Controller
     {
       $post = Post::findOrFail($id);
         $beforeNotification = ChangeNotification::snapshot($post);
-      abort_unless(auth()->user()->can('delete-posts')
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin', 'Admin'])
           || (int) $post->user_id === (int) auth()->id(), 403);
        $post->delete();
        $notification = ChangeNotification::deleted('post', $post, $beforeNotification ?? null);

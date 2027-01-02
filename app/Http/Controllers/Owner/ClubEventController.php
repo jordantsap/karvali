@@ -34,7 +34,7 @@ class ClubEventController extends Controller
      */
     public function index()
     {
-        $events = Event::where('user_id', auth()->user()->id)
+        $events = Event::where('user_id', auth()->user()->id)->whereNotNull('group_id')
             ->withTranslation()
             ->paginate();
         return view('auth.club-events.index', compact('events'));
@@ -138,6 +138,7 @@ class ClubEventController extends Controller
     public function show(Event $clubevent)
     {
         $this->authorizeOwnership($clubevent->user_id);
+        abort_if(empty($clubevent->group_id), 404);
 //        $clubevent = Event::withTranslation()->get();//where('user_id','==', auth()->id());
 
         return view('auth.club-events.event', compact('clubevent'));
@@ -152,6 +153,7 @@ class ClubEventController extends Controller
     public function edit(Event $clubevent)
     {
         $this->authorizeOwnership($clubevent->user_id);
+        abort_if(empty($clubevent->group_id), 404);
 
         return view('auth.club-events.edit', compact('clubevent'));
     }
@@ -167,6 +169,7 @@ class ClubEventController extends Controller
     {
         $beforeNotification = ChangeNotification::snapshot($event);
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->group_id), 404);
         $imageFields = GetInputsHelper::imageFields();
 
         if ($request->filled('group_id')) $this->authorizeOwnership(Group::find($request->group_id)?->user_id);
@@ -220,6 +223,7 @@ class ClubEventController extends Controller
     {
         $event = Event::findOrFail($id);
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->group_id), 404);
         $beforeNotification = \App\Services\ChangeNotification::snapshot($event);
         $event->delete();
         $notification = \App\Services\ChangeNotification::deleted('club_event', $event, $beforeNotification);

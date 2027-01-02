@@ -145,8 +145,8 @@ class AccommodationController extends Controller
     {
         $this->authorizeOwnership($accommodation->user_id);
         $accommodation = Accommodation::with('accommodationType','amenities')
-            ->whereTranslation('slug',$accommodation->slug)
-            ->first();
+            ->whereKey($accommodation->id)->where('user_id', auth()->id())
+            ->firstOrFail();
 
 //        $room = $accommodation->has('rooms');
 

@@ -53,7 +53,7 @@ class AttributeController extends Controller
             $attribute = Attribute::create([
                 'product_type_id' => $data['product_type'],
                 'attribute_type_id' => $data['attribute_type'],
-                'created_by' => auth()->id(),
+                'created_by' => null,
             ]);
             $this->fillTitles($attribute, $data);
             $attribute->save();

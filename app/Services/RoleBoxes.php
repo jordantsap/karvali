@@ -71,7 +71,7 @@ class RoleBoxes
             $add('front.events', Event::count(), 'admin.events.index');
         }
         if ($user->hasRole('Blogger')) {
-            $add('panel.posts', Post::count(), 'admin.posts.index');
+            $add('panel.posts', $user->posts()->count(), 'admin.posts.index');
         }
         if ($user->hasRole('Customer')) {
             $add('front.my_bookings', $user->bookings()->count(), 'admin.my-bookings');
@@ -92,22 +92,22 @@ class RoleBoxes
             $add('front.products', $user->products()->count(), 'owner.products.index');
             $add('front.my_orders', Order::whereHas('company', fn ($q) => $q->where('user_id', $user->id))->count(), 'owner.orders.index');
             $add('panel.pro_orders', Order::where('status', 'Pending')->whereHas('company', fn ($q) => $q->where('user_id', $user->id))->count(), 'owner.pro-orders.index');
-            $add('panel.attributes', Attribute::count(), 'owner.attributes.index');
+            $add('panel.attributes', Attribute::visibleTo($user)->count(), 'owner.attributes.index');
         }
         if ($user->hasRole('Accommodation/Rooms Owner')) {
             $add('panel.accommodations', $user->accommodations()->count(), 'owner.accommodations.index');
             $add('panel.rooms', $user->rooms()->count(), 'owner.rooms.index');
             $add('front.my_bookings', Booking::whereHas('room.accommodation', fn ($q) => $q->where('user_id', $user->id))->count(), 'owner.bookings.index');
-            $add('panel.room_types', RoomType::count(), 'owner.room-types.index');
-            $add('panel.amenities', Amenity::count(), 'owner.amenities.index');
+            $add('panel.system_room_types', RoomType::count(), 'owner.room-types.index');
+            $add('panel.system_amenities', Amenity::count(), 'owner.amenities.index');
         }
         if ($user->hasRole('Venue/Events Owner')) {
             $add('panel.venues', $user->venues()->count(), 'owner.venues.index');
-            $add('front.events', $user->events()->count(), 'owner.events.index');
+            $add('front.events', $user->events()->whereNotNull('venue_id')->count(), 'owner.events.index');
         }
         if ($user->hasRole('Group/Events Owner')) {
             $add('front.groups', $user->groups()->count(), 'owner.groups.index');
-            $add('front.events', Event::where('user_id', $user->id)->count(), 'owner.clubevents.index');
+            $add('front.events', Event::where('user_id', $user->id)->whereNotNull('group_id')->count(), 'owner.clubevents.index');
         }
 
         return $boxes;

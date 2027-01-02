@@ -33,7 +33,7 @@ class EventController extends Controller
      */
     public function index()
     {
-        $events = Event::where('user_id', auth()->user()->id)
+        $events = Event::where('user_id', auth()->user()->id)->whereNotNull('venue_id')
             ->withTranslation()
             ->paginate();
 
@@ -139,6 +139,7 @@ class EventController extends Controller
     public function show(Event $event)
     {
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->venue_id), 404);
         return view('auth.events.event', compact('event'));
     }
 
@@ -151,6 +152,7 @@ class EventController extends Controller
     public function edit(Event $event)
     {
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->venue_id), 404);
         return view('auth.events.edit', compact('event'));
     }
 
@@ -165,6 +167,7 @@ class EventController extends Controller
     {
         $beforeNotification = ChangeNotification::snapshot($event);
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->venue_id), 404);
         $imageFields = GetInputsHelper::imageFields();
 
         if ($request->filled('venue_id')) $this->authorizeOwnership(Venue::find($request->venue_id)?->user_id);
@@ -218,6 +221,7 @@ class EventController extends Controller
     {
         $beforeNotification = ChangeNotification::snapshot($event);
         $this->authorizeOwnership($event->user_id);
+        abort_if(empty($event->venue_id), 404);
         Event::where('id',$event->id)->delete();
         $notification = ChangeNotification::deleted('event', $event, $beforeNotification ?? null);
         return redirect(route('owner.events.index'))->with($notification);

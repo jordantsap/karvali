@@ -46,13 +46,13 @@
 </li>
 
 <li><a href="{{ route('owner.bookings.index') }}"><i class="fas fa-calendar-check"></i> <span>{{ __('front.my_bookings') }}</span></a></li>
-<li><a href="{{ route('owner.room-types.index') }}"><i class="fas fa-list"></i> <span>{{ __('panel.room_types') }}</span></a></li>
+<li><a href="{{ route('owner.room-types.index') }}"><i class="fas fa-list"></i> <span>{{ __('panel.system_room_types') }}</span></a></li>
 @hasanyrole('Super-Admin|Admin')
 <li><a href="{{ route('owner.room-types.create') }}"><i class="fas fa-plus-circle"></i> <span>{{ __('panel.create_room_type') }}</span></a>
 </li>
 @endhasanyrole
 
-<li><a href="{{ route('owner.amenities.index') }}"><i class="fas fa-concierge-bell"></i> <span>{{ __('panel.amenities') }}</span></a></li>
+<li><a href="{{ route('owner.amenities.index') }}"><i class="fas fa-concierge-bell"></i> <span>{{ __('panel.system_amenities') }}</span></a></li>
 @hasanyrole('Super-Admin|Admin')
 <li><a href="{{ route('owner.amenities.create') }}"><i class="fas fa-plus-circle"></i> <span>{{ __('panel.create_amenity') }}</span></a>
 </li>

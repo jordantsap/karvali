@@ -278,6 +278,8 @@ return [
     'roles' => 'Roles',
     'room_category' => 'Room Category',
     'room_types' => 'Room Types',
+    'system_room_types' => 'Room Types (system choices)',
+    'system_amenities' => 'Amenities (system choices)',
     'room_types_list' => 'Room Types List',
     'rooms_list' => 'Rooms List',
     'sales' => 'Sales',

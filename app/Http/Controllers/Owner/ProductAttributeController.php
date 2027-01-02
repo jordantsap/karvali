@@ -23,7 +23,7 @@ class ProductAttributeController extends Controller
      */
     public function index()
     {
-        $productAttributes = ProductAttribute::all();
+        $productAttributes = ProductAttribute::whereHas('product', fn ($q) => $q->where('user_id', auth()->id()))->get();
 
         return view('auth.product-attributes.index',compact('productAttributes'));
     }
@@ -36,7 +36,7 @@ class ProductAttributeController extends Controller
     public function create()
     {
         $products = Product::where('user_id', auth()->id())->get();
-        $attributes = Attribute::all();
+        $attributes = Attribute::visibleTo(auth()->user())->get();
 
         return view('auth.product-attributes.create',compact('products','attributes'));
     }

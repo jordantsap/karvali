@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 class AttributeController extends Controller
 {
     // Product attributes: Super-Admin/Admin + Company/Products Owner.
-    // Company Owner βλέπει global + δικά του, αλλά αλλάζει/διαγράφει μόνο δικά του.
+    // Company Owner βλέπει μόνο global + δικά του, αλλάζει/διαγράφει μόνο δικά του.
     public function __construct()
     {
         $this->middleware('role:Super-Admin|Admin|Company/Products Owner');
@@ -34,7 +34,7 @@ class AttributeController extends Controller
      */
     public function index()
     {
-        $attributes = Attribute::with(['translations', 'productType.translations', 'attributeType'])->orderBy('id')->get();
+        $attributes = Attribute::visibleTo(auth()->user())->with(['translations', 'productType.translations', 'attributeType'])->orderBy('id')->get();
 
         return view('auth.attributes.index', compact('attributes'));
     }
@@ -65,7 +65,8 @@ class AttributeController extends Controller
             $attribute = Attribute::create([
                 'product_type_id' => $data['product_type'],
                 'attribute_type_id' => $data['attribute_type'],
-                'created_by' => auth()->id(),
+                // Admin/Super-Admin δημιουργούν global system attribute.
+                'created_by' => auth()->user()->hasAnyRole(['Super-Admin', 'Admin']) ? null : auth()->id(),
             ]);
             $this->fillTitles($attribute, $data);
             $attribute->save();
@@ -83,6 +84,7 @@ class AttributeController extends Controller
      */
     public function show(Attribute $attribute)
     {
+        abort_unless($attribute->canBeViewedBy(auth()->user()), 403);
         $attribute->load(['translations', 'productType.translations', 'attributeType']);
         return view('auth.attributes.show', compact('attribute'));
     }

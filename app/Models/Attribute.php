@@ -46,6 +46,25 @@ class Attribute extends Model implements TranslatableContract
             || ($this->created_by !== null && (int) $this->created_by === (int) $user->id)
         ));
     }
+
+    /** Admin/Super-Admin βλέπουν όλα· owner μόνο δικά του + global (created_by null). */
+    public function scopeVisibleTo($query, ?User $user)
+    {
+        if ($user && $user->hasAnyRole(['Super-Admin', 'Admin'])) return $query;
+        return $query->where(function ($q) use ($user) {
+            $q->whereNull('created_by');
+            if ($user) $q->orWhere('created_by', $user->id);
+        });
+    }
+
+    public function canBeViewedBy(?User $user): bool
+    {
+        return (bool) ($user && (
+            $user->hasAnyRole(['Super-Admin', 'Admin'])
+            || $this->created_by === null
+            || (int) $this->created_by === (int) $user->id
+        ));
+    }
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(Product::class)
