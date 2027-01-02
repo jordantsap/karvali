@@ -40,6 +40,7 @@ class MembershipPricingTest extends TestCase{use RefreshDatabase;
   $m=Membership::create(['user_id'=>$owner->id,'plan_id'=>$this->plan()->id,'start_date'=>now(),'end_date'=>now()->addDays(30),'status'=>'active']);
   // Admin: extend + view remain, destructive buttons hidden, routes forbidden.
   $this->actingAs($admin)->get('/manage/memberships')->assertOk()
+   ->assertSee('name="plan_id"',false)->assertSee('value="'.$m->plan_id.'"',false)->assertSee('Main',false)
    ->assertSee(__('panel.extend'),false)->assertSee(__('panel.view_user'),false)
    ->assertDontSee(__('panel.block_user'),false)->assertDontSee(__('panel.delete_user'),false)
    ->assertDontSee(__('panel.cancel_membership'),false);

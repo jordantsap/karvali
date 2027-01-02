@@ -141,14 +141,20 @@ class DashboardFilters
         ];
     }
 
-    /** id => translated title options for a select. */
-    public static function titleOptions($items): array
+    /** id => translated field options for a select (never pluck translated columns). */
+    public static function translatedOptions($items, string $field = 'title'): array
     {
         $options = [];
         foreach ($items as $item) {
-            $options[(string) $item->id] = TranslationFallback::value($item, 'title') ?: ('#' . $item->id);
+            $options[(string) $item->id] = TranslationFallback::value($item, $field) ?: ('#' . $item->id);
         }
         return $options;
+    }
+
+    /** id => translated title options for a select. */
+    public static function titleOptions($items): array
+    {
+        return self::translatedOptions($items, 'title');
     }
 
     public static function userOptions($users): array

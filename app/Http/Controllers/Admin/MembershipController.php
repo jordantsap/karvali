@@ -4,11 +4,11 @@ use App\Services\DashboardFilters; use Illuminate\Http\Request;
 class MembershipController extends Controller{
  public function index(Request $r){
   $filters=DashboardFilters::values($r,['search','status','plan_id','payment_status','payment_method','from','to']);
-  $q=Membership::with(['user','plan'])->latest('end_date');
+  $q=Membership::with(['user','plan.translations'])->latest('end_date');
   DashboardFilters::exact($q,$filters,['status'=>'status','plan_id'=>'plan_id']);
   DashboardFilters::dateRange($q,$filters,'end_date');
   if($filters['search']!=='') DashboardFilters::searchRelation($q,$filters,'user',['fullname','username','email']);
-  $pq=Payment::with(['user','membership.plan'])->latest();
+  $pq=Payment::with(['user','membership.plan.translations'])->latest();
   DashboardFilters::exact($pq,$filters,['payment_status'=>'status','payment_method'=>'method']);
   DashboardFilters::dateRange($pq,$filters,'payment_date');
   if($filters['search']!=='') DashboardFilters::searchRelation($pq,$filters,'user',['fullname','username','email']);
@@ -16,7 +16,7 @@ class MembershipController extends Controller{
   $filterFields=[
    DashboardFilters::field('search','panel.filter_search'),
    DashboardFilters::field('status','panel.status','select',['active'=>__('panel.status_active'),'pending'=>__('panel.status_pending'),'expired'=>__('panel.status_expired'),'cancelled'=>__('panel.status_cancelled')]),
-   DashboardFilters::field('plan_id','panel.filter_plan','select',Plan::orderBy('id')->pluck('name','id')->mapWithKeys(fn($v,$k)=>[(string)$k=>$v])->all()),
+   DashboardFilters::field('plan_id','panel.filter_plan','select',DashboardFilters::translatedOptions(Plan::with('translations')->orderBy('id')->get(),'name')),
    DashboardFilters::field('payment_status','panel.payment_status','select',['pending'=>__('panel.status_pending'),'paid'=>__('panel.status_paid')]),
    DashboardFilters::field('payment_method','panel.payment_method','select',['cash'=>__('panel.payment_method_cash'),'bank_transfer'=>__('panel.payment_method_bank_transfer')]),
    ...DashboardFilters::dateFields(),
