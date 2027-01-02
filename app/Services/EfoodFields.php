@@ -54,7 +54,7 @@ class EfoodFields
             'attributevalue.*' => 'nullable|string|max:255',
         ];
         foreach (['el', 'en'] as $locale) {
-            $rules[$locale . '.title'] = ($creating && $locale === 'el' ? 'required' : 'nullable') . '|string|max:255';
+            $rules[$locale . '.title'] = ($creating && $locale === 'el' ? 'required_without:title' : 'nullable') . '|string|max:255';
             $rules[$locale . '.meta_description'] = 'nullable|string|max:500';
             $rules[$locale . '.meta_keywords'] = 'nullable|string|max:500';
             $rules[$locale . '.description'] = 'nullable|string|max:20000';
@@ -82,6 +82,7 @@ class EfoodFields
             }
         }
         if ($product->price === null) $product->price = 0;
+        if ($product->sku === null) $product->sku = '';
         if ($product->stock === null) $product->stock = 1;
         if (!$product->unit_type) $product->unit_type = 'piece';
         if ($product->vat_rate === null) $product->vat_rate = 24;
@@ -153,7 +154,7 @@ class EfoodFields
             $rules['opening_hours.' . $day . '.to'] = 'nullable|date_format:H:i';
         }
         foreach (['el', 'en'] as $locale) {
-            $rules[$locale . '.title'] = ($creating && $locale === 'el' ? 'required' : 'nullable') . '|string|max:255';
+            $rules[$locale . '.title'] = ($creating && $locale === 'el' ? 'required_without:title' : 'nullable') . '|string|max:255';
             $rules[$locale . '.manager'] = 'nullable|string|max:255';
             $rules[$locale . '.meta_description'] = 'nullable|string|max:500';
             $rules[$locale . '.meta_keywords'] = 'nullable|string|max:500';

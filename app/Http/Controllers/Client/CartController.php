@@ -11,6 +11,7 @@ use Gloudemans\Shoppingcart\Facades\Cart;
 use App\Models\Product;
 use App\Services\ProductOptions;
 use App\Services\ShopTotals;
+use Illuminate\Validation\ValidationException;
 
 class CartController extends Controller
 {
@@ -85,7 +86,16 @@ class CartController extends Controller
             'options' => 'nullable|array',
             'comment' => 'nullable|string|max:500',
         ]);
-        $product = Product::where('active', 1)->findOrFail($data['id']);
+        $product = Product::where('active', 1)->with('company')->findOrFail($data['id']);
+        if (!empty($product->sold_out)) {
+            throw ValidationException::withMessages(['cart' => __('front.product_sold_out', ['title' => $product->title])]);
+        }
+        $company = $product->company;
+        if ($company && ((isset($company->orders_open) && !$company->orders_open) || !empty($company->holiday_mode)
+            || (((is_array($company->opening_hours) && $company->opening_hours)
+                || (is_array($company->closed_days) && $company->closed_days)) && !$company->is_open_now))) {
+            throw ValidationException::withMessages(['cart' => __('front.company_closed')]);
+        }
         // options έρχεται ανά ομάδα: options[group_id] (radio) ή
         // options[group_id][] (checkbox). Τα κλειδιά αγνοούνται.
         $optionIds = collect($data['options'] ?? [])->flatten()

@@ -11,6 +11,11 @@
     $oldOptionIds = collect(old('options', []))->flatten()
         ->map(fn ($id) => (int) $id)->all();
     $hasOldOptions = old('options') !== null;
+    $shop = $product->company;
+    $shopClosed = $shop && ((isset($shop->orders_open) && !$shop->orders_open) || !empty($shop->holiday_mode)
+        || (((is_array($shop->opening_hours) && $shop->opening_hours)
+            || (is_array($shop->closed_days) && $shop->closed_days)) && !$shop->is_open_now));
+    $cannotBuy = !empty($product->sold_out) || $shopClosed;
 @endphp
 <form id="cartstore" action="{{ route('cart.store') }}" method="post"
       data-base-price="{{ number_format($product->effectivePrice(), 2, '.', '') }}">
@@ -78,11 +83,16 @@
         <small>({{ __('product_options.without_vat') }})</small>
     </p>
 
-    <button id="btn" type="submit" class="btn btn-primary btn-block">{{ __('single.addtocart') }}</button>
+    @if($product->sold_out)
+        <span class="label label-danger">{{ __('front.sold_out') }}</span>
+    @elseif($shopClosed)
+        <span class="label label-danger">{{ __('front.shop_closed') }}</span>
+    @endif
+    <button id="btn" type="submit" class="btn btn-primary btn-block" @disabled($cannotBuy)>{{ $product->sold_out ? __('front.sold_out') : ($shopClosed ? __('front.shop_closed') : __('single.addtocart')) }}</button>
     <div id="sticky-buy-bar" style="position:sticky;bottom:0;z-index:20;background:#fff;border-top:2px solid #337ab7;padding:10px;margin-top:10px">
         <strong>{{ __('product_options.total') }}: <span data-option-total>{{ number_format($product->effectivePrice(), 2) }}</span> €</strong>
         <small>({{ __('product_options.without_vat') }})</small>
-        <button type="submit" class="btn btn-success btn-block">{{ __('single.addtocart') }}</button>
+        <button type="submit" class="btn btn-success btn-block" @disabled($cannotBuy)>{{ $product->sold_out ? __('front.sold_out') : ($shopClosed ? __('front.shop_closed') : __('single.addtocart')) }}</button>
     </div>
 </form>
 <script>

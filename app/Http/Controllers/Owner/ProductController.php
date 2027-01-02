@@ -37,9 +37,9 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorizeOwnership(Company::find($request->company_id)?->user_id);
         $request->validate(EfoodFields::productRules(true));
         $customGroups = CategoryOptionTemplates::validateRequest($request);
-        $this->authorizeOwnership(Company::find($request->company_id)?->user_id);
         $product = new Product();
         EfoodFields::fillProduct($product, $request);
         $product->user_id = auth()->id();

@@ -89,7 +89,7 @@
                                                 <input type="hidden" name="title" value="{{ $product->title }}">
                                                 <input type="hidden" name="price" value="{{ $product->price }}">
                                                 <input id="btn" type="submit" class="btn btn-primary btn-block"
-                                                    value="{{ __('single.addtocart') }}">
+                                                    value="{{ $product->sold_out ? __('front.sold_out') : __('single.addtocart') }}" @disabled($product->sold_out)>
                                             </form>
                                             
                                         </div>
