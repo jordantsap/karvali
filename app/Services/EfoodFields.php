@@ -195,11 +195,20 @@ class EfoodFields
         if (!$product->unit_type) $product->unit_type = 'piece';
         if ($product->vat_rate === null) $product->vat_rate = 24;
         if ($product->menu_sort_order === null) $product->menu_sort_order = 0;
-        $product->active = $request->boolean('active');
-        $product->sold_out = $request->boolean('sold_out');
-        $product->allergens = array_values(array_intersect(
-            self::ALLERGENS, (array) $request->input('allergens', [])
-        )) ?: null;
+        // Partial updates must not silently change fields they did not send.
+        // The full e-food form declares efood_form=1, so unchecked boxes and
+        // an empty allergen selection still clear correctly there.
+        if ($request->boolean('efood_form') || $request->exists('active')) {
+            $product->active = $request->boolean('active');
+        }
+        if ($request->boolean('efood_form') || $request->exists('sold_out')) {
+            $product->sold_out = $request->boolean('sold_out');
+        }
+        if ($request->boolean('efood_form') || $request->exists('allergens')) {
+            $product->allergens = array_values(array_intersect(
+                self::ALLERGENS, (array) $request->input('allergens', [])
+            )) ?: null;
+        }
         self::fillTranslations($product, $request, [
             'title', 'meta_description', 'meta_keywords', 'description', 'ingredients',
         ]);
@@ -389,6 +398,7 @@ class EfoodFields
                 continue;
             }
             $translation = $model->translateOrNew($locale);
+            $oldTitle = $translation->title;
             foreach ($fields as $field) {
                 if (array_key_exists($field, $values)) {
                     $translation->{$field} = $values[$field] ?: null;
@@ -401,7 +411,9 @@ class EfoodFields
                     $translation->{$field} = '';
                 }
             }
-            if ($translation->title) {
+            // Keep an existing slug stable on a no-change/partial save;
+            // regenerate it only for a new translation or a changed title.
+            if ($translation->title && (!$translation->slug || $translation->title !== $oldTitle)) {
                 $translation->slug = Str::slug($translation->title);
             }
         }
