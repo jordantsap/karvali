@@ -47,7 +47,7 @@
                       <a class="btn btn-primary" href="{{route('admin.posts.edit', $post->id)}}">{{ __('panel.edit') }}</a> -
                     @endif
                       <a class="btn btn-primary" href="{{route('admin.posts.show', $post->id)}}">{{ __('panel.view') }}</a>
-                    @if (auth()->user()->can('delete-posts') || $post->user_id === auth()->id())
+                    @if (auth()->user()->hasAnyRole(['Super-Admin', 'Admin']) || (int) $post->user_id === (int) auth()->id())
                         <form action="{{ route('admin.posts.destroy', $post->id) }}"
                               method="POST">
                             {{ csrf_field() }}

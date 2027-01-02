@@ -1,7 +1,7 @@
 @extends('admin.layouts.app')
 @section('content')
 <div class="content-wrapper">
-  <section class="content-header"><h1>{{ __('front.my_orders') }}</h1></section>
+  <section class="content-header"><h1>{{ __('panel.orders_to_my_shops') }}</h1></section>
   <section class="content">
     <div class="box"><div class="box-body">
 @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif

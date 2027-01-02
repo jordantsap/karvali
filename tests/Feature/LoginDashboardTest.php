@@ -101,8 +101,8 @@ class LoginDashboardTest extends TestCase
         ])->assertRedirect('/manage/dashboard');
 
         $this->assertAuthenticated();
-        $this->get('/manage/dashboard')->assertOk()->assertSee('0 '.__('front.my_bookings'))
-            ->assertSee('0 '.__('front.my_orders'));
+        $this->get('/manage/dashboard')->assertOk()->assertSee('0 '.__('panel.bookings_i_made'))
+            ->assertSee('0 '.__('panel.orders_i_placed'));
     }
 
     public function test_customer_account_hub_links_and_header()
@@ -113,8 +113,8 @@ class LoginDashboardTest extends TestCase
             ->assertSee('/manage/my-bookings', false)
             ->assertSee('/manage/my-orders', false)
             ->assertSee('/manage/my-membership', false)
-            ->assertSee('0 '.__('front.my_bookings'))
-            ->assertSee('0 '.__('front.my_orders'))
+            ->assertSee('0 '.__('panel.bookings_i_made'))
+            ->assertSee('0 '.__('panel.orders_i_placed'))
             ->assertSee(__('panel.my_membership'))
             ->assertSee('/logout', false);
         $this->actingAs($user)->get('/login')->assertRedirect('/manage/dashboard');

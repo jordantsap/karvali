@@ -22,10 +22,9 @@ class PostController extends Controller
      */
     public function index()
     {
-      // Admin/Super-Admin βλέπουν όλα· Blogger μόνο δικά του.
-      $posts = Post::when(!auth()->user()->hasAnyRole(['Super-Admin', 'Admin']),
-              fn ($q) => $q->where('user_id', auth()->id()))
-          ->orderBy('id', 'DESC')->paginate(10);
+      // Admin/Super-Admin και Blogger βλέπουν όλα τα posts.
+      // Ο Blogger επεμβαίνει (edit/update/delete) μόνο στα δικά του.
+      $posts = Post::orderBy('id', 'DESC')->paginate(10);
       return view('admin.posts.index', compact('posts'));
     }
 
@@ -95,8 +94,8 @@ class PostController extends Controller
     public function show($id)
     {
       $post = Post::findOrFail($id);
-      abort_unless(auth()->user()->hasAnyRole(['Super-Admin', 'Admin'])
-          || (int) $post->user_id === (int) auth()->id(), 403);
+      // Προβολή: Admin/Super-Admin/Blogger βλέπουν κάθε post.
+      abort_unless(auth()->user()->hasAnyRole(['Super-Admin', 'Admin', 'Blogger']), 403);
       $category = $post->category;
         return view('admin.posts.post', compact('post', 'category'));
     }

@@ -25,7 +25,7 @@
 <li>
     <a href="{{ route('owner.products.create') }}"><i class="fas fa-plus-circle"></i> <span>{{ __('panel.create_product') }}</span></a>
 </li>
-<li><a href="{{ route('owner.orders.index') }}"><i class="fas fa-shopping-cart"></i> <span>{{ __('front.my_orders') }}</span></a></li>
+<li><a href="{{ route('owner.orders.index') }}"><i class="fas fa-shopping-cart"></i> <span>{{ __('panel.orders_to_my_shops') }}</span></a></li>
 
 <li>
     <a href="{{ route('owner.attributes.index') }}"><i class="fas fa-tags"></i> <span>{{ __('panel.attributes') }}</span></a>
@@ -45,7 +45,7 @@
 <li><a href="{{ route('owner.rooms.create') }}"><i class="fas fa-plus-circle"></i> <span>{{ __('panel.create_room') }}</span></a>
 </li>
 
-<li><a href="{{ route('owner.bookings.index') }}"><i class="fas fa-calendar-check"></i> <span>{{ __('front.my_bookings') }}</span></a></li>
+<li><a href="{{ route('owner.bookings.index') }}"><i class="fas fa-calendar-check"></i> <span>{{ __('panel.bookings_for_my_rooms') }}</span></a></li>
 <li><a href="{{ route('owner.room-types.index') }}"><i class="fas fa-list"></i> <span>{{ __('panel.system_room_types') }}</span></a></li>
 @hasanyrole('Super-Admin|Admin')
 <li><a href="{{ route('owner.room-types.create') }}"><i class="fas fa-plus-circle"></i> <span>{{ __('panel.create_room_type') }}</span></a>

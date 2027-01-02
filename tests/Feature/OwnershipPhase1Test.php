@@ -442,7 +442,7 @@ class OwnershipPhase1Test extends TestCase
         $this->actingAs($this->users['customer'])->post('/owner/clubevents', [])->assertForbidden();
     }
 
-    public function test_posts_blogger_own_only_admin_super_all_create_and_edit_only_own()
+    public function test_posts_blogger_sees_all_admin_super_all_create_and_edit_only_own()
     {
         app()->setLocale('el');
         $posts = [];
@@ -454,9 +454,10 @@ class OwnershipPhase1Test extends TestCase
             $user = $this->users[$name];
             $list = $this->actingAs($user)->get('/manage/posts')->assertOk();
             if ($name === 'blogger') {
+                // Blogger sees all posts in dashboard.
                 $list->assertSee('Blogger Post el', false)
-                    ->assertDontSee('Admin Post el', false)
-                    ->assertDontSee('Super Post el', false);
+                    ->assertSee('Admin Post el', false)
+                    ->assertSee('Super Post el', false);
             } else {
                 $list->assertSee('Blogger Post el', false)
                     ->assertSee('Admin Post el', false)
@@ -464,7 +465,8 @@ class OwnershipPhase1Test extends TestCase
             }
             foreach ($posts as $ownerName => $post) {
                 if ($name === 'blogger' && $ownerName !== $name) {
-                    $this->actingAs($user)->get('/manage/posts/' . $post->id)->assertForbidden();
+                    // View allowed, intervention forbidden.
+                    $this->actingAs($user)->get('/manage/posts/' . $post->id)->assertOk();
                     $this->actingAs($user)->delete('/manage/posts/' . $post->id)->assertForbidden();
                     $this->assertDatabaseHas('posts', ['id' => $post->id]);
                 } else {

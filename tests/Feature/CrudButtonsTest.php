@@ -88,7 +88,7 @@ class CrudButtonsTest extends TestCase
         return $post;
     }
 
-    public function test_blogger_sees_create_and_only_own_posts()
+    public function test_blogger_sees_create_and_all_posts_but_intervenes_only_own()
     {
         app()->setLocale('el');
         $blogger = $this->makeUser('blogger1', 'Blogger');
@@ -101,9 +101,10 @@ class CrudButtonsTest extends TestCase
             ->assertSee(__('panel.add_new'), false)
             ->assertSee('href="' . url('/manage/posts/' . $mine->id . '/edit') . '"', false)
             ->assertSee('action="' . url('/manage/posts/' . $mine->id) . '"', false)
-            ->assertDontSee('Theirs el', false)
-            ->assertDontSee('href="' . url('/manage/posts/' . $theirs->id) . '"', false)
-            ->assertDontSee('href="' . url('/manage/posts/' . $theirs->id . '/edit') . '"', false);
+            ->assertSee('Theirs el', false)
+            ->assertSee('href="' . url('/manage/posts/' . $theirs->id) . '"', false)
+            ->assertDontSee('href="' . url('/manage/posts/' . $theirs->id . '/edit') . '"', false)
+            ->assertDontSee('action="' . url('/manage/posts/' . $theirs->id) . '"', false);
 
         $this->actingAs($blogger)->get('/manage/posts/create')->assertOk();
         $this->actingAs($blogger)->get('/manage/posts/' . $theirs->id . '/edit')->assertForbidden();

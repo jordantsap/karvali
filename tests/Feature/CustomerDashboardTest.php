@@ -167,8 +167,8 @@ class CustomerDashboardTest extends TestCase
             ->assertSee('href="' . url('/manage/my-bookings') . '"', false)
             ->assertSee('href="' . url('/manage/my-orders') . '"', false)
             ->assertSee('href="' . url('/manage/my-membership') . '"', false)
-            ->assertSee('1 ' . __('front.my_bookings'))
-            ->assertSee('1 ' . __('front.my_orders'))
+            ->assertSee('1 ' . __('panel.bookings_i_made'))
+            ->assertSee('1 ' . __('panel.orders_i_placed'))
             ->assertSee(__('panel.membership_days_left', ['days' => 30]))
             ->assertDontSee('href="' . url('/my-bookings') . '"', false)
             ->assertDontSee('href="' . url('/my-orders') . '"', false)
@@ -257,6 +257,7 @@ class CustomerDashboardTest extends TestCase
         $this->assertStringContainsString("route('admin.dashboard')", $header);
         $this->assertStringNotContainsString('front.my-account', $header);
         $this->assertStringContainsString("route('admin.my-orders')", $thankyou);
+        $this->assertStringContainsString("panel.orders_i_placed", $thankyou);
         $this->assertStringNotContainsString('front.my-orders', $thankyou);
         $this->assertFileDoesNotExist(resource_path('views/front/my-account.blade.php'));
         $this->assertFileDoesNotExist(resource_path('views/front/my-orders.blade.php'));

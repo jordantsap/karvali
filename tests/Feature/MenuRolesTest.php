@@ -151,11 +151,11 @@ class MenuRolesTest extends TestCase
     {
         $seller = $this->makeUser('roleseller', 'Company/Products Owner');
         $this->actingAs($seller)->get('/owner/orders')->assertOk()
-            ->assertSee(__('front.my_orders'), false);
+            ->assertSee(__('panel.orders_to_my_shops'), false);
 
         $host = $this->makeUser('rolehost', 'Accommodation/Rooms Owner');
         $this->actingAs($host)->get('/owner/bookings')->assertOk()
-            ->assertSee(__('front.my_bookings'), false);
+            ->assertSee(__('panel.bookings_for_my_rooms'), false);
     }
 
     public function test_boxes_match_sidebar_menu_per_role()
@@ -182,12 +182,12 @@ class MenuRolesTest extends TestCase
             'Admin' => $admin,
             'Company/Products Owner' => [
                 '/owner/companies' => 'panel.companies', '/owner/products' => 'front.products',
-                '/owner/orders' => 'front.my_orders', '/owner/pro-orders' => 'panel.pro_orders',
+                '/owner/orders' => 'panel.orders_to_my_shops', '/owner/pro-orders' => 'panel.pro_orders',
                 '/owner/attributes' => 'panel.attributes', '/manage/my-membership' => 'panel.my_membership',
             ],
             'Accommodation/Rooms Owner' => [
                 '/owner/accommodations' => 'panel.accommodations', '/owner/rooms' => 'panel.rooms',
-                '/owner/bookings' => 'front.my_bookings', '/owner/room-types' => 'panel.system_room_types',
+                '/owner/bookings' => 'panel.bookings_for_my_rooms', '/owner/room-types' => 'panel.system_room_types',
                 '/owner/amenities' => 'panel.system_amenities', '/manage/my-membership' => 'panel.my_membership',
             ],
             'Venue/Events Owner' => [
@@ -198,7 +198,7 @@ class MenuRolesTest extends TestCase
             ],
             'Blogger' => ['/manage/posts' => 'panel.posts'],
             'Customer' => [
-                '/manage/my-bookings' => 'front.my_bookings', '/manage/my-orders' => 'front.my_orders',
+                '/manage/my-bookings' => 'panel.bookings_i_made', '/manage/my-orders' => 'panel.orders_i_placed',
                 '/manage/my-membership' => 'panel.my_membership',
             ],
         ];

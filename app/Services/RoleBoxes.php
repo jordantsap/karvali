@@ -28,8 +28,8 @@ use App\Models\User;
  * Μία πηγή αλήθειας για τα μπλε κουτιά Dashboard + Προφίλ ανά ρόλο.
  * Κάθε κουτί έχει ίδια ετικέτα και ίδιο προορισμό με αντίστοιχο
  * στοιχείο στο sidebar μενού (ελέγχεται στο MenuRolesTest).
- * Κανόνες: All μόνο Super-Admin/Admin, Blogger μόνο posts,
- * Customer δικά του, owners μόνο δικά τους.
+ * Κανόνες: All μόνο Super-Admin/Admin, Blogger βλέπει όλα τα posts
+ * αλλά επεμβαίνει μόνο στα δικά του, Customer δικά του, owners μόνο δικά τους.
  */
 class RoleBoxes
 {
@@ -70,12 +70,13 @@ class RoleBoxes
             $add('panel.groups_teams', Group::count(), 'admin.teams.index');
             $add('front.events', Event::count(), 'admin.events.index');
         }
-        if ($user->hasRole('Blogger')) {
-            $add('panel.posts', $user->posts()->count(), 'admin.posts.index');
+        if ($user->hasRole('Blogger') && !$user->hasAnyRole(['Super-Admin', 'Admin'])) {
+            // Ο Blogger βλέπει όλα τα posts, άρα το κουτί μετράει όλα.
+            $add('panel.posts', Post::count(), 'admin.posts.index');
         }
         if ($user->hasRole('Customer')) {
-            $add('front.my_bookings', $user->bookings()->count(), 'admin.my-bookings');
-            $add('front.my_orders', $user->orders()->count(), 'admin.my-orders');
+            $add('panel.bookings_i_made', $user->bookings()->count(), 'admin.my-bookings');
+            $add('panel.orders_i_placed', $user->orders()->count(), 'admin.my-orders');
             $membership = $user->memberships()->latest('end_date')->first();
             $days = $membership && $membership->end_date
                 ? max(0, now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($membership->end_date)->startOfDay(), false))
@@ -90,14 +91,14 @@ class RoleBoxes
         if ($user->hasRole('Company/Products Owner')) {
             $add('panel.companies', $user->companies()->count(), 'owner.companies.index');
             $add('front.products', $user->products()->count(), 'owner.products.index');
-            $add('front.my_orders', Order::whereHas('company', fn ($q) => $q->where('user_id', $user->id))->count(), 'owner.orders.index');
+            $add('panel.orders_to_my_shops', Order::whereHas('company', fn ($q) => $q->where('user_id', $user->id))->count(), 'owner.orders.index');
             $add('panel.pro_orders', Order::where('status', 'Pending')->whereHas('company', fn ($q) => $q->where('user_id', $user->id))->count(), 'owner.pro-orders.index');
             $add('panel.attributes', Attribute::visibleTo($user)->count(), 'owner.attributes.index');
         }
         if ($user->hasRole('Accommodation/Rooms Owner')) {
             $add('panel.accommodations', $user->accommodations()->count(), 'owner.accommodations.index');
             $add('panel.rooms', $user->rooms()->count(), 'owner.rooms.index');
-            $add('front.my_bookings', Booking::whereHas('room.accommodation', fn ($q) => $q->where('user_id', $user->id))->count(), 'owner.bookings.index');
+            $add('panel.bookings_for_my_rooms', Booking::whereHas('room.accommodation', fn ($q) => $q->where('user_id', $user->id))->count(), 'owner.bookings.index');
             $add('panel.system_room_types', RoomType::count(), 'owner.room-types.index');
             $add('panel.system_amenities', Amenity::count(), 'owner.amenities.index');
         }

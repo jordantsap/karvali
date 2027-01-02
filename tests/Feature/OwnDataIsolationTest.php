@@ -37,7 +37,8 @@ use Tests\TestCase;
 
 /**
  * Own-data isolation: every non-admin sees only own records (or incoming
- * records for own businesses). Only Admin/Super-Admin see all.
+ * records for own businesses). Blogger exception: sees all posts, but
+ * intervenes only in own posts. Only Admin/Super-Admin see all else.
  */
 class OwnDataIsolationTest extends TestCase
 {
@@ -110,12 +111,12 @@ class OwnDataIsolationTest extends TestCase
 
         $this->actingAs($this->users['customer'])->get('/manage/my-orders')->assertOk()
             ->assertSee('Own Shop Alpha el', false)->assertDontSee('Other Shop Beta el', false)
-            ->assertSee('1 ' . __('front.my_orders'), false);
+            ->assertSee('1 ' . __('panel.orders_i_placed'), false);
         $this->actingAs($this->users['customer'])->get('/manage/my-bookings')->assertOk()
             ->assertSee('Own Room Alpha el', false)->assertDontSee('Other Room Beta el', false);
         $this->actingAs($this->users['customer'])->get('/manage/dashboard')->assertOk()
-            ->assertSee('1 ' . __('front.my_orders'))
-            ->assertSee('1 ' . __('front.my_bookings'));
+            ->assertSee('1 ' . __('panel.orders_i_placed'))
+            ->assertSee('1 ' . __('panel.bookings_i_made'));
         $this->actingAs($this->users['customer'])->get('/manage/profile')->assertOk()
             ->assertSee($this->users['customer']->email, false)
             ->assertDontSee($this->users['customer2']->email, false);
@@ -130,6 +131,8 @@ class OwnDataIsolationTest extends TestCase
 
         // Company owner: only incoming orders for own companies.
         $this->actingAs($this->users['company'])->get('/owner/orders')->assertOk()
+            ->assertSee(__('panel.orders_to_my_shops'), false)
+            ->assertDontSee(__('panel.orders_i_placed'), false)
             ->assertSee('My Buyer Alpha', false)->assertSee('Incoming Buyer Gamma', false)
             ->assertDontSee('Other Buyer Beta', false);
         $this->actingAs($this->users['company'])->get('/owner/pro-orders')->assertOk()
@@ -142,6 +145,8 @@ class OwnDataIsolationTest extends TestCase
 
         // Accommodation owner: only incoming bookings for own rooms.
         $this->actingAs($this->users['host'])->get('/owner/bookings')->assertOk()
+            ->assertSee(__('panel.bookings_for_my_rooms'), false)
+            ->assertDontSee(__('panel.bookings_i_made'), false)
             ->assertSee('Own Room Alpha el', false)
             ->assertDontSee('Other Room Beta el', false);
         $this->actingAs($this->users['host'])
@@ -151,8 +156,10 @@ class OwnDataIsolationTest extends TestCase
         // Admin/Super-Admin see all orders/bookings.
         foreach (['admin', 'super'] as $name) {
             $this->actingAs($this->users[$name])->get('/manage/orders')->assertOk()
+                ->assertSee(__('panel.all_orders'), false)
                 ->assertSee('Other Buyer Beta', false);
-            $this->actingAs($this->users[$name])->get('/manage/bookings')->assertOk();
+            $this->actingAs($this->users[$name])->get('/manage/bookings')->assertOk()
+                ->assertSee(__('panel.all_bookings'), false);
         }
         $this->assertNotNull($myOrder->id);
         $this->assertNotNull($myBooking->id);
@@ -234,22 +241,30 @@ class OwnDataIsolationTest extends TestCase
         $this->assertNotNull($room->id);
     }
 
-    public function test_blogger_posts_and_company_attributes_own_plus_global_only()
+    public function test_blogger_sees_all_posts_intervenes_own_only_and_company_attributes_own_plus_global_only()
     {
         app()->setLocale('el');
         $mine = $this->makePost($this->users['blogger'], 'My Post Alpha');
         $theirs = $this->makePost($this->users['blogger2'], 'Their Post Beta');
         $adminPost = $this->makePost($this->users['admin'], 'Admin Post Gamma');
 
+        // Blogger exception: sees every post, intervenes only in own posts.
         $this->actingAs($this->users['blogger'])->get('/manage/posts')->assertOk()
             ->assertSee('My Post Alpha el', false)
-            ->assertDontSee('Their Post Beta el', false)
-            ->assertDontSee('Admin Post Gamma el', false);
-        $this->actingAs($this->users['blogger'])->get('/manage/posts/' . $theirs->id)->assertForbidden();
+            ->assertSee('Their Post Beta el', false)
+            ->assertSee('Admin Post Gamma el', false)
+            ->assertSee('href="' . url('/manage/posts/' . $theirs->id) . '"', false)
+            ->assertDontSee('href="' . url('/manage/posts/' . $theirs->id . '/edit') . '"', false)
+            ->assertDontSee('action="' . url('/manage/posts/' . $theirs->id) . '"', false);
+        $this->actingAs($this->users['blogger'])->get('/manage/posts/' . $theirs->id)->assertOk();
+        $this->actingAs($this->users['blogger'])->get('/manage/posts/' . $theirs->id . '/edit')->assertForbidden();
+        $this->actingAs($this->users['blogger'])->put('/manage/posts/' . $theirs->id, [
+            'title' => 'Hack', 'description' => 'Hack', 'post_type' => $this->postType->id,
+        ])->assertForbidden();
         $this->actingAs($this->users['blogger'])->delete('/manage/posts/' . $theirs->id)->assertForbidden();
         $this->assertDatabaseHas('posts', ['id' => $theirs->id]);
         $boxes = collect(RoleBoxes::forUser($this->users['blogger']));
-        $this->assertSame(1, $boxes->firstWhere('url', route('admin.posts.index'))['count']);
+        $this->assertSame(3, $boxes->firstWhere('url', route('admin.posts.index'))['count']);
 
         foreach (['admin', 'super'] as $name) {
             $this->actingAs($this->users[$name])->get('/manage/posts')->assertOk()
@@ -314,6 +329,8 @@ class OwnDataIsolationTest extends TestCase
         app()->setLocale('el');
         $multi = $this->users['company'];
         $multi->assignRole('Blogger');
+        $multi->assignRole('Customer');
+        $multi->assignRole('Accommodation/Rooms Owner');
         $this->makeCompany($multi, 'Multi Shop Alpha');
         $this->makeCompany($this->users['company2'], 'Multi Other Shop Beta');
         $this->makePost($multi, 'Multi Post Alpha');
@@ -322,9 +339,16 @@ class OwnDataIsolationTest extends TestCase
         $this->actingAs($multi)->get('/owner/companies')->assertOk()
             ->assertSee('Multi Shop Alpha el', false)
             ->assertDontSee('Multi Other Shop Beta el', false);
+        // Multi-role Blogger still sees all posts; other areas stay own-only.
         $this->actingAs($multi)->get('/manage/posts')->assertOk()
             ->assertSee('Multi Post Alpha el', false)
-            ->assertDontSee('Multi Other Post Beta el', false);
+            ->assertSee('Multi Other Post Beta el', false);
+        // Customer + owner roles: placed/made vs incoming labels stay distinct.
+        $this->actingAs($multi)->get('/manage/dashboard')->assertOk()
+            ->assertSee(__('panel.orders_i_placed'), false)
+            ->assertSee(__('panel.bookings_i_made'), false)
+            ->assertSee(__('panel.orders_to_my_shops'), false)
+            ->assertSee(__('panel.bookings_for_my_rooms'), false);
 
         $adminMulti = $this->users['admin'];
         $adminMulti->assignRole('Blogger');
