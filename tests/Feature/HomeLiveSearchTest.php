@@ -59,7 +59,20 @@ class HomeLiveSearchTest extends TestCase
             ->assertSee('data-live-search-input', false)
             ->assertSee('data-live-search-results', false)
             ->assertSee('js/home-live-search.js', false)
-            ->assertSee(route('search.suggestions'), false);
+            ->assertSee(route('search.suggestions'), false)
+            ->assertSee('karvali-social-share', false)
+            ->assertSee('data-social-share="facebook"', false)
+            ->assertSee('data-social-share="twitter"', false)
+            ->assertSee('data-social-share="linkedin"', false)
+            ->assertSee('data-social-follow="instagram"', false)
+            ->assertSee('facebook.com/sharer/sharer.php?u=', false)
+            ->assertSee('twitter.com/intent/tweet?url=', false)
+            ->assertSee('linkedin.com/sharing/share-offsite/?url=', false)
+            ->assertSee('instagram.com/nea_karvali_gr', false)
+            ->assertDontSee('fab fa-facebook-square', false)
+            ->assertDontSee('fab fa-twitter', false)
+            ->assertDontSee('fab fa-linkedin', false)
+            ->assertDontSee('fab fa-instagram', false);
     }
 
     public function test_suggestions_group_public_active_items_with_detail_links_only()
